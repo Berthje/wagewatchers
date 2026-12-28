@@ -35,14 +35,14 @@ foreach ($engine in 'chromium','firefox','webkit') {
 Remove-Item Env:WW_BROWSER
 ```
 
-## Results for the initial Prism release
+## Results for the European release
 
 | Check | Result and scope |
 | --- | --- |
-| Pest | 404 tests and 4,030 assertions passed. Covers decimal input, country and track isolation, benefits, ownership, access control, migration rehearsal, disclosure and invalidation. |
-| Vitest | 53 tests passed across five suites. |
-| Chrome | 49 browser scenarios passed, including a two-touch zoom anchored near Brussels. |
-| Firefox and WebKit | 48 passed in each. The two-touch scenario uses the Chromium DevTools protocol and is skipped in these engines. |
+| Pest | 468 tests and 7,755 assertions passed. Covers decimal input, country and track isolation, benefits, ownership, access control, migration rehearsal, disclosure and invalidation. |
+| Vitest | 65 tests passed across seven suites. |
+| Chrome | 64 browser scenarios passed, including a two-touch zoom anchored near Brussels. |
+| Firefox and WebKit | 63 passed in each. The two-touch scenario uses the Chromium DevTools protocol and is skipped in these engines. A WebKit timeout opening the freelance selector did not recur in seven isolated reruns or the full repeat. |
 | Static and dependency checks | TypeScript, Pint and Composer validation passed. npm and Composer audits reported no advisories at test time. |
 | Presentation | The browser suites check representative widths from 320 to 1,440 CSS pixels, keyboard focus, touch, reduced motion, fallback rendering and both color schemes. Axe checks selected states against WCAG A and AA rules through 2.2. |
 | Runtime | The isolated production build served all eight routes in each of four languages with SSR, canonical URLs, language alternates and matching assets. A separate HTTPS drill checked the two-browser lifecycle, an unavailable session store and an unavailable renderer. |
@@ -56,13 +56,13 @@ These results are a dated baseline. Browser engines on a workstation cannot demo
 
 | Route | Initial JavaScript | Initial CSS |
 | --- | ---: | ---: |
-| Explore | 138.0 | 13.5 |
-| Share and compare | 172.3 | 14.0 |
-| My entries | 154.0 | 12.1 |
-| Feedback | 132.7 | 9.8 |
-| Method | 102.5 | 8.8 |
-| Donate | 96.2 | 9.2 |
-| Wrapped | 148.4 | 14.4 |
+| Explore | 142.2 | 14.9 |
+| Share and compare | 177.1 | 15.4 |
+| My entries | 159.1 | 13.3 |
+| Feedback | 136.4 | 10.9 |
+| Method | 106.8 | 9.8 |
+| Donate | 97.7 | 10.1 |
+| Wrapped | 152.9 | 16.1 |
 | Per-route ceiling | 180 | 24 |
 
 The optional WebGL bundle measured 130.6 KiB against 230 KiB. Globe geometry and the SVG fallback together measured 45.4 KiB against 90 KiB.
@@ -73,9 +73,9 @@ Run this additional test separately. It requires the local `ww_stats` test datab
 docker compose exec -T -e DB_DATABASE=ww_stats php php -d memory_limit=192M vendor/bin/pest tests/Feature/Publications/ScaleBenchmark.php --compact
 ```
 
-The local run passed eight assertions. It wrote 3,072 synthetic employee series across two years, eight occupations and two countries. A single publication took 5.76 seconds and 58.06 MiB of additional peak PHP memory. It produced 35,840 internal scores and 185 public pages. The largest stored page measured 187,723 bytes.
+The local run passed eight assertions. It wrote 3,072 synthetic employee series across two years, eight occupations and two countries. A single publication took 10.36 seconds and 100.85 MiB of additional peak PHP memory. It produced 43,008 internal scores and 339 public pages. The largest stored page measured 620,040 bytes.
 
-A single cold explorer read took 11.04 ms. Across 40 warm calls per operation, service-level p95 was 2.50 ms for exploration, 2.25 ms for browsing and 2.60 ms for Wrapped. These measurements use the in-process array cache. They exclude Redis, TLS, SSR, browser rendering and concurrent users. Measure end-to-end production behavior separately.
+A single cold explorer read took 15.22 ms. Across 40 warm calls per operation, service-level p95 was 5.96 ms for exploration, 5.36 ms for browsing and 4.73 ms for Wrapped. These measurements use the in-process array cache. They exclude Redis, TLS, SSR, browser rendering and concurrent users. Measure end-to-end production behavior separately.
 
 ## Release smoke test
 
