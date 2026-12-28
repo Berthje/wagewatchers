@@ -2,6 +2,8 @@
 
 The production stack is independent of the development Compose file. Build it from a reviewed checkout using `compose.production.yaml` and `docker/Dockerfile.production`. It contains no production credentials, host code mounts, demo database, old application, or salary fixtures. A single host is still a single point of failure.
 
+For shared ingress, follow the [Traefik overlay](traefik.md). For PostgreSQL base backups and continuous WAL archiving, add the [recovery overlay](recovery.md). Keep the selected overlays in every subsequent deployment. Use the [verification checklist](verification.md) for a release.
+
 ## Boundaries
 
 | Service | Responsibility |
@@ -20,7 +22,7 @@ Processes run as non-root users. The root filesystems are read-only, capabilitie
 
 Use a maintained Docker Engine, a current Compose plugin, OpenSSL and GNU core utilities. Run commands from the release checkout under the designated operator account. Provide encrypted host storage and swap, an accurate clock and enough disk for the database, WAL, backup verification and a second isolated restore. Size FPM children from measured peak worker RSS after reserving resources for the OS, PostgreSQL, Redis and Node. The shipped limits are starting values.
 
-Only publish the intended hostname after DNS, firewall and TLS ownership are verified. Restrict administrative access separately. Limit scheduler egress at the host to DNS and the approved ECB HTTPS feed. Network separation alone does not filter destination domains. Keep unauthorised proxies away from FastCGI. An additional TLS terminator needs its own trusted-proxy design.
+Only publish the intended hostname after DNS, firewall and TLS ownership are verified. Restrict administrative access separately. Limit scheduler egress at the host to DNS and the approved ECB HTTPS feed. Network separation alone does not filter destination domains. Keep unauthorised proxies away from FastCGI. The [Traefik overlay](traefik.md) pins a shared TLS terminator to its trusted Docker address.
 
 Create the configuration **once** for a fresh environment. Choose a private directory outside the checkout. The script refuses to overwrite a secret set. It uses a 0700 parent containing individual read-only secret files so that the different container UIDs can read their own mounts. Preserve that parent mode.
 
@@ -130,7 +132,7 @@ The restore rejects a different database name, a populated schema, unauthenticat
 
 Keep this cluster offline. Inspect aggregate counts, key versions, withdrawal coverage, expired contacts and retention rules. Verify the last acknowledged transaction, recovery with a retained synthetic key, disclosure history and queue state. Apply the retention sweep and rebuild safe projections on a separately approved dark target using the same application keys. The restore job does not promote a database. Do not route traffic to a drill. If the latest deletions or changes cannot be proven, hold publication and private access.
 
-**Disaster recovery remains a launch gate.** Logical snapshots do not provide continuous point-in-time recovery. Before accepting production writes, provision and test encrypted PostgreSQL 18 base backups and continuous WAL archiving to an approved independent destination. Check archive age, storage and daily integrity, then rehearse complete isolation, replay and recovery regularly. Measure the proposed five-minute host-loss recovery point and sixty-minute recovery time with representative data. A local synthetic restore does not establish either target.
+**Verify disaster recovery before launch.** Logical snapshots do not provide continuous point-in-time recovery. Before accepting production writes, provision and test encrypted PostgreSQL 18 base backups and continuous WAL archiving to an approved independent destination. Check archive age, storage and daily integrity, then rehearse complete isolation, replay and recovery regularly. Measure the proposed five-minute host-loss recovery point and sixty-minute recovery time with representative data. A local synthetic restore does not establish either target.
 
 ## Cutover and rollback
 
