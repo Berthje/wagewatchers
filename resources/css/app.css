@@ -1,0 +1,25 @@
+@import 'tailwindcss' source(none);
+@import '@fontsource-variable/plus-jakarta-sans/index.css';
+@source '../js';
+@source '../views';
+
+@theme {
+    --font-sans: 'Plus Jakarta Sans Variable', system-ui, sans-serif;
+    --color-prism: #5946e7;
+    --color-ink: #171732;
+}
+
+:root {
+    color-scheme: light;
+    font-family: var(--font-sans);
+    color: var(--color-ink);
+    background-color: white;
+    -webkit-font-smoothing: antialiased;
+}
+
+button, select, summary { cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+:focus-visible { outline: 3px solid var(--color-prism); outline-offset: 4px; }
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; scroll-behavior: auto !important; transition: none !important; }
+}

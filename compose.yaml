@@ -1,0 +1,103 @@
+name: wagewatchers-v2
+
+x-app: &app
+  image: wagewatchers-v2-dev
+  build:
+    context: .
+    target: development
+  working_dir: /var/www/html
+  environment:
+    COMPOSER_HOME: /tmp/composer
+  volumes:
+    - .:/var/www/html
+    - vendor:/var/www/html/vendor
+    - composer:/tmp/composer
+  tmpfs:
+    - /var/www/html/phase1
+    - /var/www/html/output
+    - /var/www/html/.git
+  depends_on:
+    postgres: {condition: service_healthy}
+    redis: {condition: service_healthy}
+
+services:
+  php:
+    <<: *app
+  proxy:
+    image: caddy:2-alpine
+    ports:
+      - "127.0.0.1:${WW_PORT:-8174}:80"
+    volumes:
+      - ./docker/Caddyfile.dev:/etc/caddy/Caddyfile:ro
+      - ./public:/var/www/html/public:ro
+    depends_on:
+      - php
+  demo-php:
+    <<: *app
+    profiles: [preview]
+    environment:
+      APP_URL: http://127.0.0.1:${WW_DEMO_PORT:-8175}
+      WW_PREVIEW: 'true'
+      DB_DATABASE: ww_demo
+      CACHE_PREFIX: ww_demo_
+      REDIS_PREFIX: ww_demo_
+      SESSION_COOKIE: ww_demo_session
+  demo-proxy:
+    profiles: [preview]
+    image: caddy:2-alpine
+    environment:
+      PHP_UPSTREAM: demo-php
+    ports:
+      - "127.0.0.1:${WW_DEMO_PORT:-8175}:80"
+    volumes:
+      - ./docker/Caddyfile.dev:/etc/caddy/Caddyfile:ro
+      - ./public:/var/www/html/public:ro
+    depends_on:
+      - demo-php
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: ${DB_DATABASE:-wagewatchers}
+      POSTGRES_USER: ${DB_USERNAME:-wagewatchers}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set a local DB_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql
+      - ./docker/dev-init.sql:/docker-entrypoint-initdb.d/test-databases.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 3s
+      timeout: 4s
+      retries: 20
+  redis:
+    image: redis:8-alpine
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?Set a local REDIS_PASSWORD}
+    command: ["sh", "-c", "exec redis-server --appendonly yes --requirepass \"$$REDIS_PASSWORD\""]
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=$$REDIS_PASSWORD redis-cli ping | grep PONG"]
+      interval: 3s
+      timeout: 4s
+      retries: 20
+    volumes:
+      - redisdata:/data
+  ssr:
+    profiles: [ssr]
+    image: node:24-bookworm-slim
+    working_dir: /srv
+    command: ["node", "ssr.js"]
+    volumes:
+      - ./bootstrap/ssr:/srv:ro
+  worker:
+    <<: *app
+    profiles: [workers]
+    command: ["php", "artisan", "queue:work", "--tries=3", "--timeout=80"]
+  scheduler:
+    <<: *app
+    profiles: [workers]
+    command: ["php", "artisan", "schedule:work"]
+
+volumes:
+  pgdata:
+  redisdata:
+  vendor:
+  composer:

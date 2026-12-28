@@ -1,0 +1,11 @@
+:80 {
+    root * /var/www/html/public
+    header {
+        -Server
+        X-Content-Type-Options nosniff
+        Referrer-Policy no-referrer
+        X-Frame-Options DENY
+    }
+    php_fastcgi {$PHP_UPSTREAM:php}:9000
+    file_server
+}

@@ -1,0 +1,6 @@
+CREATE DATABASE ww_test;
+CREATE DATABASE ww_entries;
+CREATE DATABASE ww_access;
+CREATE DATABASE ww_stats;
+CREATE DATABASE ww_legacy;
+CREATE DATABASE ww_demo;
