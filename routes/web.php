@@ -14,6 +14,7 @@ Route::post('api/preferences', [LanguageController::class, 'preferences'])->midd
 Route::post('api/peers', [PrismController::class, 'peers'])->middleware([PrivateRequest::class, 'throttle:90,1']);
 
 Route::get('/', [LanguageController::class, 'choose']);
+Route::get('{locale}', [LanguageController::class, 'choose'])->whereIn('locale', Language::SUPPORTED);
 Route::get('{locale}/wrapped/{year}/card.png', EditionCardController::class)
     ->whereIn('locale', Language::SUPPORTED)->where('year', '20\d\d');
 Route::get('wrapped/{year}', [LanguageController::class, 'choose'])->where('year', '20\d\d');

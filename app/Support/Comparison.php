@@ -28,7 +28,7 @@ final class Comparison
             ! in_array($outliers, [true, false, 'true', 'false', 0, 1, '1', '0'], true)) {
             throw new BadRequestHttpException;
         }
-        $filters = compact('country', 'track', 'metric') + ['include_outliers' => in_array($outliers, [true, 1, '1'], true)];
+        $filters = compact('country', 'track', 'metric') + ['include_outliers' => in_array($outliers, [true, 'true', 1, '1'], true)];
 
         foreach (array_diff_key($source, $filters) as $key => $value) {
             if (! in_array($key, ReleasePolicy::FACETS, true) || ! is_string($value)) {
@@ -43,6 +43,7 @@ final class Comparison
                 default => $catalog[$key] ?? [],
             };
             if (! isset($options[$value]) || in_array($value, ['country_only', 'withheld'], true)
+                || ($value === 'other' && in_array($key, ['role', 'family'], true))
                 || ($track !== 'employee' && in_array($key, ['hours_band', 'status'], true))
                 || ($key === 'benefit' && ! in_array($track, $options[$value]['tracks'], true))) {
                 throw new BadRequestHttpException;
@@ -56,6 +57,34 @@ final class Comparison
         }
 
         return $filters;
+    }
+
+    public static function axes(array $filters): array
+    {
+        return array_values(array_diff(
+            ReleasePolicy::FACETS, ['benefit'], array_keys($filters),
+            isset($filters['role']) ? ['family'] : [],
+            $filters['track'] === 'employee' ? [] : ['hours_band', 'status']
+        ));
+    }
+
+    /** A language redirect can forward public facets only, even when a visitor pasted a private query. */
+    public static function publicPath(string $path, array $query): string
+    {
+        $edition = str_starts_with($path, 'wrapped/');
+        if (! $query || (! $edition && ! in_array($path, ['explore', 'share', 'compare'], true))) {
+            return $path;
+        }
+
+        $by = $query['by'] ?? null;
+        $allowed = ['country', 'track', 'metric', 'include_outliers', ...ReleasePolicy::FACETS];
+        $scope = array_intersect_key($query, array_flip($allowed));
+        $filters = self::filters($scope, $edition);
+        if ($path === 'explore' && in_array($by, self::axes($filters), true)) {
+            $scope['by'] = $by;
+        }
+
+        return $scope ? $path.'?'.http_build_query($scope, '', '&', PHP_QUERY_RFC3986) : $path;
     }
 
     public static function showcase(): array

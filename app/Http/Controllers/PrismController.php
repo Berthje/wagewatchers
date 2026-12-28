@@ -21,11 +21,7 @@ final class PrismController
         $by = $source['by'] ?? null;
         unset($source['by']);
         $filters = Comparison::filters($source);
-        $axes = array_values(array_diff(
-            ReleasePolicy::FACETS, ['benefit'], array_keys($filters),
-            isset($filters['role']) ? ['family'] : [],
-            $filters['track'] === 'employee' ? [] : ['hours_band', 'status']
-        ));
+        $axes = Comparison::axes($filters);
         if ($by !== null && ! in_array($by, $axes, true)) {
             abort(400);
         }

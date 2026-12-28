@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\BrowserPolicy;
 use App\Http\Middleware\SetLanguage;
+use App\Support\Language;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -36,10 +37,21 @@ return Application::configure(basePath: dirname(__DIR__))
             }
         });
         $exceptions->respond(function (Response $response) {
-            if (request()->is('api/*') && $response->getStatusCode() >= 500) {
-                $response = response()->json(['code' => 'server_error'], $response->getStatusCode());
+            $request = request();
+            $status = $response->getStatusCode();
+            if ($request->is('api/*') && $status >= 500) {
+                $response = response()->json(['code' => 'server_error'], $status);
+            } elseif ($status >= 400 && ! $request->is('api/*') && ! $request->expectsJson()
+                && str_starts_with((string) $response->headers->get('Content-Type'), 'text/html')) {
+                $locale = $request->segment(1);
+                if (! in_array($locale, Language::SUPPORTED, true)) {
+                    [$preferred, $excluded] = Language::candidates((string) $request->header('Accept-Language'));
+                    $locale = $preferred ?? Language::fallback($request, $excluded);
+                }
+                app()->setLocale($locale);
+                $response->setContent(view('gateway', compact('locale', 'status'))->render());
             }
 
-            return BrowserPolicy::protect(request(), $response);
+            return BrowserPolicy::protect($request, $response);
         });
     })->create();

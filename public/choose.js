@@ -4,5 +4,7 @@
     const first = [...(navigator.languages || []), navigator.language]
         .map((value) => (value || '').toLowerCase().split('-')[0])
         .find((code) => choices.includes(code))
-    location.replace(first ? link.pathname.replace(/^\/\w+\//, '/' + first + '/') : link.href)
+    if (first) link.pathname = link.pathname.replace(/^\/\w+\//, '/' + first + '/')
+    if (location.hash === '#packages') link.hash = '#packages'
+    location.replace(link.href)
 })()

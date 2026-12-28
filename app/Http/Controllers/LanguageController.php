@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Support\Comparison;
 use App\Support\Language;
 use Illuminate\Http\Request;
 
@@ -11,7 +12,11 @@ final class LanguageController
 {
     public function choose(Request $request)
     {
-        $path = $request->is('/') ? 'explore' : $request->path();
+        $explicit = $request->route('locale');
+        $path = Comparison::publicPath($explicit || $request->is('/') ? 'explore' : $request->path(), $request->query());
+        if ($explicit) {
+            return redirect("/$explicit/$path");
+        }
         [$locale, $excluded] = Language::candidates((string) $request->header('Accept-Language'));
         if ($locale) {
             return redirect("/$locale/$path", 302)->header('Vary', 'Accept-Language, Cookie');
@@ -19,7 +24,7 @@ final class LanguageController
         $locale = Language::fallback($request, $excluded);
         $languages = array_diff(Language::SUPPORTED, $excluded);
 
-        return response()->view('choose', compact('locale', 'path', 'languages'))->header('Vary', 'Accept-Language, Cookie');
+        return response()->view('gateway', compact('locale', 'path', 'languages'))->header('Vary', 'Accept-Language, Cookie');
     }
 
     public function preferences(Request $request)
