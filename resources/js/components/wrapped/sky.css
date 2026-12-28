@@ -125,7 +125,8 @@ tbody button:is(:hover, [aria-pressed=true]) svg { opacity: 1; }
     .switches .segments button { padding-inline: 11px; font-size: 12.5px; min-height: 35px; gap: 4px; }
     .switches .segments:first-child svg { display: none; }
     .world { margin-top: 13px; }
-    .readout { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 3px 10px; border-radius: 17px; padding: 12px 15px; margin: 0 auto; width: min(460px, calc(100% - 2 * var(--gutter))); min-height: 95px; box-shadow: 0 4px 18px #13174e0b; }
+    /* A viewport can change one frame before the observer replaces a desktop annotation. */
+    .readout, .readout.floating { display: grid; position: static; max-width: calc(100% - 2 * var(--gutter)); grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 3px 10px; border-radius: 17px; padding: 12px 15px; margin: 0 auto; width: min(460px, calc(100% - 2 * var(--gutter))); min-height: 95px; box-shadow: 0 4px 18px #13174e0b; }
     .readout b { grid-column: 2; grid-row: 1; margin: 0; font-size: 23px; }
     .readout .basis, .readout .sample { grid-column: span 2; margin: 0; }
     .hud { width: min(460px, calc(100% - 2 * var(--gutter))); position: relative; bottom: auto; inset-inline: auto; margin: 12px auto 0; gap: 7px; }

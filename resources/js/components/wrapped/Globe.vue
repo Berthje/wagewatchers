@@ -55,6 +55,9 @@ const ticks = computed(() => [0, domain.value / (mode.value === 'pay' ? 2 : 4), 
     .map(n => mode.value === 'pay' ? cost(n) : n.toLocaleString(locale.value)))
 const at = (box: {top: number, left: number, width: number}) =>
     ({top: box.top + 'px', left: box.left + 'px', width: box.width + 'px'})
+const readoutAt = (box: {top:number, left:number, width:number}) => ({
+    ...at(box), left: 'min(' + box.left + 'px, max(0px, calc(100% - ' + (box.width + 10) + 'px)))',
+})
 const focusHub = (id: string, scroll = false) => {
     pick(id, scroll)
     keyboard.value?.focus({preventScroll: true})
@@ -145,7 +148,7 @@ const focusHub = (id: string, scroll = false) => {
                 </button>
                 <span v-if="touch" class="pinch">{{ t.pinch }}</span>
             </div>
-            <div v-if="active" class="readout" :class="{ floating: measured && overlay.card }" :style="measured && overlay.card ? at(overlay.card) : {}">
+            <div v-if="active" class="readout" :class="{ floating: measured && overlay.card }" :style="measured && overlay.card ? readoutAt(overlay.card) : {}">
                 <div class="city"><i class="flag" :class="'flag-' + active.country" aria-hidden="true"></i>{{ active.name }}
                     <span v-if="active.kind === 'region'">· {{ t.region }}</span>
                 </div>
