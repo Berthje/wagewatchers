@@ -8,7 +8,10 @@
     "typecheck": "vue-tsc --noEmit",
     "test": "vitest run",
     "build:ssr": "vite build && vite build --ssr resources/js/ssr.ts",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "local": "node scripts/local.mjs",
+    "local:check": "node scripts/local.mjs --check",
+    "check:assets": "node scripts/check-assets.mjs"
   },
   "dependencies": {
     "@fontsource-variable/plus-jakarta-sans": "5.3.1",
