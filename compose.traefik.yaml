@@ -1,0 +1,42 @@
+# Overlay for an existing HTTPS proxy. No listener on a public host port.
+services:
+  edge:
+    command: [caddy, run, --adapter, caddyfile, --config, /etc/caddy/Caddyfile.traefik]
+    environment:
+      WW_PROXY_IP: ${WW_PROXY_IP:?Set only the trusted proxy container IP on the ingress network}
+    ports: !reset []
+    networks: !override [ingress, fastcgi]
+    volumes:
+      - type: bind
+        source: ${WW_GATE_DIR:?Set a dedicated operator directory for the write pause}
+        target: /run/ww-state
+        read_only: true
+        bind: {create_host_path: false}
+    labels:
+      - 'traefik.enable=${WW_ROUTE_ACTIVE:-false}'
+      - 'traefik.docker.network=${WW_PROXY_NETWORK:?Supply the proxy network}'
+      - 'traefik.http.services.${COMPOSE_PROJECT_NAME}.loadbalancer.server.port=8081'
+      - 'traefik.http.routers.${COMPOSE_PROJECT_NAME}-bare.entrypoints=https'
+      - 'traefik.http.routers.${COMPOSE_PROJECT_NAME}-bare.rule=Host(`${WW_HOST}`) && (${WW_ROUTE_SCOPE:?Set a path rule for the cutover})'
+      - 'traefik.http.routers.${COMPOSE_PROJECT_NAME}-bare.priority=220'
+      - 'traefik.http.routers.${COMPOSE_PROJECT_NAME}-bare.tls=true'
+      - 'traefik.http.routers.${COMPOSE_PROJECT_NAME}-bare.tls.certresolver=letsencrypt'
+      - 'traefik.http.routers.${COMPOSE_PROJECT_NAME}-bare.service=${COMPOSE_PROJECT_NAME}'
+      - 'traefik.http.routers.${COMPOSE_PROJECT_NAME}-www.entrypoints=https'
+      - 'traefik.http.routers.${COMPOSE_PROJECT_NAME}-www.rule=Host(`www.${WW_HOST}`) && (${WW_ROUTE_SCOPE})'
+      - 'traefik.http.routers.${COMPOSE_PROJECT_NAME}-www.priority=220'
+      - 'traefik.http.routers.${COMPOSE_PROJECT_NAME}-www.tls=true'
+      - 'traefik.http.routers.${COMPOSE_PROJECT_NAME}-www.tls.certresolver=letsencrypt'
+      - 'traefik.http.routers.${COMPOSE_PROJECT_NAME}-www.service=${COMPOSE_PROJECT_NAME}'
+      - 'traefik.http.routers.${COMPOSE_PROJECT_NAME}-http.entrypoints=http'
+      - 'traefik.http.routers.${COMPOSE_PROJECT_NAME}-http.rule=(Host(`${WW_HOST}`) || Host(`www.${WW_HOST}`)) && (${WW_ROUTE_SCOPE})'
+      - 'traefik.http.routers.${COMPOSE_PROJECT_NAME}-http.priority=220'
+      - 'traefik.http.routers.${COMPOSE_PROJECT_NAME}-http.service=${COMPOSE_PROJECT_NAME}'
+      - 'traefik.http.routers.${COMPOSE_PROJECT_NAME}-http.middlewares=${COMPOSE_PROJECT_NAME}-to-tls'
+      - 'traefik.http.middlewares.${COMPOSE_PROJECT_NAME}-to-tls.redirectscheme.scheme=https'
+      - 'traefik.http.middlewares.${COMPOSE_PROJECT_NAME}-to-tls.redirectscheme.permanent=true'
+
+networks:
+  ingress:
+    name: ${WW_PROXY_NETWORK}
+    external: true

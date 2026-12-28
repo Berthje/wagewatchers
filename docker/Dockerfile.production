@@ -49,12 +49,17 @@ COPY --from=assets /src/public/build/assets ./build/assets
 COPY public/appearance.js public/choose.js public/prism.webp public/support.webp public/robots.txt ./
 COPY --from=assets /build-id /opt/ww/build-id
 COPY public/wrapped ./wrapped
-COPY docker/production/Caddyfile /etc/caddy/Caddyfile
+COPY docker/production/Caddyfile docker/production/Caddyfile.traefik docker/production/site.caddy /etc/caddy/
 USER 10001:10001
 CMD ["caddy", "run", "--config", "/etc/caddy/Caddyfile", "--adapter", "caddyfile"]
 
 FROM postgres:18-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5 AS pg-base
 FROM pg-base AS database
+RUN apk add --no-cache age python3 \
+    && mkdir -p /var/lib/ww-recovery \
+    && chown postgres:postgres /var/lib/ww-recovery \
+    && chmod 0700 /var/lib/ww-recovery
+COPY --chmod=0555 docker/production/recovery.py /usr/local/bin/ww-recovery
 COPY --chmod=0555 docker/production/init-db.sh /docker-entrypoint-initdb.d/10-init-db.sh
 
 FROM pg-base AS archive

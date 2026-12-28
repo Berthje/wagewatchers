@@ -30,11 +30,14 @@
 !tsconfig.json
 !vite.config.ts
 !docker/production/Caddyfile
+!docker/production/Caddyfile.traefik
+!docker/production/site.caddy
 !docker/production/*.sh
 !docker/production/*.php
 !docker/production/*.ini
 !docker/production/*.conf
 !docker/production/*.sql
+!docker/production/recovery.py
 
 # Defense in depth if an allowlist is broadened later.
 **/.env*

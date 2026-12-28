@@ -1,0 +1,42 @@
+# Add after compose.production.yaml. Keep the primary and recovery projects distinct.
+services:
+  postgres:
+    entrypoint: ["/usr/local/bin/ww-recovery", "start"]
+    environment:
+      WW_AGE_RECIPIENT: ${WW_AGE_RECIPIENT:?Set the offline age public recipient}
+      WW_RECOVERY_SET: ${WW_RECOVERY_SET:-main}
+      WW_RECOVERY_RESERVE_MIB: ${WW_RECOVERY_RESERVE_MIB:-2048}
+      WW_RECOVERY_MAX_BASE_HOURS: ${WW_RECOVERY_MAX_BASE_HOURS:-26}
+    volumes:
+      - pg_archives:/var/lib/ww-recovery
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -q -h 127.0.0.1 -U postgres -d \"$$POSTGRES_DB\" && ww-recovery guard"]
+
+  # No application, credentials, primary volume or network in the replay service.
+  pitr:
+    image: ${COMPOSE_PROJECT_NAME}-database:${WW_RELEASE:?Set the release tag}
+    pull_policy: never
+    profiles: [recovery]
+    user: postgres
+    entrypoint: ["/usr/local/bin/ww-recovery"]
+    command: [restore]
+    environment:
+      WW_RECOVERY_PROJECT: ${COMPOSE_PROJECT_NAME}
+      WW_RECOVERY_RESERVE_MIB: ${WW_RECOVERY_RESERVE_MIB:-2048}
+    network_mode: none
+    restart: "no"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 128
+    shm_size: 128mb
+    stop_grace_period: 60s
+    tmpfs:
+      - /var/run/postgresql:rw,noexec,nosuid,nodev,size=2m,uid=70,gid=70,mode=0700
+      - /tmp:rw,noexec,nosuid,nodev,size=128m,uid=70,gid=70,mode=0700
+    volumes:
+      - pg_replay:/var/lib/postgresql
+
+volumes:
+  pg_archives: {}
+  pg_replay: {}

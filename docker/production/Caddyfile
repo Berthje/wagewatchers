@@ -23,48 +23,5 @@ http://:8080 {
 }
 
 {$WW_HOST} {
-	root * /var/www/html/public
-	header {
-		-Server
-		Strict-Transport-Security "max-age=31536000"
-		X-Content-Type-Options nosniff
-		Referrer-Policy no-referrer
-	}
-	request_body {
-		max_size 48KiB
-	}
-	encode zstd gzip
-	@hashed path /build/assets/*
-	handle @hashed {
-		header Cache-Control "public, max-age=31536000, immutable"
-		file_server
-	}
-	@static path /appearance.js /choose.js /robots.txt /prism.webp /support.webp /wrapped/europe-v1.svg /wrapped/land-v1.bin
-	handle @static {
-		header Cache-Control "public, max-age=0, must-revalidate"
-		file_server
-	}
-	@internal path /.* /*/.* *.php *.php/* /storage* /vendor* /bootstrap* /build* /up
-	handle @internal {
-		respond 404
-	}
-	handle {
-		# No source code in the public image. Route exclusively to Laravel.
-		rewrite * /index.php
-		reverse_proxy php:9000 {
-			header_up -Forwarded
-			header_up -X-Forwarded-*
-			header_up -X-Original-URL
-			header_up -X-Rewrite-URL
-			header_up -Proxy
-			transport fastcgi {
-				root /var/www/html/public
-				split .php
-				env HTTPS on
-				dial_timeout 3s
-				read_timeout 75s
-				write_timeout 20s
-			}
-		}
-	}
+	import site.caddy
 }

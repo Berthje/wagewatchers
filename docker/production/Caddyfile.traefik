@@ -1,0 +1,59 @@
+{
+	admin off
+	persist_config off
+	auto_https off
+	log default {
+		exclude http.log.access http.log.error
+	}
+	servers {
+		trusted_proxies static {$WW_PROXY_IP}
+		trusted_proxies_strict
+		client_ip_headers X-Forwarded-For
+		max_header_size 24KB
+		timeouts {
+			read_header 10s
+			read_body 20s
+			write 90s
+			idle 90s
+		}
+	}
+}
+
+http://:8080 {
+	bind 127.0.0.1
+	respond /health 200
+}
+
+http://:8081 {
+	# Only Traefik and the container-local readiness client reach this host.
+	@outside not remote_ip {$WW_PROXY_IP} 127.0.0.1
+	@insecure not header X-Forwarded-Proto https
+	@invalid not host {$WW_HOST} www.{$WW_HOST}
+	@retired path /api/reports /api/reports/*
+	@www host www.{$WW_HOST}
+	@paused {
+		not method HEAD GET OPTIONS
+		file {
+			root /run/ww-state
+			try_files /paused
+		}
+	}
+	route {
+		respond @outside 403
+		respond @insecure 403
+		respond @invalid 421
+		header -Server
+		header Referrer-Policy no-referrer
+		header Strict-Transport-Security max-age=31536000
+		header @retired Cache-Control "private, no-store"
+		respond @retired 404
+		redir @www https://{$WW_HOST}{uri} 308
+		header @paused Cache-Control no-store
+		header @paused Retry-After 60
+		header @paused Content-Type application/json
+		respond @paused `{"code":"maintenance"}` 503
+		handle {
+			import site.caddy
+		}
+	}
+}
