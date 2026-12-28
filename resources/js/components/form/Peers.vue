@@ -18,6 +18,7 @@ const { t, money, locale, catalog } = useUI({
     range: ['Your band', 'Jouw groep', 'Votre tranche', 'Dein Bereich'],
     available: ['Pay measures with figures you supplied', 'Maatstaven met jouw gegevens', 'Indicateurs renseignés', 'Angaben mit deinen Werten'],
     approx: ['Position uses rounded percentiles. No precise rank is inferred.', 'Positie op basis van afgeronde percentielen, zonder exacte rang.', 'Position selon les percentiles arrondis, sans rang exact.', 'Position anhand gerundeter Perzentile ohne genaue Platzierung.'],
+    privacyHint: ['We’ll show a median when enough comparable entries are available.', 'Je ziet een mediaan zodra er genoeg vergelijkbare bijdragen zijn.', 'La médiane apparaîtra dès que le groupe comptera assez de contributions comparables.', 'Der Median erscheint, sobald genügend vergleichbare Einträge vorliegen.'],
     first: ['Try the whole country', 'Bekijk het hele land', 'Essayer tout le pays', 'Ganzes Land ansehen'],
     try: ['Retry', 'Opnieuw', 'Réessayer', 'Erneut versuchen'],
     mismatch: ['Selected benchmark. Your answers may differ from this group.', 'Gekozen referentie. Je antwoorden kunnen afwijken van deze groep.', 'Référence choisie. Vos réponses peuvent différer de ce groupe.', 'Ausgewählte Referenz. Deine Angaben können abweichen.'],
@@ -91,7 +92,7 @@ onBeforeUnmount(() => ctrl?.abort())
         <div v-else-if="report" class="result" aria-live="polite">
             <div class="compares">
                 <div><small><i v-if="interval && available" class="you" aria-hidden="true"></i>{{ t.yours }}</small><strong class="num">{{ money(mine,2) }}</strong></div>
-                <div><small><i v-if="interval && available" class="group" aria-hidden="true"></i>{{ t.median }}</small><strong class="num">{{ money(report.p50,digits) }}</strong></div>
+                <div v-if="available"><small><i v-if="interval" class="group" aria-hidden="true"></i>{{ t.median }}</small><strong class="num">{{ money(report.p50,digits) }}</strong></div>
             </div>
             <template v-if="available">
                 <p class="difference">
@@ -111,7 +112,7 @@ onBeforeUnmount(() => ctrl?.abort())
                 </details>
             </template>
             <template v-else>
-                <p>{{ t.protected }}. {{ t.private }}</p>
+                <p>{{ t.protected }}. {{ t.privacyHint }}</p>
                 <template v-if="report.alternatives.length">
                     <strong>{{ t.wider }}</strong>
                     <button v-for="alternative of report.alternatives" :key="label(alternative)" type="button"

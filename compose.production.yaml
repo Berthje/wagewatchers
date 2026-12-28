@@ -30,6 +30,7 @@ x-php-env: &php-env
   APP_DEBUG: "false"
   APP_URL: https://${WW_HOST:?Set a bare host name}${WW_ORIGIN_PORT:-}
   WW_PRIMARY_URL: https://${WW_HOST}${WW_ORIGIN_PORT:-}
+  WW_PAST_MILESTONES: ${WW_PAST_MILESTONES:-}
   APP_LOCALE: en
   APP_FALLBACK_LOCALE: en
   OWNERSHIP_KEY_VERSION: ${WW_OWNERSHIP_KEY_VERSION:-1}

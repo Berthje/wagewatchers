@@ -8,6 +8,7 @@ use App\Domain\Currency\ExchangeRates;
 use App\Domain\Entries\Catalog;
 use App\Domain\Publications\ReleasePolicy;
 use App\Domain\Publications\ReleaseService;
+use App\Support\CommunityMilestones;
 use App\Support\Comparison;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -32,6 +33,7 @@ final class PrismController
 
         return $this->page('Explore', [
             'report' => $report,
+            'past' => static fn () => CommunityMilestones::approved(),
             'fx' => static fn () => ExchangeRates::display(),
             'by' => $by,
             'axes' => $axes,

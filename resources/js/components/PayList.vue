@@ -22,6 +22,12 @@ const { catalog, path, money, locale, t } = useUI({
     search: ['Search this list', 'Zoek in deze lijst', 'Rechercher dans la liste', 'Liste durchsuchen'],
     note: ['Each row groups similar packages. Open one to see the breakdown.', 'Elke rij groepeert vergelijkbare pakketten. Open een rij voor details.', 'Chaque ligne regroupe des rémunérations similaires. Ouvrez-la pour le détail.', 'Jede Zeile fasst ähnliche Pakete zusammen. Öffne eine Zeile für Details.'],
     none: ['No matches in this list', 'Geen resultaten in deze lijst', 'Aucun résultat dans cette liste', 'Keine Treffer in dieser Liste'],
+    later: [
+        'Each row will show the median, the middle 50% and how many packages are in that group. We publish new comparisons on Mondays.',
+        'Elke rij toont straks de mediaan, de middelste 50% en het aantal pakketten in die groep. Op maandag publiceren we nieuwe vergelijkingen.',
+        'Chaque ligne indiquera la médiane, les 50 % centraux et le nombre de rémunérations du groupe. Les nouvelles comparaisons paraissent le lundi.',
+        'Jede Zeile zeigt künftig den Median, die mittleren 50 % und die Anzahl der Pakete in der Gruppe. Neue Vergleiche erscheinen montags.',
+    ],
     unavailable: ['No public rows for this grouping yet. Try another grouping or remove a filter.', 'Nog geen rijen voor deze groepering. Kies een andere groep of verwijder een filter.', 'Aucune ligne publiable. Modifiez le regroupement ou retirez un filtre.', 'Keine öffentlichen Zeilen. Ändere die Gruppierung oder entferne einen Filter.'],
     clear: ['Clear search', 'Zoekopdracht wissen', 'Effacer', 'Suche löschen'],
     pair: ['Compare groups', 'Vergelijk groepen', 'Comparer les groupes', 'Gruppen vergleichen'],
@@ -84,9 +90,9 @@ watch(() => [p.report.release, p.by, JSON.stringify(f.value)], () => {
             <h2>{{ t.heading }}</h2>
             <button type="button" class="btn outline small" aria-haspopup="dialog" @click="emit('filters')"><SlidersHorizontal :size="16" />{{ t.filters }}</button>
         </div>
-        <p class="sub">{{ t.note }}</p>
-        <div class="list-tools">
-            <label class="list-search">
+        <p v-if="report.available" class="sub">{{ t.note }}</p>
+        <div v-if="report.available" class="list-tools">
+            <label v-if="groups.length" class="list-search">
                 <Search :size="18" />
                 <input v-model="filter" type="search" :placeholder="t.search" :aria-label="t.search" autocomplete="off" />
             </label>
@@ -98,7 +104,7 @@ watch(() => [p.report.release, p.by, JSON.stringify(f.value)], () => {
             <button class="text-action" type="button" @click="selected = []"><X />{{ selected.length }} / 2</button>
             <button type="button" class="btn small solid" :disabled="compared.length !== 2" aria-haspopup="dialog" @click="pair = true">{{ selected.length === 2 ? t.pair : t.chosen }}</button>
         </div>
-        <div class="sub description">{{ descriptor }}</div>
+        <div class="sub description" :class="{ 'mt-4': !report.available }">{{ descriptor }}</div>
         <table v-if="matched.length">
             <caption class="sr-only">{{ t.heading }} · {{ descriptor }}</caption>
             <thead>
@@ -132,7 +138,7 @@ watch(() => [p.report.release, p.by, JSON.stringify(f.value)], () => {
             </tbody>
         </table>
         <div v-else class="empty">
-            <p>{{ filter ? t.none : t.unavailable }}</p>
+            <p>{{ filter ? t.none : report.available ? t.unavailable : t.later }}</p>
             <button v-if="filter" type="button" class="text-action" @click="filter = ''">{{ t.clear }}</button>
             <button v-else-if="facets.some(k => f[k])" type="button" class="text-action" @click="emit('reset')">{{ t.reset }}</button>
         </div>

@@ -18,6 +18,9 @@ for (const mode of ['light','dark'] as const) {
     test(mode + ' accessible browsing, filtering and menu controls', async ({page}) => {
         await page.emulateMedia({colorScheme:mode, reducedMotion:'reduce'})
         if(mode==='dark') await page.setViewportSize({width:390,height:844})
+        await go(page,'/en/explore')
+        await expect(page.locator('.past')).toBeVisible()
+        await audit(page)
         await go(page,'/en/explore',true)
         await audit(page)
         await page.getByRole('combobox',{name:'Work arrangement'}).click()

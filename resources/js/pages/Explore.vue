@@ -14,13 +14,14 @@ import SelectBox from '@/components/SelectBox.vue'
 import FilterSheet from '@/components/FilterSheet.vue'
 import MetricChooser from '@/components/MetricChooser.vue'
 import Distribution from '@/components/Distribution.vue'
+import CommunityHistory from '@/components/CommunityHistory.vue'
 import PayRanges from '@/components/PayRanges.vue'
 import PayList from '@/components/PayList.vue'
 import PackageDetail from '@/components/PackageDetail.vue'
 import Sheet from '@/components/Sheet.vue'
 import '@/../css/explore.css'
 
-const p = defineProps<{ report: Report, rows: Groups, axes: Facet[], by: Facet | null, fx: Fixing }>()
+const p = defineProps<{ report: Report, rows: Groups, axes: Facet[], by: Facet | null, fx: Fixing, past: {month:string, minimum:number}[] }>()
 const currency = ref('EUR')
 const display = computed(() => selectDisplay(p.fx, currency.value))
 provide(currencyContext, display)
@@ -58,6 +59,7 @@ function inspectExperience(key: string, value: Summary) {
 }
 
 let request = 0
+const launch = computed(() => !p.report.available && !alternatives.value.length && !facets.some(k => f.value[k]) && p.past.length)
 function visit(next: Filters, by?: Facet, resetScroll = false) {
     detail.value = null
     const id = ++request
@@ -124,47 +126,51 @@ watch(() => p.report.release, () => { detail.value = null })
                     </button>
                     <a class="jump-list" href="#packages"><ListFilter :size="16" />{{ t.jump }}<ArrowDown :size="14" /></a>
                 </div>
-                <div aria-live="polite" class="sr-only">{{ loading ? t.updating : heading + ' ' + money(report.p50,digits) }}</div>
-                <div class="pay-hero" :aria-busy="loading">
+                <div aria-live="polite" class="sr-only">{{ loading ? t.updating : heading + ' ' + (report.available ? money(report.p50,digits) : t.protected) }}</div>
+                <div class="pay-hero" :class="{waiting: !report.available}" :aria-busy="loading">
                     <section class="earning">
                         <button class="measure-label" type="button" :aria-label="heading + ' · ' + t.numbers" aria-haspopup="dialog" @click="how = true">
                             {{ heading }}<Info :size="16" />
                         </button>
-                        <div class="salary-line" :class="{ 'long-number': money(report.p50, digits).length >= 8 }"
+                        <div v-if="report.available" class="salary-line" :class="{ 'long-number': money(report.p50, digits).length >= 8 }"
                             :style="{ '--characters': money(report.p50, digits).length }">
                             <strong>{{ money(report.p50, digits) }}</strong>
                             <span>/ {{ t[unit(f.metric)] }}</span>
                         </div>
-                        <div class="evidence">
+                        <div v-if="report.available" class="evidence">
                             <UsersRound :size="18" />
-                            <span v-if="report.available">{{ report.sample }} {{ employee ? t.sample : t.packages }}</span>
-                            <span v-else>{{ t.protected }}</span>
+                            <span>{{ report.sample }} {{ employee ? t.sample : t.packages }}</span>
+                        </div>
+                        <div v-else class="first-group">
+                            <h2>{{ launch ? t.startPay : t.protected }}</h2>
+                            <p>{{ t.waiting }}</p>
                         </div>
                         <MetricChooser :filters="selected" @select="metric => update({metric})" />
                         <button v-if="display.code !== 'EUR'" type="button" class="exchange" aria-haspopup="dialog" @click="how = true">
                             {{ t.approx }} · ECB · {{ fixingDate }}<Info :size="14" />
                         </button>
-                        <Link class="btn solid large compare-button" :href="path('compare') + asQuery(f)">{{ t.compare }} <ArrowUpRight :size="18" /></Link>
+                        <Link v-if="report.available" class="btn solid large compare-button" :href="path('compare') + asQuery(f)">{{ t.compare }} <ArrowUpRight :size="18" /></Link>
+                        <div v-else class="first-actions">
+                            <Link class="btn solid" :href="path('compare') + asQuery(f)">{{ t.reviewPay }} <ArrowUpRight :size="17" /></Link>
+                            <a class="text-action" :href="action('share') + asQuery({country:f.country,track:f.track})"><Plus :size="17" /> {{ t.share }}</a>
+                        </div>
                     </section>
-                    <div v-if="hasChart" class="visual">
+                    <CommunityHistory v-if="launch" :milestones="past" />
+                    <div v-else-if="hasChart" class="visual">
                         <Distribution :data="report" :digits />
                     </div>
                     <div v-else class="unpublished">
                         <span class="haze-mark" aria-hidden="true"><i v-for="n in 9" :key="n" :style="{ height: (100-Math.abs(5-n)*16)+'%' }"></i></span>
-                        <h2>{{ report.available ? report.p25 === null ? t.limited : t.tied : t.protected }}</h2>
+                        <h2>{{ report.available ? report.p25 === null ? t.limited : t.tied : alternatives.length ? t.wider : t.groupPrivacy }}</h2>
                         <div v-if="report.available && report.p25 !== null" class="row num flex-wrap">
                             <strong>P25 · {{ money(report.p25, digits) }}</strong>
                             <strong>P75 · {{ money(report.p75, digits) }}</strong>
                         </div>
-                        <p v-if="!report.available">{{ t.private }}</p>
-                        <div v-if="!report.available" class="row flex-wrap">
-                            <a class="btn primary" :href="action('share')"><Plus :size="17" /> {{ t.share }}</a>
-                            <button v-if="facets.some(k => f[k])" type="button" class="text-action" @click="reset">{{ t.reset }}</button>
-                        </div>
+                        <p v-if="!report.available && !alternatives.length">{{ t.smallGroup }}</p>
                         <div v-if="alternatives.length" class="wider">
-                            <h3>{{ t.wider }}</h3>
                             <button v-for="option in alternatives" :key="option.label" type="button" @click="visit(option.filters)">{{ option.label }} <ArrowRight :size="15" /></button>
                         </div>
+                        <button v-if="!report.available && facets.some(k => f[k])" type="button" class="text-action" @click="reset">{{ t.reset }}</button>
                     </div>
                 </div>
             </div>
