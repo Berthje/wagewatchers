@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Legacy;
 
+use App\Domain\Entries\Catalog\PersonalProfile;
 use App\Domain\Entries\Compensation\Compensation;
 use App\Domain\Entries\Validation\EntryValidator;
 use App\Domain\Entries\Validation\LegacyPayrollGaps;
@@ -207,9 +208,9 @@ final readonly class LegacyMapper
         $profile = [
             'role' => $role,
             'age' => $facets['age'] ?? 'withheld',
-            'experience' => match (true) {
-                $years < 3 => '0_2', $years < 6 => '3_5', $years < 11 => '6_10', default => '11_plus',
-            },
+            'age_years' => $age,
+            'experience_years' => $years,
+            'experience' => PersonalProfile::band($years, PersonalProfile::EXPERIENCE),
             'education' => $education ?? 'withheld',
             'region' => $facets['region'] ?? 'country_only',
             'sector' => $facets['sector'] ?? null,
@@ -223,6 +224,9 @@ final readonly class LegacyMapper
         }
         if (in_array($row['locationGranularity'], ['province', 'city'], true) && ! isset($facets['region'])) {
             $candidate->issue('workProvince', 'region_unresolved');
+        }
+        if ($row['locationGranularity'] === 'province') {
+            $profile['province'] = LegacyAliases::province($country, $profile['region'], $row['workProvince']);
         }
         // A city label can establish a broad region for older records. Only
         // an explicit city choice permits the more precise catalogue key.

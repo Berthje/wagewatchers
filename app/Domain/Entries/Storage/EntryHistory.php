@@ -51,6 +51,7 @@ final class EntryHistory
         $metrics = DB::table('derived_amounts')->whereIn('revision_id', $ids)->orderBy('position')->get()->groupBy('revision_id');
         $warnings = DB::table('entry_warnings')->whereIn('revision_id', $ids)->orderBy('position')->get()->groupBy('revision_id');
         $components = $this->components($ids);
+        $degrees = DB::table('additional_degrees')->whereIn('revision_id', $ids)->orderBy('position')->get()->groupBy('revision_id');
 
         $history = [];
         foreach ($rows as $row) {
@@ -61,6 +62,9 @@ final class EntryHistory
                 'effective_month' => substr($row->effective_month, 0, 7),
             ] + Arr::only((array) $row, EntryColumns::PROFILE) + $pay[$id];
 
+            if ($courses = $degrees->get($id)) {
+                $input['additional_degrees'] = $courses->map(static fn (object $item): array => array_filter(['education' => $item->education, 'study' => $item->study]))->values()->all();
+            }
             if ($details = $private->get($id)) {
                 $input += $details->only(PrivateDetails::FIELDS);
             }
@@ -86,11 +90,11 @@ final class EntryHistory
             $result->receipt = $receipt;
             $result->warnings = $warnings->get($id)?->pluck('warning')->all() ?? [];
             foreach ($metrics->get($id, []) as $metric) {
-                $result->metrics[$metric->metric] = Calculation::euros($metric->amount);
+                $result->metrics[$metric->metric] = Calculation::money($metric->amount);
             }
             foreach ($components[$id]['pricing'] ?? [] as $code => [$pricing, $annual]) {
                 match ($pricing) {
-                    'priced' => $result->breakdown['components'][$code] = Calculation::euros($annual),
+                    'priced' => $result->breakdown['components'][$code] = Calculation::money($annual),
                     'unknown' => $result->breakdown['unpriced'][] = $code,
                     'excluded' => $result->breakdown['excluded'][] = $code,
                     'absent' => null,
@@ -98,7 +102,7 @@ final class EntryHistory
             }
             foreach (EntryColumns::BREAKDOWN as $name) {
                 if ($row->$name !== null) {
-                    $result->breakdown[$name] = Calculation::euros($row->$name);
+                    $result->breakdown[$name] = Calculation::money($row->$name);
                 }
             }
 

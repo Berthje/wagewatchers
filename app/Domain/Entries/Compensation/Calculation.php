@@ -24,7 +24,7 @@ final class Calculation
 
     public function __construct(public readonly array $input) {}
 
-    public static function euros(BigDecimal|string $amount): string
+    public static function money(BigDecimal|string $amount): string
     {
         return (string) BigDecimal::of($amount)->toScale(2, RoundingMode::HalfUp);
     }

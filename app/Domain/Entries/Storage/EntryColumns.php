@@ -13,7 +13,7 @@ final class EntryColumns
     ];
 
     public const array PROFILE = [
-        ...self::DIMENSIONS, 'leave_days', 'adv_days', 'commute_km', 'commute_minutes',
+        ...self::DIMENSIONS, 'age_years', 'experience_years', 'study', 'province', 'leave_days', 'adv_days', 'commute_km', 'commute_minutes',
     ];
 
     public const array TABLES = [

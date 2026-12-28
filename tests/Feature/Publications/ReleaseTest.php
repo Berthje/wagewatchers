@@ -47,7 +47,7 @@ it('publishes the selected pay basis, private-safe groups and approved options o
     $result = $this->releases->explore($filters);
     expect($result['available'])->toBeTrue()
         ->and($result['release'])->toBe($id)
-        ->and($result['period'])->toBe(['from' => '2026-01', 'to' => '2026-12'])
+        ->and($result['period'])->toBe(['from' => '2025-01', 'to' => '2026-12'])
         ->and($result['sample'])->toBe('20–49')
         ->and($result['p10'])->toBeNull()
         ->and($result['p25'])->toEqual(2500)
@@ -91,9 +91,9 @@ it('publishes the selected pay basis, private-safe groups and approved options o
 it('retains explicit thin choices and offers only approved wider selections', function () {
     Synthetic::employees(24);
     $this->releases->publish();
-    $result = $this->releases->explore(['role' => 'process_operator', 'experience' => '11_plus']);
+    $result = $this->releases->explore(['role' => 'process_operator', 'experience' => '11_14']);
     expect($result['available'])->toBeFalse()
-        ->and($result['filters']['experience'])->toBe('11_plus')
+        ->and($result['filters']['experience'])->toBe('11_14')
         ->and($result['alternatives'][0]['role'])->toBe('process_operator')
         ->and($result['alternatives'][0])->not->toHaveKey('experience');
     foreach ($result['alternatives'] as $candidate) {

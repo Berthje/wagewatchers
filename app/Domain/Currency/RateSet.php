@@ -13,6 +13,10 @@ final readonly class RateSet
 {
     public const array FOREIGN = ['CZK', 'DKK', 'HUF', 'PLN', 'RON', 'SEK'];
 
+    public const array OPTIONAL = ['GBP', 'CHF', 'ISK', 'NOK', 'TRY'];
+
+    public const array SUPPORTED = [...self::FOREIGN, ...self::OPTIONAL];
+
     public const string FIRST_COMPLETE_DATE = '2005-07-01';
 
     public const int MAX_AGE_DAYS = 7;
@@ -28,12 +32,15 @@ final readonly class RateSet
         array $quotes,
         public ?string $id = null,
     ) {
-        if (! self::validDate($date) || $date < self::FIRST_COMPLETE_DATE || count($quotes) !== count(self::FOREIGN)) {
+        if (! self::validDate($date) || $date < self::FIRST_COMPLETE_DATE || array_diff_key($quotes, array_flip(self::SUPPORTED)) !== []) {
             throw new InvalidArgumentException('Invalid ECB fixing date or basket.');
         }
 
         $rates = ['EUR' => '1'];
-        foreach (self::FOREIGN as $currency) {
+        foreach (self::SUPPORTED as $currency) {
+            if (! array_key_exists($currency, $quotes) && in_array($currency, self::OPTIONAL, true)) {
+                continue;
+            }
             $quote = $quotes[$currency] ?? null;
             if (! is_string($quote) || ! self::validRate($quote)) {
                 throw new InvalidArgumentException('Incomplete or invalid ECB fixing.');

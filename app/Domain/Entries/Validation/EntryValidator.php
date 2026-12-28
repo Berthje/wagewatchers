@@ -5,9 +5,10 @@ declare(strict_types=1);
 namespace App\Domain\Entries\Validation;
 
 use App\Domain\Entries\Catalog;
+use App\Domain\Entries\Catalog\Locations;
+use App\Domain\Entries\Catalog\PersonalProfile;
 use App\Domain\Entries\Models\PrivateContext;
 use App\Domain\Entries\Models\PrivateDetails;
-use App\Domain\Entries\Packs\LaunchPack;
 use Brick\Math\BigDecimal;
 use Illuminate\Support\Arr;
 
@@ -46,19 +47,27 @@ final class EntryValidator
 
         $role = $fields->choice('role', $catalog['roles'], true);
         $fields->text('raw_title', 120, $role === 'other' && ! $gaps?->missingRole());
-        foreach (['experience', 'age', 'education'] as $name) {
-            $fields->choice($name, $catalog[$name], true);
-        }
+        $this->background($fields, $catalog);
 
         $region = $fields->choice('region', $places['regions'] ?? [], true);
-        $city = $fields->choice('city', $places['cities'] ?? []);
-        if ($city !== null && $places['cities'][$city]['region'] !== $region) {
-            $fields->error('city', 'city');
+        $province = $fields->choice('province', $places['provinces'] ?? []);
+        if ($province !== null && ($places['parents'][$province] ?? null) !== $region) {
+            $fields->error('province', 'city');
+        }
+        $cities = isset($input['city']) && $country !== null ? ($places['cities'] ?: Locations::cities($country)) : [];
+        $city = $fields->choice('city', $cities);
+        if ($city !== null) {
+            $parent = $cities[$city]['province'];
+            if ($cities[$city]['region'] !== $region || ($province !== null && $province !== $parent)) {
+                $fields->error('city', 'city');
+            } elseif ($parent !== null) {
+                $fields->set('province', $parent);
+            }
         }
 
         $month = $fields->take('effective_month', true);
         if (! is_string($month) || ! preg_match('/\A[0-9]{4}-(0[1-9]|1[012])\z/', $month)
-            || $month < substr(LaunchPack::FROM, 0, 7) || $month > $latestMonth) {
+            || $month < ($pack['from'] ?? '1900-01') || $month > $latestMonth) {
             $fields->error('effective_month', 'month');
         } else {
             $fields->set('effective_month', $month);
@@ -88,6 +97,62 @@ final class EntryValidator
         $this->benefits($fields, $pack, $track);
 
         return $fields->validated();
+    }
+
+    /** Bands are derived from supplied years. No exact year is inferred from a band. */
+    private function background(Fields $fields, array $catalog): void
+    {
+        foreach (['experience' => PersonalProfile::EXPERIENCE, 'age' => PersonalProfile::AGES] as $name => $ranges) {
+            $key = $name.'_years';
+            $fields->integer($key, max($ranges));
+            $exact = $fields->get($key);
+            $band = $fields->choice($name, $catalog[$name], $exact === null);
+            if ($exact === null) {
+                continue;
+            }
+            if ($name === 'age' && $exact < 18) {
+                $fields->error($key, 'adult_age');
+
+                continue;
+            }
+            $derived = PersonalProfile::band($exact, $ranges);
+            if ($band !== null && $band !== $derived) {
+                $fields->error($key, 'choice');
+            }
+            $fields->set($name, $derived);
+        }
+        if ($fields->get('age_years') !== null && $fields->get('experience_years') > $fields->get('age_years')) {
+            $fields->error('experience_years', 'years_age');
+        }
+
+        $education = $fields->choice('education', $catalog['education'], true);
+        $study = $fields->choice('study', $catalog['study']);
+        $additional = $fields->take('additional_degrees');
+        if ($education === 'withheld' && $study !== null) {
+            $fields->error('study', 'unknown');
+        }
+        if ($additional === null || $additional === []) {
+            return;
+        }
+        if (! is_array($additional) || ! array_is_list($additional) || count($additional) > 12 || $education === 'withheld') {
+            $fields->error('additional_degrees', 'choice');
+
+            return;
+        }
+
+        $degrees = [];
+        foreach ($additional as $position => $item) {
+            if (! is_array($item) || array_diff_key($item, ['education' => true, 'study' => true]) !== []) {
+                $fields->error('additional_degrees', 'choice');
+
+                continue;
+            }
+            $line = new Fields($item, 'additional_degrees.'.$position.'.');
+            $line->choice('education', array_diff_key($catalog['education'], ['withheld' => true]), true);
+            $line->choice('study', $catalog['study']);
+            $degrees[] = $fields->child($line);
+        }
+        $fields->set('additional_degrees', $degrees);
     }
 
     private function privateContext(Fields $fields, ?string $track): void

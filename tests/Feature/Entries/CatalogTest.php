@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 use App\Domain\Entries\Catalog;
 use App\Domain\Entries\EntryService;
-use App\Domain\Entries\Packs\LaunchPack;
+use App\Domain\Entries\Packs\MarketPack;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use Tests\Feature\Entries\Example;
@@ -83,9 +83,9 @@ it('sends field feedback in the selected language without caching another visito
 
 it('matches published fields to the frozen pack and can persist every field type', function () {
     $service = new EntryService;
-    foreach (LaunchPack::COUNTRIES as $iso) {
+    foreach (MarketPack::countries() as $iso) {
         $pack = Catalog::options()['packs'][$iso];
-        $definitions = LaunchPack::definitions($iso);
+        $definitions = MarketPack::definitions($iso);
         $this->assertDatabaseHas('pack_versions', [
             'country' => $iso,
             'version' => $pack['version'],
@@ -113,7 +113,7 @@ it('matches published fields to the frozen pack and can persist every field type
             ->and($service->history($entry['series_id']))->toBe([$entry]);
     }
 
-    expect(DB::table('components')->count())->toBe(DB::table('component_definitions')->count())
-        ->and(DB::table('component_values')->count())->toBe(DB::table('component_fields')->count());
+    expect(DB::table('components')->count())->toBe(DB::table('component_definitions')->where('pack_version', MarketPack::VERSION)->count())
+        ->and(DB::table('component_values')->count())->toBe(DB::table('component_fields')->where('pack_version', MarketPack::VERSION)->count());
     DB::statement('SET CONSTRAINTS ALL IMMEDIATE');
 });

@@ -19,7 +19,7 @@ final readonly class TargetAudit
     /** Always take the same write fence before touching an isolated shadow. */
     public function fence(): void
     {
-        DB::statement('LOCK TABLE entry_series, observations, revisions, entry_profiles, entry_private_details, entry_private_context,
+        DB::statement('LOCK TABLE entry_series, observations, revisions, entry_profiles, additional_degrees, entry_private_details, entry_private_context,
             employee_pay, money_receipts, receipt_lines, business_pay, student_pay, award_pay, professional_pay,
             components, component_values, derived_amounts, entry_breakdowns, entry_warnings, metric_facts,
             legacy_runs, legacy_origins, legacy_children, legacy_issues, legacy_checkpoints, legacy_suppressions,
@@ -39,6 +39,7 @@ final readonly class TargetAudit
                 AND (SELECT COUNT(*) FROM revisions) = owned.n
                 AND NOT EXISTS (SELECT 1 FROM observations WHERE source <> 'legacy')
                 AND NOT EXISTS (SELECT 1 FROM revisions WHERE revision <> 1)
+                AND NOT EXISTS (SELECT 1 FROM additional_degrees)
                 AND NOT EXISTS (SELECT 1 FROM entry_private_details)
                 AND NOT EXISTS (SELECT 1 FROM entry_private_context)
                 AND NOT EXISTS (SELECT 1 FROM publication_batches)
@@ -65,8 +66,8 @@ final readonly class TargetAudit
             SELECT o.id AS observation_id, o.series_id, r.id AS revision_id, r.revision, o.source,
                 to_char(o.submitted_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS submitted_at,
                 to_char(o.effective_month, 'YYYY-MM') AS effective_month, r.track, r.country, r.currency,
-                p.role, e.period, e.gross::text, e.weekly_hours::text, e.full_time_hours::text,
-                m.basis AS net_basis, m.net::text AS net_amount,
+                p.role, p.age_years, p.experience_years, p.education, p.study, p.region, p.province, p.city, e.period, e.gross::text, e.weekly_hours::text, e.full_time_hours::text,
+                m.basis AS net_basis, m.amount::text AS net_amount, m.net::text AS net_salary,
                 coalesce(b.rate, f.rate, s.rate)::text AS rate, coalesce(b.rate_unit, f.rate_unit) AS rate_unit,
                 a.award::text, coalesce(a.basis, s.basis) AS basis,
                 (SELECT jsonb_object_agg(metric, amount::text) FROM metric_facts WHERE observation_id = o.id) AS facts,
@@ -178,12 +179,23 @@ final readonly class TargetAudit
             && $target->effective_month === $input['effective_month'] && $target->submitted_at === $candidate->submittedAt
             && $target->source === 'legacy' && $target->revision === 1 && $target->currency === 'EUR', 'origin_basis_mismatch');
         LegacyFailure::unless($target->role === $input['role'] && $target->dimensions_match
+            && $target->age_years === ($input['age_years'] ?? null)
+            && $target->experience_years === ($input['experience_years'] ?? null)
             && $target->weekly_hours === ($input['weekly_hours'] ?? null)
             && $target->full_time_hours === ($input['full_time_hours'] ?? null), 'payroll_context_mismatch');
 
+        foreach (['education', 'study', 'region', 'province', 'city'] as $field) {
+            LegacyFailure::unless($target->{$field} === ($input[$field] ?? null), 'profile_mismatch');
+        }
+        // A receipt can contain a reported deposit without a comparable net.
+        // Check the two independently, including amounts with an unknown basis.
+        $receipt = $candidate->preview['receipt'] ?? null;
+        LegacyFailure::unless($target->net_basis === ($receipt['basis'] ?? null)
+            && $target->net_amount === ($receipt['amount'] ?? null)
+            && $target->net_salary === ($receipt['net'] ?? null), 'receipt_mismatch');
         $parity->add($candidate, Parity::canonicalPay((array) $target));
         $metrics = json_decode($target->facts ?? '{}', true, flags: JSON_THROW_ON_ERROR);
-        $metrics = array_map(Calculation::euros(...), $metrics);
+        $metrics = array_map(Calculation::money(...), $metrics);
         $answers = json_decode($target->benefits ?? '{}', true, flags: JSON_THROW_ON_ERROR);
         $expected = array_map(static fn (array $line): bool => $line['present'], $input['benefits'] ?? []);
         LegacyFailure::unless(LegacyEnvironment::encode($metrics) === LegacyEnvironment::encode($candidate->preview['metrics'])

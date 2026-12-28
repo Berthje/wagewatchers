@@ -3,7 +3,6 @@ import { computed, ref, watch } from 'vue'
 import { Link, router } from '@inertiajs/vue3'
 import { ArrowRight, ArrowUpRight, Check, Copy, Plus, Share2, X } from '@lucide/vue'
 import PrismShell from '@/components/PrismShell.vue'
-import SelectBox from '@/components/SelectBox.vue'
 import Sheet from '@/components/Sheet.vue'
 import AnnualStories from '@/components/wrapped/AnnualStories.vue'
 import Globe from '@/components/wrapped/Globe.vue'
@@ -12,13 +11,13 @@ import { choices, facets, updateFilters } from '@/lib/filters'
 import type { Filters, Track } from '@/lib/types'
 import { asQuery, useUI } from '@/lib/ui'
 import { cleanScope, editionLink, formatBand, type Edition } from '@/lib/wrapped/data'
+import { visibleEdition } from '@/lib/wrapped/season'
 
 const p = defineProps<{ report: Edition }>()
 const { t, path, action, props, catalog, locale } = useUI(wrapped)
 const f = computed(() => p.report.filters)
 const title = computed(() => t.value.title + ' ' + p.report.year)
 const countryCount = computed(() => Object.keys(p.report.countries).length)
-const years = computed(() => Object.fromEntries([...new Set([p.report.year, ...p.report.years, props.value.edition])].map(year => [year, String(year)])))
 const scope = computed(() => facets.flatMap(key => {
     const code = f.value[key]
     return code ? [choices(catalog.value, f.value, key)[code]] : []
@@ -31,6 +30,7 @@ const input = ref<HTMLInputElement>()
 watch(shareLink, () => { copied.value = false; copying.value = false })
 
 async function copyLink() {
+    if (visibleEdition(props.value) !== p.report.year) return
     try {
         await navigator.clipboard.writeText(shareLink.value)
         copied.value = true
@@ -39,6 +39,7 @@ async function copyLink() {
     }
 }
 async function share() {
+    if (visibleEdition(props.value) !== p.report.year) return
     copied.value = false
     if (navigator.share) {
         try {
@@ -48,14 +49,14 @@ async function share() {
             if (e instanceof Error && e.name === 'AbortError') return
         }
     }
-    copying.value = true
+    copying.value = visibleEdition(props.value) === p.report.year
 }
-function visit(filters: Filters, year = p.report.year) {
-    if (busy.value) return
+function visit(filters: Filters) {
+    if (busy.value || visibleEdition(props.value) !== p.report.year) return
     const { year: _edition, ...query } = filters as Filters & { year?: number }
     busy.value = true
-    router.get(path('wrapped/' + year) + asQuery(query), {}, {
-        preserveState: true, preserveScroll: true, only: ['report'],
+    router.get(path('wrapped/' + p.report.year) + asQuery(query), {}, {
+        preserveState: true, preserveScroll: true, only: ['report','catalog'],
         onFinish() { busy.value = false },
     })
 }
@@ -77,10 +78,7 @@ function switchTrack(track: Track) {
                 <header class="masthead wrap">
                     <div class="headline">
                         <h1>{{ t.title }} <span class="sr-only">{{ report.year }}</span></h1>
-                        <SelectBox v-if="Object.keys(years).length > 1" class="year" plain order="descending" :label="t.edition + ' · ' + report.year"
-                            :options="years" :disabled="busy" :model-value="String(report.year)"
-                            @update:model-value="year => year && visit(f, Number(year))" />
-                        <span v-else class="year ink-year" aria-hidden="true">{{ report.year }}</span>
+                        <span class="year" aria-hidden="true">{{ report.year }}</span>
                     </div>
                     <div class="intro">
                         <span>{{ t.months }}</span>
@@ -108,8 +106,8 @@ function switchTrack(track: Track) {
                 </div>
                 <div class="join">
                     <h2>{{ t.join }}</h2>
-                    <a class="btn primary" :href="action('share')"><Plus :size="17" />{{ t.contribute }}</a>
-                    <Link class="text-action" :href="path('explore')">{{ t.explore }} <ArrowRight /></Link>
+                    <a class="btn primary" :href="action('share') + asQuery({country:report.filters.country,track:report.filters.track})"><Plus :size="17" />{{ t.contribute }}</a>
+                    <Link class="text-action" :href="path('explore') + asQuery({country:report.filters.country,track:report.filters.track})">{{ t.explore }} <ArrowRight /></Link>
                 </div>
             </section>
             <p class="credits wrap">
@@ -146,12 +144,11 @@ function switchTrack(track: Track) {
 .headline, .intro, .scope, .scope button { display: flex; justify-content: center; align-items: center; }
 .headline { gap: .29em; font-size: clamp(38px, 4.55vw, 68px); font-weight: 780; line-height: 1.15; align-items: baseline; }
 h1 { font-size: inherit; letter-spacing: -.057em; word-spacing: .045em; font-weight: inherit; }
-.headline :deep(.year) { line-height: 1.19; font-size: 1.11em; font-weight: 800; letter-spacing: -.067em; color: var(--violet); gap: .1em; }
-.headline :deep(.year .select-caption), .ink-year {
+.year {
+    line-height: 1.19; font-size: 1.11em; font-weight: 800; letter-spacing: -.067em;
     background: linear-gradient(109deg, light-dark(#6843f2,#aba0ff) 8%, light-dark(#3965dd,#94b4ff) 38%, light-dark(#037f97,#5de2de) 70%, light-dark(#009879,#5feaba) 100%);
     color: transparent; background-clip: text; padding: 0 .06em .02em 0; margin-right: -.04em;
 }
-.headline :deep(.year svg) { color: var(--copy); width: .3em; height: .3em; }
 .intro { gap: 7px 12px; color: var(--muted); font-weight: 585; font-size: clamp(14px, 1.28vw, 17px); margin-top: 7px; flex-wrap: wrap; }
 .intro span { display: inline-flex; align-items: center; gap: 12px; }
 .intro span + span::before { content: ''; width: 3px; height: 3px; background: var(--muted); border-radius: 50%; }
@@ -174,8 +171,7 @@ h1 { font-size: inherit; letter-spacing: -.057em; word-spacing: .045em; font-wei
 @media (max-width: 759px) {
     .masthead { padding-block: 24px 17px; }
     .headline { flex-direction: column; align-items: center; gap: 1px; font-size: clamp(22px,6.6vw,37px); }
-    .headline :deep(.year) { font-size: 1.9em; }
-    .headline :deep(.year svg) { width: .36em; height: .36em; }
+    .year { font-size: 1.9em; }
     .share { height: 36px; width: 36px; top: 50%; }
     .share svg { width: 15px; }
     .intro, .intro span { gap: 6px; }
@@ -189,6 +185,6 @@ h1 { font-size: inherit; letter-spacing: -.057em; word-spacing: .045em; font-wei
     .share { top: 37%; }
 }
 @media (forced-colors: active) {
-    .headline :deep(.year .select-caption), .ink-year { color: CanvasText; background: none; }
+    .year { color: CanvasText; background: none; }
 }
 </style>

@@ -7,7 +7,7 @@ import { useUI, asQuery } from '@/lib/ui'
 import { choices, facets, unit, updateFilters } from '@/lib/filters'
 import type { Facet, Filters, Groups, Report, Summary, Track } from '@/lib/types'
 import { profile, percentiles } from '@/lib/distribution'
-import { currencyContext, selectDisplay, type Fixing } from '@/lib/displayCurrency'
+import { currencyContext, nativeDisplay, rateLabel, type Fixing } from '@/lib/displayCurrency'
 import PrismShell from '@/components/PrismShell.vue'
 import FindOption from '@/components/FindOption.vue'
 import SelectBox from '@/components/SelectBox.vue'
@@ -21,11 +21,15 @@ import Sheet from '@/components/Sheet.vue'
 import '@/../css/explore.css'
 
 const p = defineProps<{ report: Report, rows: Groups, axes: Facet[], by: Facet | null, fx: Fixing }>()
-const currency = ref('EUR')
-const display = computed(() => selectDisplay(p.fx, currency.value))
+const directory = useUI({}).catalog
+const native = computed(() => directory.value.countries[p.report.filters.country].currency)
+const currency = ref(native.value)
+const display = computed(() => nativeDisplay(p.fx, native.value, currency.value))
+watch(native, code => { currency.value = code })
+watch(display, active => { if (currency.value !== active.code) currency.value = active.code })
 provide(currencyContext, display)
 const { t, path, action, catalog, props, money, month, locale } = useUI(explore, display)
-const currencies = computed(() => Object.fromEntries(Object.keys(p.fx.rates).map(code => [code, code])))
+const currencies = computed(() => Object.fromEntries([native.value,...(p.fx.date && p.fx.rates[native.value] ? Object.keys(p.fx.rates) : [])].map(code => [code,code])))
 const fixingDate = computed(() => p.fx.date ? new Intl.DateTimeFormat(locale.value, {
     day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC',
 }).format(new Date(p.fx.date+'T00:00:00Z')) : '')
@@ -37,6 +41,7 @@ const f = computed(() => p.report.filters)
 const pending = ref<Filters | null>(null)
 const selected = computed(() => pending.value || f.value)
 const country = computed(() => catalog.value.countries[selected.value.country])
+const regionNames = computed(() => Object.fromEntries(Object.entries(country.value.regionAliases || {}).map(([k,aliases]) => [k,{aliases}])))
 const title = computed(() => catalog.value.roles[selected.value.role || '']?.label || catalog.value.families[selected.value.family || ''] || t.value.everyone)
 const titleChoices = computed(() => choices(catalog.value, { ...selected.value, family: undefined }, 'role'))
 const digits = computed(() => unit(f.value.metric) === 'hour' ? 2 : 0)
@@ -54,6 +59,7 @@ const alternatives = computed(() => p.report.alternatives.map(filters => ({
     filters, label: [catalog.value.countries[filters.country].label, ...facets.filter(k => filters[k]).map(k => facetLabel(k,filters))].join(' · ')
 })))
 function inspectExperience(key: string, value: Summary) {
+    if (loading.value) return
     detail.value = { ...value, filters: { ...f.value, experience: key }, title: catalog.value.experience[key] }
 }
 
@@ -65,14 +71,13 @@ function visit(next: Filters, by?: Facet, resetScroll = false) {
     loading.value = true
     router.get(path('explore') + asQuery({ ...next, by }), {}, {
         preserveScroll: !resetScroll, preserveState: true,
-        only: ['report', 'by', 'rows', 'axes', 'fx'],
+        only: ['report', 'by', 'rows', 'axes', 'fx', 'catalog'],
         onFinish() { if (id === request) { loading.value = false; pending.value = null } },
     })
 }
 function update(fields: Partial<Filters>) {
     const next = updateFilters(selected.value, fields, props.value.trackMetrics)
-    const by = p.by && !next[p.by] && !(next.role && p.by === 'family') && !(next.track !== 'employee' && (p.by === 'status' || p.by === 'hours_band')) ? p.by : undefined
-    visit(next, by)
+    visit(next)
 }
 function chooseRole(role?: string) {
     update({ role, family: undefined })
@@ -81,19 +86,19 @@ function reset() {
     const { country, metric, track } = selected.value
     visit({ country, metric, track, include_outliers: false })
 }
-watch(() => p.report.release, () => { detail.value = null })
+watch(() => p.report, () => { detail.value = null; how.value = false })
 </script>
 
 <template>
     <PrismShell active="explore" :title="t.title">
-        <div class="explore-hero" :class="{ converted: display.code !== 'EUR' }">
+        <div class="explore-hero" :class="{ converted: display.code !== native }">
             <div class="wrap">
                 <div class="hero-heading">
                     <h1>
-                        <FindOption :model-value="selected.role" :options="titleChoices" :placeholder="selected.family ? title : t.everyone"
+                        <FindOption :jobs="selected.country" :model-value="selected.role" :options="titleChoices" :placeholder="selected.family ? title : t.everyone"
                             :label="t.role" :aliases="catalog.roles" allow-empty title @update:model-value="chooseRole" />
                         <span class="location-phrase"><span class="anchor-word">{{ t.in }}</span>
-                        <FindOption :model-value="selected.region" :options="choices(catalog,selected,'region')" :placeholder="country.label"
+                        <FindOption :model-value="selected.region" :aliases="regionNames" :options="choices(catalog,selected,'region')" :placeholder="country.label"
                             :label="t.region" allow-empty title @update:model-value="region => update({region})" /></span>
                     </h1>
                     <div class="country-range">
@@ -101,9 +106,8 @@ watch(() => p.report.release, () => { detail.value = null })
                             :options="Object.fromEntries(Object.entries(catalog.countries).map(([k,v]) => [k,v.label]))"
                             @update:model-value="value => update({ country: value })" />
                         <i></i><span><CalendarDays :size="16" />{{ t.last }}</span>
-                        <template v-if="fx.date">
-                            <i></i><SelectBox v-model="currency" plain :label="t.currency" :options="currencies" />
-                        </template>
+                        <i></i><SelectBox v-if="Object.keys(currencies).length > 1" v-model="currency" plain :label="t.currency" :options="currencies" />
+                        <span v-else>{{ native }}</span>
                     </div>
                 </div>
                 <div class="chip-line">
@@ -117,7 +121,7 @@ watch(() => p.report.release, () => { detail.value = null })
                         <SlidersHorizontal />{{ t.filters }}<span v-if="extras.length">{{ extras.length }}</span>
                     </button>
                     <button v-for="key in extras" :key type="button" class="selected-chip" @click="update({ [key]:undefined })">
-                        {{ facetLabel(key, selected) }} <X :size="14" />
+                        <template v-if="key === 'age_years' || key === 'experience_years'">{{ key === 'age_years' ? t.age : t.experience }} · </template>{{ facetLabel(key, selected) }} <X :size="14" />
                     </button>
                     <button v-if="selected.include_outliers" type="button" class="selected-chip" @click="update({ include_outliers:false })">
                         {{ t.inclusive }} <X :size="14" />
@@ -144,7 +148,7 @@ watch(() => p.report.release, () => { detail.value = null })
                             <p>{{ t.waiting }}</p>
                         </div>
                         <MetricChooser :filters="selected" @select="metric => update({metric})" />
-                        <button v-if="display.code !== 'EUR'" type="button" class="exchange" aria-haspopup="dialog" @click="how = true">
+                        <button v-if="display.code !== native" type="button" class="exchange" aria-haspopup="dialog" @click="how = true">
                             {{ t.approx }} · ECB · {{ fixingDate }}<Info :size="14" />
                         </button>
                         <Link v-if="report.available" class="btn solid large compare-button" :href="path('compare') + asQuery(f)">{{ t.compare }} <ArrowUpRight :size="18" /></Link>
@@ -173,13 +177,13 @@ watch(() => p.report.release, () => { detail.value = null })
             </div>
         </div>
         <PayRanges v-if="report.available" :report :digits @inspect="inspectExperience" />
-        <PayList :report :rows :digits :axes :by :loading @inspect="row => detail = row" @axis="key => visit(f, key)" @filters="filterSheet = true" @reset="reset" />
+        <PayList :report :rows :digits :axes :by :loading @inspect="row => { if (!loading) detail = row }" @axis="key => visit(f, key)" @filters="filterSheet = true" @reset="reset" />
         <FilterSheet v-model:open="filterSheet" :filters="selected" @apply="next => visit(next)" />
         <PackageDetail v-model:detail="detail" :digits @explore="filters => visit(filters, undefined, true)" />
         <Sheet v-model:open="how" :title="t.numbers" :description="catalog.metrics[f.metric]">
             <div class="stack">
                 <p>{{ t.howBody }}</p>
-                <p v-if="display.code !== 'EUR'" class="sub">{{ t.conversion }} · ECB {{ fixingDate }} · 1 EUR = {{ display.rate }} {{ display.code }}</p>
+                <p v-if="display.code !== native" class="sub">{{ t.conversion }} · ECB {{ fixingDate }} · {{ rateLabel(display,native,locale) }}</p>
                 <p v-if="f.metric.startsWith('net')" class="sub">{{ t.netBody }}</p>
                 <dl>
                     <template v-for="key in percentiles" :key>

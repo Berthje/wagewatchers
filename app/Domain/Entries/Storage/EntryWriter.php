@@ -9,7 +9,7 @@ use App\Domain\Entries\Compensation\Compensation;
 use App\Domain\Entries\Models\Observation;
 use App\Domain\Entries\Models\PrivateContext;
 use App\Domain\Entries\Models\PrivateDetails;
-use App\Domain\Entries\Packs\LaunchPack;
+use App\Domain\Entries\Packs\MarketPack;
 use Brick\Math\BigDecimal;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
@@ -28,16 +28,24 @@ final class EntryWriter
             'effective_month' => $observation->effective_month,
             'country' => $input['country'],
             'track' => $input['track'],
-            'currency' => LaunchPack::CURRENCY,
-            'pack_version' => LaunchPack::VERSION,
+            'currency' => MarketPack::currency($input['country']),
+            'pack_version' => MarketPack::VERSION,
             'calculation_version' => Compensation::VERSION,
             'created_at' => now(),
         ]);
 
-        $family = Roles::ALL[$input['role']][0];
+        $family = Roles::all()[$input['role']][0];
         DB::table('entry_profiles')->insert([
             'revision_id' => $id, 'family' => $family,
         ] + Arr::only($input, EntryColumns::PROFILE));
+
+        if (isset($input['additional_degrees'])) {
+            $degrees = [];
+            foreach ($input['additional_degrees'] as $i => $degree) {
+                $degrees[] = ['revision_id' => $id, 'position' => $i + 1, 'education' => $degree['education'], 'study' => $degree['study'] ?? null];
+            }
+            DB::table('additional_degrees')->insert($degrees);
+        }
 
         $private = Arr::only($input, PrivateDetails::FIELDS);
         if ($private !== []) {
@@ -85,12 +93,12 @@ final class EntryWriter
     private function benefits(string $id, #[SensitiveParameter] array $input, array $breakdown): void
     {
         $components = $values = [];
-        $definitions = LaunchPack::definitions($input['country']);
+        $definitions = MarketPack::definitions($input['country']);
         foreach ($input['benefits'] as $code => $line) {
             $identity = [
                 'revision_id' => $id,
                 'country' => $input['country'],
-                'pack_version' => LaunchPack::VERSION,
+                'pack_version' => MarketPack::VERSION,
                 'component' => $code,
             ];
             $value = $breakdown['components'][$code] ?? null;
@@ -113,7 +121,7 @@ final class EntryWriter
                 $values[] = $identity + [
                     'field' => $field,
                     'kind' => $kind,
-                    'currency' => $kind === 'money' ? LaunchPack::CURRENCY : null,
+                    'currency' => $kind === 'money' ? MarketPack::currency($input['country']) : null,
                 ] + $typed;
             }
         }

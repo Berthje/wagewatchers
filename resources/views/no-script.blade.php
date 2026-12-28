@@ -33,7 +33,9 @@
         <strong>{{ $headline[$column] }}</strong>
         <div>{{ $note[$column] }}</div>
         <a href="/{{ $locale }}/explore">{{ $explore[$column] }}</a>
-        <a href="/{{ $locale }}/wrapped/{{ \App\Domain\Publications\ReleasePolicy::latestEdition() }}">Wrapped</a>
+        @if (isset($page['props']['edition']))
+            <a href="/{{ $locale }}/wrapped/{{ $page['props']['edition'] }}">Wrapped</a>
+        @endif
         <a href="/{{ $locale }}/method">{{ $method[$column] }}</a>
         <a href="/{{ $locale }}/donate">♥ WageWatchers</a>
     </section>

@@ -6,6 +6,7 @@ namespace App\Domain\Legacy;
 
 use App\Domain\Entries\Compensation\Compensation;
 use App\Domain\Entries\Packs\LaunchPack;
+use App\Domain\Entries\Packs\MarketPack;
 use Carbon\CarbonImmutable;
 use Generator;
 use Illuminate\Support\Facades\DB;
@@ -97,7 +98,7 @@ final readonly class LegacyPlan
             'target_digest' => self::target($env),
             'business_digest' => $env->digest('business', [$hashes, $orphans]),
             'implementation' => self::implementation(),
-            'valuation' => ['pack' => LaunchPack::VERSION, 'calculation' => Compensation::VERSION,
+            'valuation' => ['pack' => MarketPack::VERSION, 'calculation' => Compensation::VERSION,
                 'currency' => 'EUR', 'fx' => 'identity_only', 'rounding' => 'half_up_cent'],
             'inventory' => $source->inventory,
             'parents' => $actions, 'children' => $children, 'ownership' => $owners, 'eligibility' => $eligible,
@@ -141,9 +142,9 @@ final readonly class LegacyPlan
     public static function target(LegacyEnvironment $env): string
     {
         $identity = DB::selectOne('SELECT oid, current_schema() AS schema FROM pg_database WHERE datname = current_database()', [], false);
-        $packs = DB::table('pack_versions')->where('version', LaunchPack::VERSION)->pluck('content_checksum', 'country')->all();
+        $packs = DB::table('pack_versions')->where('version', MarketPack::VERSION)->whereIn('country', LaunchPack::COUNTRIES)->orderBy('country')->pluck('content_checksum', 'country')->all();
         foreach (LaunchPack::COUNTRIES as $iso) {
-            $expected = hash('sha256', json_encode(LaunchPack::definitions($iso), JSON_THROW_ON_ERROR));
+            $expected = hash('sha256', json_encode(MarketPack::definitions($iso), JSON_THROW_ON_ERROR));
             LegacyFailure::unless(($packs[$iso] ?? null) === $expected, 'target_pack_drift');
         }
 
@@ -159,6 +160,10 @@ final readonly class LegacyPlan
                     $files[$folder.'/'.$file->getRelativePathname()] = hash_file('sha256', $file->getPathname());
                 }
             }
+        }
+
+        foreach (['occupations/esco.json', 'geography/locations.json', 'geography/europe.json'] as $file) {
+            $files[$file] = hash_file('sha256', resource_path($file));
         }
 
         return hash('sha256', LegacyEnvironment::encode($files));

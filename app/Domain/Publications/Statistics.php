@@ -64,10 +64,10 @@ final class Statistics
     }
 
     /** @param  list<string>  $sorted */
-    public static function summarise(array $sorted, string $metric): ?array
+    public static function summarise(array $sorted, string $metric, string $country = 'BE'): ?array
     {
         $n = count($sorted);
-        $step = ReleasePolicy::increment($metric);
+        $step = ReleasePolicy::increment($metric, $country);
         if ($n < ReleasePolicy::MINIMUM || ! self::diverse($sorted, $step)) {
             return null;
         }

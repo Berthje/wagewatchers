@@ -3,13 +3,13 @@ import { computed } from 'vue'
 import { ChartNoAxesColumn, ChevronDown } from '@lucide/vue'
 import { context } from '@/copy/context'
 import { filterLabels } from '@/copy/explore'
-import { useUI } from '@/lib/ui'
+import { formatMoney, useUI } from '@/lib/ui'
 import { deductions } from '@/lib/entry'
 import type { Entry, Preview } from '@/lib/types'
 import MarkdownExport from './MarkdownExport.vue'
 
 const p = defineProps<{ entry: Preview | Entry, allowExport?: boolean, compact?: boolean }>()
-const { t, money, catalog, path } = useUI({
+const { t, locale, catalog, path } = useUI({
     ...filterLabels,
     ...context,
     unusual: ['Outside the usual range', 'Buiten het gebruikelijke bereik', 'Hors de la plage habituelle', 'Außerhalb des üblichen Bereichs'],
@@ -47,7 +47,8 @@ const { t, money, catalog, path } = useUI({
 const d = computed(() => p.entry.input)
 const pack = computed(() => catalog.value.packs[d.value.country])
 const area = computed(() => catalog.value.countries[d.value.country])
-const dimensions = ['experience','age','education','sector','seniority','work_mode','company_size','status'] as const
+const money = (value: string | number | undefined | null, digits = 0) => formatMoney(value,locale.value,digits,area.value.currency)
+const dimensions = ['sector','seniority','work_mode','company_size','status'] as const
 const receipt = computed(() => p.entry.receipt)
 const paidDeductions = computed(() => deductions.filter(k => Number(receipt.value?.deductions[k]) > 0))
 const isExtra = (key: string) => !!p.compact && d.value.track === 'employee' && !['gross_month', 'tc_year'].includes(key)
@@ -106,9 +107,19 @@ const paidBenefits = computed(() => Object.keys(d.value.benefits || {}).filter(k
                 <div v-for="[k,v] in extra" :key="k"><dt>{{ catalog.metrics[k] }}</dt><dd>{{ money(v,2) }}</dd></div>
                 <div><dt>{{ t.country }}</dt><dd>{{ area.label }}</dd></div>
                 <div v-if="d.region"><dt>{{ t.region }}</dt><dd>{{ area.regions[d.region] }}</dd></div>
+                <div v-if="d.province && d.country !== 'NL'"><dt>{{ t.province }}</dt><dd>{{ area.provinces[d.province] }}</dd></div>
                 <div v-if="d.city"><dt>{{ t.city }}</dt><dd>{{ area.cities[d.city]?.label }}</dd></div>
                 <div><dt>{{ t.track }}</dt><dd>{{ catalog.tracks[d.track] }}</dd></div>
                 <div v-if="d.raw_title"><dt>{{ t.role }} · {{ t.private }}</dt><dd>{{ d.raw_title }}</dd></div>
+                <div v-if="d.role && d.role !== 'other'"><dt>{{ t.role }}</dt><dd>{{ catalog.roles[d.role]?.label }}</dd></div>
+                <div v-if="d.experience"><dt>{{ t.experience }}</dt><dd>{{ catalog.experience_years['y'+d.experience_years] || catalog.experience[d.experience] }}</dd></div>
+                <div v-if="d.age"><dt>{{ t.age }}</dt><dd>{{ catalog.age_years['y'+d.age_years] || catalog.age[d.age] }}</dd></div>
+                <div v-if="d.education"><dt>{{ t.education }}</dt>
+                    <dd>{{ [catalog.education[d.education],catalog.study[d.study || '']].filter(Boolean).join(' · ') }}</dd>
+                </div>
+                <div v-for="(degree,index) in d.additional_degrees" :key="index">
+                    <dt>{{ t.education }} {{ index+2 }}</dt><dd>{{ [catalog.education[degree.education],catalog.study[degree.study || '']].filter(Boolean).join(' · ') }}</dd>
+                </div>
                 <template v-for="k in dimensions" :key="k">
                     <div v-if="d[k]"><dt>{{ t[k] }}</dt><dd>{{ catalog[k][d[k]!] }}</dd></div>
                 </template>
@@ -117,7 +128,7 @@ const paidBenefits = computed(() => Object.keys(d.value.benefits || {}).filter(k
                 <div v-if="d.hours_per_day"><dt>{{ t.perDay }}</dt><dd>{{ +d.hours_per_day }}</dd></div>
                 <div v-if="d.billable_days"><dt>{{ t.rate }}</dt><dd>{{ +d.billable_days }}</dd></div>
                 <div v-if="d.leave_days"><dt>{{ t.vacation }}</dt><dd>{{ +d.leave_days }}</dd></div>
-                <div v-if="d.adv_days"><dt>ADV / RTT</dt><dd>{{ +d.adv_days }}</dd></div>
+                <div v-if="d.adv_days"><dt>{{ ['BE','NL'].includes(d.country) ? 'ADV / RTT' : t.compensatory }}</dt><dd>{{ +d.adv_days }}</dd></div>
                 <div v-if="d.working_days"><dt>{{ t.working_days }}</dt><dd>{{ +d.working_days }}</dd></div>
                 <div v-if="d.remote_days !== undefined"><dt>{{ t.remote_days }}</dt><dd>{{ Number(d.remote_days) }}</dd></div>
                 <div v-if="d.work_life"><dt>{{ t.work_life }}</dt><dd>{{ d.work_life }} / 5</dd></div>

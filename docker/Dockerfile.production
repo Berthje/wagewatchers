@@ -98,6 +98,9 @@ COPY public ./public
 COPY --from=assets /src/public/build ./public/build
 COPY --from=assets /src/bootstrap/ssr ./bootstrap/ssr
 COPY resources/views ./resources/views
+COPY resources/markets ./resources/markets
+COPY resources/geography ./resources/geography
+COPY resources/occupations ./resources/occupations
 COPY --from=assets /src/resources/brand ./resources/brand
 COPY routes ./routes
 RUN mkdir -p storage bootstrap/cache

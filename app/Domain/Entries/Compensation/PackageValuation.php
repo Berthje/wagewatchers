@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Entries\Compensation;
 
-use App\Domain\Entries\Packs\LaunchPack;
+use App\Domain\Entries\Packs\MarketPack;
 use Brick\Math\BigDecimal;
 
 /** Annual employer-funded values. No benefit can alter a salary receipt. */
@@ -14,7 +14,7 @@ final class PackageValuation
     {
         $benefits = $result->input['benefits'] ?? [];
         $complete = $result->input['package_complete'] ?? false;
-        $rules = LaunchPack::definitions($result->input['country']);
+        $rules = MarketPack::definitions($result->input['country']);
         $cash = $withoutMobility = $base;
         $mobility = BigDecimal::zero();
 
@@ -43,7 +43,7 @@ final class PackageValuation
                 continue;
             }
 
-            $result->breakdown['components'][$code] = Calculation::euros($value);
+            $result->breakdown['components'][$code] = Calculation::money($value);
             if ($category === 'cash' || $operation === 'ikb') {
                 $cash = $cash?->plus($operation === 'ikb' ? $line['cash'] : $value);
             }
@@ -57,7 +57,7 @@ final class PackageValuation
 
         $total = $withoutMobility?->plus($mobility);
         if ($total !== null) {
-            $result->breakdown['known_tc_year'] = Calculation::euros($total);
+            $result->breakdown['known_tc_year'] = Calculation::money($total);
         }
         if (! $complete) {
             return;
@@ -70,7 +70,7 @@ final class PackageValuation
 
         // Both views have identical observation eligibility. An unpriced car
         // cannot be treated as zero in the comparison without mobility.
-        $result->breakdown['gross_cash_year'] = Calculation::euros($cash);
+        $result->breakdown['gross_cash_year'] = Calculation::money($cash);
         $result->metric('tc_without_mobility_year', $withoutMobility);
         $result->metric('tc_year', $total);
     }

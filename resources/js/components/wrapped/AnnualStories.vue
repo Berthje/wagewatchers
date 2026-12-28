@@ -23,7 +23,7 @@ const measure = computed(() => catalog.value.metrics[f.value.metric])
 const group = computed(() => p.scope.length ? p.scope.join(' · ') : t.value.allRoles)
 const countries = computed(() => Object.fromEntries(Object.entries(catalog.value.countries).map(([code, area]) => [code, area.label])))
 const metrics = computed(() => Object.fromEntries(props.value.trackMetrics[f.value.track].map(code => [code, catalog.value.metrics[code]])))
-const cost = (value: number | null, metric = f.value.metric) => money(value, unit(metric) === 'hour' ? 2 : 0)
+const cost = (value: number | null, metric = f.value.metric) => money(value, unit(metric) === 'hour' ? 2 : 0, catalog.value.countries[f.value.country].currency)
 const band = (value: string | null) => formatBand(value, locale.value)
 const arrow = (n: number) => n > 0 ? ArrowUpRight : n < 0 ? ArrowDownRight : MoveRight
 const years = computed(() => [

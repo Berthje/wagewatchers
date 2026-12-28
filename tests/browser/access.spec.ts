@@ -16,7 +16,7 @@ test('recovery requires confirmation on a second browser, correction, export and
     await other.locator('.key-gate button[type=submit]').click()
     await other.getByRole('button',{name:'Correct a mistake'}).click()
     await other.getByRole('button',{name:'Continue',exact:true}).click()
-    await other.getByLabel('Gross base pay').fill('4222.16')
+    await other.getByRole('textbox',{name:'Gross base pay',exact:true}).fill('4222.16')
     await other.getByRole('button',{name:'See my comparison'}).click()
     await other.getByRole('button',{name:'Save correction'}).click()
     await expect(other.locator('.form-title h2')).toContainText('Your entry is saved')

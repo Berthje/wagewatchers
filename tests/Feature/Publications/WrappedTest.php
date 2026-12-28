@@ -33,12 +33,12 @@ it('freezes Brussels January to November editions and compares matching rounded 
     Synthetic::employees(20, fn ($i) => [
         'effective_month' => '2026-12', 'gross' => (string) (3700 + 100 * $i),
     ]);
-    $this->travelTo(Carbon::parse('2026-12-14 22:59:59 UTC'));
+    $this->travelTo(Carbon::parse('2026-12-19 22:59:59 UTC'));
     $releases->publish();
     expect($releases->wrapped(2026)['available'])->toBeFalse()
         ->and($releases->wrapped(2025)['available'])->toBeTrue();
 
-    $this->travelTo(Carbon::parse('2026-12-14 23:00:00 UTC'));
+    $this->travelTo(Carbon::parse('2026-12-19 23:00:00 UTC'));
     $releases->publish();
     $annual = $releases->wrapped(2026, ['metric' => 'gross_year']);
     expect($annual['period'])->toBe(['from' => '2026-01', 'to' => '2026-11'])
@@ -84,7 +84,7 @@ it('screens original contributions across map countries and only compares work m
     $this->travelTo(Carbon::parse('2026-04-15 09:00:00 UTC'));
     Synthetic::employees(40, fn ($i) => ['work_mode' => $i < 20 ? 'onsite' : 'remote']);
     Synthetic::employees(20, fn () => ['country' => 'NL', 'region' => 'north_holland', 'city' => 'amsterdam']);
-    $this->travelTo(Carbon::parse('2026-12-15 09:00:00 UTC'));
+    $this->travelTo(Carbon::parse('2026-12-20 09:00:00 UTC'));
     $releases = app(ReleaseService::class);
     $releases->publish();
     $report = $releases->wrapped(2026);
@@ -97,7 +97,7 @@ it('screens original contributions across map countries and only compares work m
 });
 
 it('withholds a qualifying city when its visible regional complement has three series', function () {
-    $this->travelTo(Carbon::parse('2026-12-17 09:00:00 UTC'));
+    $this->travelTo(Carbon::parse('2026-12-20 09:00:00 UTC'));
     Synthetic::employees(53, fn ($i) => ['city' => $i < 50 ? 'antwerp' : 'ghent']);
     $releases = app(ReleaseService::class);
     $releases->publish();
@@ -117,7 +117,7 @@ it('counts only first manual contributions and includes unclassified submissions
     foreach ($originals as $entry) {
         app(EntryService::class)->save(['effective_month' => '2026-11'] + $entry['input'], seriesId: $entry['series_id']);
     }
-    $this->travelTo(Carbon::parse('2026-12-15 09:00:00 UTC'));
+    $this->travelTo(Carbon::parse('2026-12-20 09:00:00 UTC'));
     $releases = app(ReleaseService::class);
     $releases->publish();
     $report = $releases->wrapped(2026);
@@ -137,7 +137,7 @@ it('does not reclassify a raise as the first contribution after erasing an earli
         $entries->deleteObservation($first['series_id'], $first['observation_id']);
     }
 
-    $this->travelTo(Carbon::parse('2026-12-15 09:00:00 UTC'));
+    $this->travelTo(Carbon::parse('2026-12-20 09:00:00 UTC'));
     $releases = app(ReleaseService::class);
     $releases->publish();
     $report = $releases->wrapped(2026);

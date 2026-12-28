@@ -6,7 +6,6 @@ import { filterLabels } from '@/copy/explore'
 import { useUI } from '@/lib/ui'
 import type { Input, Labels } from '@/lib/types'
 import SelectBox from '../SelectBox.vue'
-import FindOption from '../FindOption.vue'
 import AmountField from './AmountField.vue'
 import ContextSection from './ContextSection.vue'
 
@@ -30,8 +29,6 @@ const { t, catalog } = useUI({
     caution: ['Skip anything that could identify you. Keep names, email addresses and key material out of your notes.', 'Sla herkenbare details over. Geen namen, e-mailadressen of sleutels in notities.', 'Évitez les détails identifiants. Aucun nom, e-mail ou code privé dans vos notes.', 'Vermeide identifizierende Details. Keine Namen, E-Mail-Adressen oder Schlüssel in den Notizen.'],
 })
 const pack = computed(() => catalog.value.packs[data.value.country])
-const cities = computed(() => catalog.value.countries[data.value.country].cities)
-const places = computed(() => Object.fromEntries(Object.entries(cities.value).filter(([,v]) => v.region === data.value.region).map(([k,v]) => [k,v.label])))
 const keys = ['sector','seniority','company_size','work_mode','status'] as const
 const leave = computed(() => data.value.track === 'employee' || data.value.track === 'student')
 const group = (...names: string[]) => ({
@@ -49,11 +46,6 @@ const group = (...names: string[]) => ({
                     <p v-if="errors[k]" class="field-error">{{ errors[k] }}</p>
                 </div>
             </template>
-            <div v-if="Object.keys(places).length" class="field" data-field="city">
-                <span class="field-name">{{ t.city }}</span>
-                <FindOption v-model="data.city" :options="places" :aliases="cities" :label="t.city" :placeholder="t.optional" allow-empty />
-                <p v-if="errors.city" class="field-error">{{ errors.city }}</p>
-            </div>
         </div>
         <div class="panels">
         <ContextSection :title="leave ? t.journey : t.commute" v-bind="group('commute_km','commute_minutes','leave_days','adv_days')">
@@ -65,7 +57,7 @@ const group = (...names: string[]) => ({
             </div>
             <div v-if="leave" class="two-col">
                 <AmountField v-model="data.leave_days" :label="t.leave" name="leave_days" :error="errors.leave_days" :unit="t.days" />
-                <AmountField v-model="data.adv_days" :label="t.adv" name="adv_days" :error="errors.adv_days" :unit="t.days" />
+                <AmountField v-model="data.adv_days" :label="['BE','NL'].includes(data.country) ? t.adv : t.compensatory" name="adv_days" :error="errors.adv_days" :unit="t.days" />
             </div>
             <p v-if="leave" class="sub">{{ t.tip }}</p>
         </ContextSection>
@@ -99,7 +91,7 @@ const group = (...names: string[]) => ({
         </ContextSection>
         <ContextSection v-if="data.track === 'freelance_company'" :title="t.director" v-bind="group('director_gross_month')">
             <template #icon><Wallet :size="17" /></template>
-            <AmountField v-model="data.director_gross_month" name="director_gross_month" unit="€" :label="t.directorPay"
+            <AmountField v-model="data.director_gross_month" name="director_gross_month" unit="money" :label="t.directorPay"
                 :hint="t.directorHint" :error="errors.director_gross_month" />
         </ContextSection>
         <ContextSection :title="t.company + ' · ' + t.notes" v-bind="group('company_name','notes')">

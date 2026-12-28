@@ -8,13 +8,17 @@ import AmountField from './AmountField.vue'
 
 const p = defineProps<{ errors: Labels }>()
 const data = defineModel<Input>({ required: true })
-const { t, money } = useUI({
+const { t, money, currency, catalog } = useUI({
     title: ['Monthly net pay', 'Maandelijks nettoloon', 'Salaire net mensuel', 'Monatlicher Nettolohn'],
     optional: ['Optional with gross pay', 'Optioneel bij brutoloon', 'Facultatif si brut renseigné', 'Optional bei Bruttoangabe'],
     helper: ['Enter salary after tax and deductions. Keep net allowances, mobility and one-off extras separate.', 'Gebruik je loon na belastingen en inhoudingen. Hou nettovergoedingen, mobiliteit en eenmalige extra’s apart.', 'Indiquez le salaire après impôts et retenues. Séparez les indemnités nettes, la mobilité et les primes ponctuelles.', 'Lohn nach Steuern und Abzügen. Nettozulagen, Mobilität und Einmalzahlungen bitte getrennt angeben.'],
     salary_only: ['Salary only', 'Enkel loon', 'Salaire seul', 'Nur Gehalt'],
     deposit: ['Bank deposit', 'Bankstorting', 'Virement reçu', 'Überweisung'],
     unknown: ['Unsure', 'Ik twijfel', 'Pas sûr', 'Unsicher'],
+    breakdown: ['Use only the amount already in this month’s transfer. Choose None if your employer paid it separately.',
+        'Gebruik alleen het bedrag in deze storting. Kies Geen als je werkgever het apart betaalde.',
+        'Ne comptez que le montant compris dans ce virement. Choisissez Aucun pour un paiement séparé.',
+        'Nutze nur den Betrag in der aktuellen Überweisung. Wähle Keine, wenn er separat ausgezahlt wurde.'],
     choose: ['Which amount do you have?', 'Welk bedrag ken je?', 'De quel montant disposez-vous ?', 'Welchen Betrag kennst du?'],
     net: ['Net salary without extras', 'Nettoloon zonder extra’s', 'Salaire net hors compléments', 'Nettolohn ohne Extras'],
     full: ['Full monthly bank deposit', 'Totale maandelijkse storting', 'Virement mensuel total', 'Gesamter monatlicher Geldeingang'],
@@ -32,7 +36,7 @@ const { t, money } = useUI({
     negative: ['Deductions must leave a positive salary. Check the amounts or choose Unsure.', 'Het resterende loon moet positief zijn. Controleer of kies Ik twijfel.', 'Le salaire restant doit être positif. Vérifiez ou choisissez Pas sûr.', 'Der Restlohn muss positiv sein. Bitte prüfen oder Unsicher wählen.'],
 })
 const choices = { salary_only: ReceiptText, deposit: Wallet, unknown: CircleHelp }
-const net = computed(() => netReceipt(data.value))
+const net = computed(() => netReceipt(data.value,currency.value))
 const open = defineModel<boolean>('open', { required: true })
 watch(() => p.errors, issues => {
     if (['net_basis','net_amount', ...deductions].some(k => issues[k])) open.value = true
@@ -64,7 +68,7 @@ const prior: Record<string, string | undefined> = {}
             </fieldset>
             <div v-if="data.net_basis === 'unknown'" class="info-note">{{ t.skipped }}</div>
             <AmountField v-else-if="data.net_basis" v-model="data.net_amount" name="net_amount" :error="errors.net_amount" required
-                :label="data.net_basis === 'deposit' ? t.full : t.net" unit="€" :placeholder="data.net_basis === 'deposit' ? '3100' : '2700'" />
+                :label="data.net_basis === 'deposit' ? t.full : t.net" unit="money" :tip="data.net_basis === 'deposit' ? t.note : t.helper" :placeholder="String((data.net_basis === 'deposit' ? 3100 : 2700) * catalog.packs[data.country].scale)" />
             <template v-if="data.net_basis === 'salary_only'">
                 <p class="net-good"><Check :size="17" /> {{ t.keep }}</p>
                 <p v-if="deductions.some(k => data[k])" class="sub">{{ t.detached }}</p>
@@ -74,7 +78,7 @@ const prior: Record<string, string | undefined> = {}
                     <h3>{{ t.receipt }}</h3>
                     <p class="sub mt-2">{{ t.note }}</p>
                 </div>
-                <AmountField v-for="key in deductions" :key v-model="data[key]" :name="key" :error="errors[key]" required :label="t[key]" unit="€">
+                <AmountField v-for="key in deductions" :key v-model="data[key]" :name="key" :error="errors[key]" required :label="t[key]" unit="money" :tip="key === 'included_mobility' ? t.note : t.breakdown">
                     <button type="button" class="zero" :aria-label="t[key] + ' · ' + t.none"
                         :aria-pressed="Boolean(data[key] && +data[key]! === 0)" @click="data[key] = '0'">{{ t.none }}</button>
                 </AmountField>
@@ -82,8 +86,8 @@ const prior: Record<string, string | undefined> = {}
                     <p v-if="net === null" class="sub">{{ t.missing }}</p>
                     <p v-else-if="net <= 0" class="field-error">{{ t.negative }}</p>
                     <template v-else>
-                        <p class="sub num">{{ money(decimal(data.net_amount),2) }}
-                            <template v-for="key in deductions" :key><span v-if="Number(decimal(data[key]))"> − {{ money(decimal(data[key]),2) }}</span></template>
+                        <p class="sub num">{{ money(decimal(data.net_amount,currency),2) }}
+                            <template v-for="key in deductions" :key><span v-if="Number(decimal(data[key],currency))"> − {{ money(decimal(data[key],currency),2) }}</span></template>
                         </p>
                         <div class="between"><b>{{ t.net }}</b><strong class="num">{{ money(net,2) }}</strong></div>
                         <p class="sub">{{ t.explain }}</p>

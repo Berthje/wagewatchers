@@ -8,6 +8,7 @@ const headings = {
 const language = {
     en: {
         unknown: 'Withheld', level: 'Experience', size: 'Staff', work: 'hours a week', other: 'Other work arrangement',
+        annual: 'Annual benefit values in the package', unpriced: 'Value unknown', excluded: 'Listed separately',
         separate: 'Paid separately from ordinary net salary in the same transfer',
         included_expenses: 'Expenses and allowances', included_other: 'One-off and other extras', included_mobility: 'Mobility payment',
         side: 'This is a non-employee arrangement. The standard salary template only partly applies.',
@@ -15,6 +16,7 @@ const language = {
     },
     nl: {
         unknown: 'Niet gedeeld', level: 'Ervaring', size: 'Medewerkers', work: 'uur per week', other: 'Andere werkvorm',
+        annual: 'Jaarlijkse voordelen in het pakket', unpriced: 'Waarde onbekend', excluded: 'Apart vermeld',
         separate: 'Bovenop het gewone nettoloon in dezelfde storting',
         included_expenses: 'Kosten en vergoedingen', included_other: 'Eenmalige en andere extra’s', included_mobility: 'Uitbetaling mobiliteit',
         side: 'Dit is geen gewone werknemersregeling. Het loonsjabloon is maar deels van toepassing.',
@@ -33,12 +35,13 @@ export function markdown(entry: Entry, c: Catalog, locale: 'nl'|'en', demographi
         const list = rows.filter((s): s is string => Boolean(s))
         return '**'+number+'. '+headings[locale][number-1]+'**\n\n'+(list.length ? list : [l.unknown]).map(text => '- '+safe(text)).join('\n')
     }
-    const estimate = (raw: number, step: number) => {
-        const rounded = Math.round(raw / step) * step
-        return rounded ? l.approx+' '+formatMoney(rounded,locale) : '< '+formatMoney(step,locale)
-    }
-    const role = c.roles[input.role || '']?.label || l.other
     const country = c.countries[input.country]
+    const estimate = (raw: number, step: number) => {
+        step *= c.packs[input.country].scale || 1
+        const rounded = Math.round(raw / step) * step
+        return rounded ? l.approx+' '+formatMoney(rounded,locale,0,country.currency) : '< '+formatMoney(step,locale,0,country.currency)
+    }
+    const role = (input.role !== 'other' && c.roles[input.role || '']?.label) || c.tracks[input.track] || l.other
     const title = '# ' + safe(role) + ' · ' + safe(country.label)
     const pay = Object.entries(metrics).flatMap(([k, v]) => {
         if (!c.metrics[k] || ['gross_fte_month','tc_without_mobility_year'].includes(k) ||
@@ -53,16 +56,24 @@ export function markdown(entry: Entry, c: Catalog, locale: 'nl'|'en', demographi
         }
     }
     const employer = [input.sector && c.sector[input.sector], input.company_size && l.size+' · '+c.company_size[input.company_size]]
-    const benefits = Object.entries(input.benefits || {}).flatMap(([code, answer]) => {
+    const groups: Record<'annual' | 'unpriced' | 'excluded', string[]> = { annual:[], unpriced:[], excluded:[] }
+    for (const [code, answer] of Object.entries(input.benefits || {})) {
         const benefit = c.packs[input.country].benefits[code]
-        return benefit && answer.present ? [shortBenefit(benefit.label)] : []
-    })
-    if (benefits.length) pay.push(benefits.join(', '))
+        if (!benefit || !answer.present) continue
+        const part = entry.breakdown
+        const kind = part?.unpriced?.includes(code) ? 'unpriced'
+            : part?.excluded?.includes(code) || part?.components?.[code] === undefined ? 'excluded' : 'annual'
+        groups[kind].push(shortBenefit(benefit.label))
+    }
+    for (const k of ['annual','unpriced','excluded'] as const) {
+        if (groups[k].length) pay.push(l[k] + ' · ' + groups[k].join(', '))
+    }
     return [
         title,
         section(1, [
             demographics && input.age && input.age !== 'withheld' && c.age[input.age],
-            demographics && input.education && input.education !== 'withheld' && c.education[input.education],
+            demographics && input.education && input.education !== 'withheld' && [...new Set([input.education,
+                ...(input.additional_degrees || []).map(degree => degree.education)])].map(code => c.education[code]).filter(Boolean).join(', '),
             input.experience && l.level+' · '+c.experience[input.experience],
         ]),
         section(2, employer),

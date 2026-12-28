@@ -21,8 +21,7 @@ const { t, catalog, locale } = useUI({
 })
 const visible = ref(false)
 const language = ref<'nl'|'en'>(p.entry.input.country === 'NL' && locale.value === 'nl' ? 'nl' : 'en')
-const choices = computed<Record<string,string>>(() => p.entry.input.country === 'BE' ?
-    { en: 'r/BESalary · English' } as Record<string,string> : { nl:'r/NLSalaris · Nederlands', en:'r/NLSalaris · English' })
+const choices = { nl:'r/NLSalaris · Nederlands', en:'r/NLSalaris · English' }
 const personal = ref(false)
 const translated = ref<Catalog>()
 const error = ref('')
@@ -59,7 +58,7 @@ async function copy() {
     <Sheet v-model:open="visible" :title="t.review" :description="t.notice">
         <div class="stack">
             <SelectBox v-if="entry.input.country === 'NL'" v-model="language" :options="choices" :label="t.language" />
-            <strong v-else>r/BESalary · English</strong>
+            <strong v-else>{{ entry.input.country === 'BE' ? 'r/BESalary · English' : 'English' }}</strong>
             <label class="tick"><input v-model="personal" type="checkbox" />{{ t.age }}</label>
             <p v-if="error" class="field-error" role="status">{{ error }}</p>
             <textarea v-if="post" ref="box" class="field-input font-mono" readonly :value="post" :aria-label="t.review" />

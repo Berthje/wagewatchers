@@ -9,6 +9,7 @@ use App\Domain\Entries\Catalog;
 use App\Domain\Publications\ReleasePolicy;
 use App\Domain\Publications\ReleaseService;
 use App\Support\Comparison;
+use App\Support\WrappedSeason;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -25,25 +26,13 @@ final class PrismController
         if ($by !== null && ! in_array($by, $axes, true)) {
             abort(400);
         }
-        $by ??= collect(['role', 'experience', 'region', ...$axes])->first(fn ($key) => in_array($key, $axes, true));
-        $service = app(ReleaseService::class);
-        $report = $service->explore($filters);
-        $request->attributes->set('ww_release', $report['release']);
+        $listing = app(ReleaseService::class)->listing($filters, $by, $axes);
+        $listing['report'] = Comparison::publicReport($listing['report']);
+        $request->attributes->set('ww_release', $listing['report']['release']);
 
-        return $this->page('Explore', [
-            'report' => $report,
+        return $this->page('Explore', $listing + [
             'fx' => static fn () => ExchangeRates::display(),
-            'by' => $by,
             'axes' => $axes,
-            'rows' => function () use ($service, $filters, $report, $by) {
-                if (! $by || ! $report['available']) {
-                    return [];
-                }
-                $rows = $service->browse($filters, $by);
-
-                // A concurrent publication must never put two releases on the same screen.
-                return array_filter($rows, static fn ($row) => $row['release'] === $report['release']);
-            },
         ]);
     }
 
@@ -58,10 +47,9 @@ final class PrismController
 
     public function wrapped(Request $request, string $locale, int $year): Response
     {
-        abort_unless($year >= 2000 && $year <= ReleasePolicy::latestEdition(), 404);
         $filters = Comparison::filters($request->query(), true);
 
-        $report = app(ReleaseService::class)->wrapped($year, $filters);
+        $report = Comparison::publicReport(app(ReleaseService::class)->wrapped($year, $filters));
         $request->attributes->set('ww_release', $report['release']);
 
         return $this->page('Wrapped', ['report' => $report]);
@@ -72,6 +60,11 @@ final class PrismController
         return Catalog::options();
     }
 
+    public function directory(string $locale, string $part): array
+    {
+        return Catalog::directory($part);
+    }
+
     public function peers(Request $request)
     {
         $filters = Comparison::filters($request->json()->all());
@@ -79,7 +72,7 @@ final class PrismController
         $report = app(ReleaseService::class)->explore($filters);
         $request->attributes->set('ww_release', $report['release']);
 
-        return response()->json($report);
+        return response()->json(Comparison::publicReport($report));
     }
 
     public function information(Request $request): Response
@@ -96,10 +89,17 @@ final class PrismController
 
     private function page(string $name, array $props = []): Response
     {
+        $season = new WrappedSeason;
+
         return Inertia::render($name, $props + [
-            'catalog' => static fn () => Catalog::options(),
+            'catalog' => static fn () => Catalog::client(
+                $props['filters'] ?? $props['report']['filters'] ?? [],
+                $props['report'] ?? [],
+                is_array($props['rows'] ?? null) ? $props['rows'] : [],
+            ),
             'trackMetrics' => static fn () => ReleasePolicy::METRICS,
-            'edition' => ReleasePolicy::latestEdition(),
+            'edition' => Inertia::always($season->year),
+            'editionEndsAt' => Inertia::always($season->expiresAt?->getTimestampMs()),
         ]);
     }
 }

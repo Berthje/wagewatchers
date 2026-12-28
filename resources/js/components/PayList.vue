@@ -44,7 +44,8 @@ const selected = ref<string[]>([])
 const pair = ref(false)
 const f = computed(() => p.report.filters)
 const options = computed(() => Object.fromEntries(p.axes.map(key => [key, t.value[key]])))
-const text = computed(() => p.by ? choices(catalog.value, f.value, p.by) : {})
+const text = computed(() => p.by ? choices(catalog.value, f.value, p.by) : {selection:
+    catalog.value.roles[f.value.role || '']?.label || catalog.value.families[f.value.family || ''] || t.value.everyone})
 const descriptor = computed(() => [
     catalog.value.countries[f.value.country].label,
     ...facets.filter(facet => f.value[facet]).map(facet => choices(catalog.value,f.value,facet)[f.value[facet]!]),
@@ -55,6 +56,8 @@ const groups = computed(() => Object.entries(p.rows).map(([key,row]) => {
     const top = benefit ? shortBenefit(catalog.value.packs[row.filters.country].benefits[benefit[0]].label) + ' · ' + benefit[1] + '%' : null
     return { ...row, key, title: text.value[key] || '', top }
 }))
+const hasTop = computed(() => groups.value.some(group => group.top))
+const canCompare = computed(() => groups.value.length > 1)
 const matched = computed(() => {
     const field = order.value
     const keys = Object.keys(text.value)
@@ -63,7 +66,7 @@ const matched = computed(() => {
         return normalize(words).includes(normalize(filter.value))
     }).sort((a,b) => {
         const compare = field === 'title' ? (
-            p.by === 'experience' || p.by === 'age' || p.by === 'company_size' ? keys.indexOf(a.key)-keys.indexOf(b.key) :
+            p.by === 'experience' || p.by === 'age' || p.by === 'age_years' || p.by === 'experience_years' || p.by === 'company_size' ? keys.indexOf(a.key)-keys.indexOf(b.key) :
             a.title.localeCompare(b.title, locale.value)) : field === 'sample' ?
             parseInt((a.sample || '0').replace(',','')) - parseInt((b.sample || '0').replace(',','')) :
             Number(a[field]) - Number(b[field])
@@ -72,7 +75,8 @@ const matched = computed(() => {
 })
 const compared = computed(() => selected.value.map(k => groups.value.find(g => g.key === k)).filter(g => g !== undefined))
 const columns = computed(() => ({
-    title: p.by ? t.value[p.by] : t.value.group, p50: t.value.median, p25: t.value.middle, sample: t.value.count,
+    title: p.by ? t.value[p.by] : t.value.role, p50: t.value.median,
+    ...(p.report.p25 === null ? {} : {p25:t.value.middle}), sample: t.value.count,
 }))
 function sortBy(key: Sort) {
     descending.value = order.value === key ? !descending.value : key !== 'title'
@@ -91,8 +95,8 @@ watch(() => [p.report.release, p.by, JSON.stringify(f.value)], () => {
             <button type="button" class="btn outline small" aria-haspopup="dialog" @click="emit('filters')"><SlidersHorizontal :size="16" />{{ t.filters }}</button>
         </div>
         <p v-if="report.available" class="sub">{{ t.note }}</p>
-        <div v-if="report.available" class="list-tools">
-            <label v-if="groups.length" class="list-search">
+        <div v-if="report.available && (canCompare || by)" class="list-tools">
+            <label v-if="canCompare" class="list-search">
                 <Search :size="18" />
                 <input v-model="filter" type="search" :placeholder="t.search" :aria-label="t.search" autocomplete="off" />
             </label>
@@ -105,23 +109,23 @@ watch(() => [p.report.release, p.by, JSON.stringify(f.value)], () => {
             <button type="button" class="btn small solid" :disabled="compared.length !== 2" aria-haspopup="dialog" @click="pair = true">{{ selected.length === 2 ? t.pair : t.chosen }}</button>
         </div>
         <div class="sub description" :class="{ 'mt-4': !report.available }">{{ descriptor }}</div>
-        <table v-if="matched.length">
+        <table v-if="matched.length" :class="{ single: !canCompare }">
             <caption class="sr-only">{{ t.heading }} · {{ descriptor }}</caption>
             <thead>
                 <tr>
-                    <th class="check"><span class="sr-only">{{ t.pair }}</span></th>
+                    <th v-if="canCompare" class="check"><span class="sr-only">{{ t.pair }}</span></th>
                     <th v-for="(label, field) in columns" :key="field" :aria-sort="order === field ? (descending ? 'descending':'ascending') : 'none'" :class="'col-' + field">
                         <button type="button" @click="sortBy(field)">
                             {{ label }}<component :is="order === field ? (descending ? ArrowDown : ArrowUp) : ArrowUpDown" :size="14" />
                         </button>
                     </th>
-                    <th v-if="f.track === 'employee'" class="col-top">{{ t.perk }}</th>
+                    <th v-if="hasTop" class="col-top">{{ t.perk }}</th>
                     <th class="tail"><span class="sr-only">{{ t.view }}</span></th>
                 </tr>
             </thead>
             <tbody>
                 <tr v-for="row in matched" :key="row.key">
-                    <td class="check">
+                    <td v-if="canCompare" class="check">
                         <input v-model="selected" type="checkbox" :value="row.key" :aria-label="t.select+' · '+row.title" :disabled="selected.length >= 2 && !selected.includes(row.key)" />
                     </td>
                     <th scope="row">
@@ -129,10 +133,10 @@ watch(() => [p.report.release, p.by, JSON.stringify(f.value)], () => {
                             {{ row.title }}<small>{{ row.sample }} {{ t.count.toLowerCase() }}</small>
                         </a>
                     </th>
-                    <td class="col-p50 num"><b>{{ money(row.p50, digits) }}</b><small>{{ money(row.p25, digits) }} – {{ money(row.p75, digits) }}</small></td>
-                    <td class="col-p25 num">{{ money(row.p25, digits) }} – {{ money(row.p75, digits) }}</td>
+                    <td class="col-p50 num"><b>{{ money(row.p50, digits) }}</b><small v-if="row.p25 !== null">{{ money(row.p25, digits) }} – {{ money(row.p75, digits) }}</small></td>
+                    <td v-if="report.p25 !== null" class="col-p25 num">{{ money(row.p25, digits) }} – {{ money(row.p75, digits) }}</td>
                     <td class="col-sample num">{{ row.sample }}</td>
-                    <td v-if="f.track === 'employee'" class="col-top">{{ row.top || '—' }}</td>
+                    <td v-if="hasTop" class="col-top">{{ row.top || '—' }}</td>
                     <td class="tail"><ChevronRight :size="17" /></td>
                 </tr>
             </tbody>
@@ -183,6 +187,7 @@ td b { color: var(--ink); }
 tbody tr { position: relative; border-bottom: 1px solid var(--edge); }
 tbody tr:hover { background: var(--wash); }
 tbody a { display: block; padding-block: 20px; font-weight: 665; }
+.single tbody a::after { left: 0; }
 tbody a::after { content: ''; position: absolute; inset: 0; left: 45px; }
 .check { width: 45px; text-align: center; }
 .check input { margin: auto; vertical-align: middle; }

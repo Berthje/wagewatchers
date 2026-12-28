@@ -2,7 +2,7 @@
 import { computed, ref, useId } from 'vue'
 import { PopoverRoot, PopoverTrigger, PopoverPortal, PopoverContent, PopoverClose } from 'reka-ui'
 import {
-    Building2, ChartNoAxesColumn, Check, ChevronDown, Euro, Hand,
+    Building2, ChartNoAxesColumn, Check, ChevronDown, Coins, Hand,
     Laptop, LocateFixed, MapPin, Minus, MousePointer2, Pause, Plus, Rotate3D, Search, Table2,
 } from '@lucide/vue'
 import FindOption from '@/components/FindOption.vue'
@@ -19,7 +19,10 @@ const emit = defineEmits<{ track: [track: Track] }>()
 const { t, catalog, money, locale } = useUI(wrapped)
 const mode = ref<Mode>('volume')
 const country = computed(() => p.report.filters.country)
-const hubs = computed(() => localHubs(p.report.locations, catalog.value))
+const allHubs = computed(() => localHubs(p.report.locations, catalog.value))
+const local = computed(() => catalog.value.countries[country.value].currency)
+const hubs = computed(() => mode.value === 'volume' ? allHubs.value :
+    allHubs.value.filter(h => catalog.value.countries[h.country].currency === local.value))
 const {
     stage, canvas, flatCanvas, size, measured, view, frame, overlay, domain, active, selected, hover, area,
     immersive, flat, ready, blocked, failed, loading, reduced, grabbed, canDrag, rotating, touch,
@@ -45,11 +48,11 @@ const cityCount = computed(() => hubs.value.filter(h => h.kind === 'city').lengt
 const regionCount = computed(() => hubs.value.length - cityCount.value)
 const countries = computed(() => Object.keys(p.report.countries).length)
 const submissions = computed(() => p.report.map_submission_band || p.report.submission_band)
-const cost = (amount: number) => money(amount, unit(filter.value.metric) === 'hour' ? 2 : 0)
+const cost = (amount: number, iso = country.value) => money(amount, unit(filter.value.metric) === 'hour' ? 2 : 0,catalog.value.countries[iso].currency)
 const basis = computed(() => ({
     gross_year: t.value.annualGross, net_year: t.value.annualNet, day_rate: t.value.daily, hour_rate: t.value.hourly,
 } as Record<string, string>)[filter.value.metric] || t.value.median + ' · ' + catalog.value.metrics[filter.value.metric])
-const label = computed(() => mode.value === 'volume' ? t.value.volumeLegend : basis.value + ' · ' + t.value.linear)
+const label = computed(() => mode.value === 'volume' ? t.value.volumeLegend : basis.value + ' · ' + local.value + ' · ' + t.value.linear)
 const ticks = computed(() => [0, domain.value / (mode.value === 'pay' ? 2 : 4), domain.value]
     .map(n => mode.value === 'pay' ? cost(n) : n.toLocaleString(locale.value)))
 const at = (box: {top: number, left: number, width: number}) =>
@@ -66,7 +69,7 @@ const focusHub = (id: string, scroll = false) => {
         <div class="switches">
             <div class="segments" role="group" :aria-label="t.scale">
                 <button :aria-pressed="mode === 'volume'" @click="mode = 'volume'"><ChartNoAxesColumn :size="16" />{{ t.volume }}</button>
-                <button :aria-pressed="mode === 'pay'" @click="mode = 'pay'"><Euro :size="15" />{{ t.pay }}</button>
+                <button :aria-pressed="mode === 'pay'" @click="mode = 'pay'"><Coins :size="15" />{{ t.pay }}</button>
             </div>
             <div class="segments" role="group" :aria-label="t.area">
                 <button :disabled="!ready" :aria-pressed="area === 'europe'" @click="region('europe')">{{ t.europe }}</button>
@@ -145,12 +148,12 @@ const focusHub = (id: string, scroll = false) => {
                 <div class="city"><i class="flag" :class="'flag-' + active.country" aria-hidden="true"></i>{{ active.name }}
                     <span v-if="active.kind === 'region'">· {{ t.region }}</span>
                 </div>
-                <b class="num">{{ cost(active.p50) }}</b>
+                <b class="num">{{ cost(active.p50,active.country) }}</b>
                 <span class="basis">{{ basis }}</span>
                 <span class="sample">{{ t.allRoles }} · {{ formatBand(active.sample, locale) }} {{ t.qualifying }}</span>
             </div>
             <p class="sr-only" aria-live="polite" aria-atomic="true">
-                <template v-if="active && !hover">{{ active.name }} · {{ basis }} · {{ cost(active.p50) }} · {{ formatBand(active.sample, locale) }} {{ t.qualifying }}</template>
+                <template v-if="active && !hover">{{ active.name }} · {{ basis }} · {{ cost(active.p50,active.country) }} · {{ formatBand(active.sample, locale) }} {{ t.qualifying }}</template>
             </p>
             <div class="hud">
                 <div class="find-place">
@@ -217,7 +220,7 @@ const focusHub = (id: string, scroll = false) => {
                                         <MapPin :size="15" />
                                     </button>
                                 </th>
-                                <td>{{ cost(place.p50) }}</td><td>{{ formatBand(place.sample, locale) }}</td>
+                                <td>{{ cost(place.p50,place.country) }}</td><td>{{ formatBand(place.sample, locale) }}</td>
                             </tr>
                         </tbody>
                     </table>

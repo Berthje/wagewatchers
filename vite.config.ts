@@ -12,6 +12,6 @@ export default defineConfig({
     ],
     resolve: { alias: { '@': fileURLToPath(new URL('./resources/js', import.meta.url)) } },
     ssr: { noExternal: true },
-    build: { target: 'es2022' },
+    build: { target: 'es2022', assetsInlineLimit: 0 },
     server: { host: '127.0.0.1', strictPort: true, fs: { deny: ['.env', '.env.*', '**/.git/**', '**/phase1/**', '**/output/**', '**/storage/**'] } },
 })

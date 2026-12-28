@@ -1,7 +1,9 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, defineAsyncComponent, ref } from 'vue'
 import { ArrowLeft, ArrowRight, ArrowUpRight, Check, ChevronDown, ChevronRight, CircleCheck, FileClock, Gift, KeyRound, LockKeyhole, MapPin, Pencil, ShieldCheck, Timer, TriangleAlert, UsersRound } from '@lucide/vue'
-import type { Filters } from '@/lib/types'
+import { asQuery } from '@/lib/ui'
+import { loadProfiles } from '@/lib/directory'
+import type { Filters, Locale } from '@/lib/types'
 import { useContribution } from '@/lib/useContribution'
 import { decimal, netReceipt } from '@/lib/entry'
 import PrismShell from '@/components/PrismShell.vue'
@@ -9,50 +11,59 @@ import Sheet from '@/components/Sheet.vue'
 import EntrySummary from '@/components/EntrySummary.vue'
 import PayStep from '@/components/form/PayStep.vue'
 import WorkStep from '@/components/form/WorkStep.vue'
-import Benefits from '@/components/form/Benefits.vue'
-import Context from '@/components/form/Context.vue'
 import Peers from '@/components/form/Peers.vue'
 import RecoveryKey from '@/components/ownership/RecoveryKey.vue'
 import '../../css/share.css'
 
+// The two optional sheets have no initial content. Load their controls only on request.
+const Benefits = defineAsyncComponent(() => import('@/components/form/Benefits.vue'))
+const Context = defineAsyncComponent(() => import('@/components/form/Context.vue'))
+
 const page = defineProps<{ filters: Filters, compare: boolean, targeted: boolean }>()
 const {
-    t, props, path, action, catalog, money, month, input, preview, result, secret, edit, correcting, step, offer,
+    t, props, path, action, catalog, money, month, currency, input, preview, result, secret, edit, correcting, reviewYear, step, offer,
     busy, adult, consent, warningsConfirmed, error, errors, trap, interrupted, stopped, sheet, sheetInput, saved,
     autosave, saving, leaveFor, locked, confirmed, title, move, next, calculate, openSheet, closeSheet, send,
     saveDraft, discardDraft, resume, leave,
 } = useContribution(page)
 
+const marketPending = ref(false)
+const prepareLocale = (locale: Locale) => loadProfiles(locale,[input.value,...(saved.value ? [saved.value] : [])])
+const workQuery = computed(() => asQuery({country:input.value.country,track:input.value.track}))
 const steps = computed(() => [t.value.job,t.value.pay,t.value.review])
 const headline = computed(() => [
     t.value.workHeadline, t.value.payHeadline, offer.value ? t.value.finish : t.value.ready, t.value.complete,
 ][step.value])
 const actionName = computed(() => interrupted.value ? t.value.retry : correcting.value ? t.value.correct : edit.value ? t.value.append : t.value.share)
-const job = computed(() => input.value.role === 'other' && input.value.raw_title?.trim()
+const job = computed(() => input.value.raw_title?.trim()
     ? input.value.raw_title.trim() : catalog.value.roles[input.value.role || '']?.label)
 const region = computed(() => {
     const places = catalog.value.countries[input.value.country]
     return [places.regions[input.value.region || ''],places.label].filter(Boolean).join(' · ')
 })
-const net = computed(() => netReceipt(input.value))
+const net = computed(() => netReceipt(input.value,currency.value))
 const summary = computed(() => {
     const d = input.value
     if (d.track === 'employee') {
         return [
-            d.gross && decimal(d.gross) ? [catalog.value.basis.gross + ' · ' + catalog.value.period[d.period || 'month'], money(decimal(d.gross),2)] : null,
-            net.value && net.value > 0 ? [catalog.value.net_basis.salary_only, money(net.value,2)] : null,
+            d.gross && decimal(d.gross,currency.value) ? [catalog.value.basis.gross + ' · ' + catalog.value.period[d.period || 'month'], money(decimal(d.gross,currency.value),2)] : null,
+            net.value && net.value > 0 ? [catalog.value.metrics.net_month, money(net.value,2)] : null,
         ].filter((line): line is string[] => line !== null)
     }
-    const label = d.basis ? catalog.value.basis[d.basis] : catalog.value.rate_unit[d.rate_unit || 'day']
+    const metric = d.track === 'student' ? (d.basis === 'net' ? 'student_net_hour' : 'student_gross_hour') :
+        d.track === 'stipend_fellowship' ? (d.basis === 'net' ? 'award_month' : d.basis === 'paid' ? 'award_paid_month' : 'award_gross_month') :
+        d.track === 'regulated_fee' ? (d.rate_unit === 'case' ? 'fee_case' : d.rate_unit === 'hour' ? 'fee_hour' : 'retainer_month') :
+        d.rate_unit === 'hour' ? 'hour_rate' : 'day_rate'
+    const label = catalog.value.metrics[metric]
     const raw = d.award || d.rate
     return [
-        raw ? [label, money(decimal(raw),2)] : null,
-        d.turnover ? [catalog.value.metrics.annual_revenue,money(decimal(d.turnover),2)] : null,
+        raw ? [label, money(decimal(raw,currency.value),2)] : null,
+        d.turnover ? [catalog.value.metrics.annual_revenue,money(decimal(d.turnover,currency.value),2)] : null,
     ].filter((line): line is string[] => line !== null)
 })
 </script>
 <template>
-    <PrismShell :title :active="compare ? 'compare' : 'share'">
+    <PrismShell :title :prepare-locale :active="compare ? 'compare' : 'share'">
         <div class="contribution">
             <div v-if="stopped" class="wrap stopped">
                 <h1>{{ t.stopped }}</h1>
@@ -91,16 +102,17 @@ const summary = computed(() => {
                         {{ error }}
                         <ul v-if="step === 2 && Object.keys(errors).length"><li v-for="(v,k) in errors" :key="k">{{ v }}</li></ul>
                     </div>
-                    <form v-if="step < 2" autocomplete="off" novalidate @submit.prevent="next">
+                    <p v-if="reviewYear && step < 3 && input.track === 'employee'" class="form-warning mb-4" role="status">{{ t.reviewYear }}</p>
+                    <form v-if="step < 2" autocomplete="off" novalidate @submit.prevent="!marketPending && next()">
                         <fieldset :disabled="busy" class="min-w-0">
-                            <WorkStep v-if="step === 0" v-model="input" :errors />
+                            <WorkStep v-if="step === 0" v-model="input" v-model:pending="marketPending" :errors />
                             <PayStep v-else v-model="input" :errors />
                         </fieldset>
                         <div class="form-actions">
                             <button v-if="step > 0" class="text-action" type="button" :disabled="busy" @click="move(step-1)">
                                 <ArrowLeft />{{ t.back }}
                             </button>
-                            <button type="submit" class="btn primary large ml-auto" :disabled="busy">
+                            <button type="submit" class="btn primary large ml-auto" :disabled="busy || marketPending">
                                 {{ busy ? t.working : step === 0 ? t.next : t.check }}<ArrowRight :size="18" />
                             </button>
                         </div>
@@ -111,7 +123,7 @@ const summary = computed(() => {
                             <div>
                                 <h3>{{ job }}</h3>
                                 <p>{{ catalog.tracks[input.track] }} · {{ region }}</p>
-                                <p>{{ catalog.experience[input.experience || ''] }} · {{ month(input.effective_month) }}</p>
+                                <p>{{ catalog.experience_years['y'+input.experience_years] || catalog.experience[input.experience || ''] }} · {{ month(input.effective_month) }}</p>
                             </div>
                             <button type="button" class="text-action" :disabled="locked" @click="move(0)"><Pencil />{{ t.fix }}</button>
                         </div>
@@ -140,7 +152,7 @@ const summary = computed(() => {
                         </div>
                         <div v-if="props.preview" class="info-note">
                             <p>{{ t.demo }}</p>
-                            <a class="text-action mt-2" :href="action('share')">{{ t.demoButton }}<ArrowUpRight /></a>
+                            <a class="text-action mt-2" :href="action('share') + workQuery">{{ t.demoButton }}<ArrowUpRight /></a>
                         </div>
                         <form v-else-if="offer" class="share-consent" @submit.prevent="send">
                             <div class="website" aria-hidden="true"><label>Website<input v-model="trap" type="text" name="website" autocomplete="off" tabindex="-1" /></label></div>
@@ -165,7 +177,7 @@ const summary = computed(() => {
                         <RecoveryKey v-if="secret" :secret :series="result.series_id" @acknowledged="secret = ''" />
                         <EntrySummary :entry="result" :allow-export="result.access.mode === 'owner'" />
                         <div v-if="!secret" class="form-actions">
-                            <a class="text-action" :href="path('explore')">{{ t.explore }}</a>
+                            <a class="text-action" :href="path('explore') + workQuery">{{ t.explore }}</a>
                             <a class="btn solid" :href="action('manage')"><KeyRound :size="17" />{{ t.entries }}</a>
                         </div>
                     </div>

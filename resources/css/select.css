@@ -58,5 +58,55 @@
     .prism-choice[data-highlighted] { outline: 2px solid Highlight; outline-offset: -2px; }
 }
 .flag { display: inline-block; width: 21px; height: 15px; border-radius: 3px; box-shadow: 0 0 0 1px #0e0e3508; flex-shrink: 0; }
-.flag-BE { background: linear-gradient(90deg, #1d1b25 33.33%, #ffe052 33.33% 66.66%, #f34340 66.66%); }
-.flag-NL { background: linear-gradient(#d72e43 33.33%,#fff 33.33% 66.66%,#28488d 66.66%); }
+.flag { background-size: cover; background-position: center; background-repeat: no-repeat; }
+.flag-AD { background-image: url('../flags/AD.svg'); }
+.flag-AL { background-image: url('../flags/AL.svg'); }
+.flag-AM { background-image: url('../flags/AM.svg'); }
+.flag-AT { background-image: url('../flags/AT.svg'); }
+.flag-AZ { background-image: url('../flags/AZ.svg'); }
+.flag-BA { background-image: url('../flags/BA.svg'); }
+.flag-BE { background-image: url('../flags/BE.svg'); }
+.flag-BG { background-image: url('../flags/BG.svg'); }
+.flag-BY { background-image: url('../flags/BY.svg'); }
+.flag-CH { background-image: url('../flags/CH.svg'); }
+.flag-CY { background-image: url('../flags/CY.svg'); }
+.flag-CZ { background-image: url('../flags/CZ.svg'); }
+.flag-DE { background-image: url('../flags/DE.svg'); }
+.flag-DK { background-image: url('../flags/DK.svg'); }
+.flag-EE { background-image: url('../flags/EE.svg'); }
+.flag-ES { background-image: url('../flags/ES.svg'); }
+.flag-FI { background-image: url('../flags/FI.svg'); }
+.flag-FR { background-image: url('../flags/FR.svg'); }
+.flag-GB { background-image: url('../flags/GB.svg'); }
+.flag-GE { background-image: url('../flags/GE.svg'); }
+.flag-GR { background-image: url('../flags/GR.svg'); }
+.flag-HR { background-image: url('../flags/HR.svg'); }
+.flag-HU { background-image: url('../flags/HU.svg'); }
+.flag-IE { background-image: url('../flags/IE.svg'); }
+.flag-IS { background-image: url('../flags/IS.svg'); }
+.flag-IT { background-image: url('../flags/IT.svg'); }
+.flag-KZ { background-image: url('../flags/KZ.svg'); }
+.flag-LI { background-image: url('../flags/LI.svg'); }
+.flag-LT { background-image: url('../flags/LT.svg'); }
+.flag-LU { background-image: url('../flags/LU.svg'); }
+.flag-LV { background-image: url('../flags/LV.svg'); }
+.flag-MC { background-image: url('../flags/MC.svg'); }
+.flag-MD { background-image: url('../flags/MD.svg'); }
+.flag-ME { background-image: url('../flags/ME.svg'); }
+.flag-MK { background-image: url('../flags/MK.svg'); }
+.flag-MT { background-image: url('../flags/MT.svg'); }
+.flag-NL { background-image: url('../flags/NL.svg'); }
+.flag-NO { background-image: url('../flags/NO.svg'); }
+.flag-PL { background-image: url('../flags/PL.svg'); }
+.flag-PT { background-image: url('../flags/PT.svg'); }
+.flag-RO { background-image: url('../flags/RO.svg'); }
+.flag-RS { background-image: url('../flags/RS.svg'); }
+.flag-RU { background-image: url('../flags/RU.svg'); }
+.flag-SE { background-image: url('../flags/SE.svg'); }
+.flag-SI { background-image: url('../flags/SI.svg'); }
+.flag-SK { background-image: url('../flags/SK.svg'); }
+.flag-SM { background-image: url('../flags/SM.svg'); }
+.flag-TR { background-image: url('../flags/TR.svg'); }
+.flag-UA { background-image: url('../flags/UA.svg'); }
+.flag-VA { background-image: url('../flags/VA.svg'); }
+.flag-XK { background-image: url('../flags/XK.svg'); }

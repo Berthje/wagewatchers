@@ -3,6 +3,7 @@ import { computed, ref, watch } from 'vue'
 import { Check, ChevronDown, Minus, Plus, Search } from '@lucide/vue'
 import { normalize, useUI } from '@/lib/ui'
 import { decimal } from '@/lib/entry'
+import HelpTip from '../HelpTip.vue'
 import Allocation from './Allocation.vue'
 import type { BenefitAnswer, Input, Labels } from '@/lib/types'
 import SelectBox from '../SelectBox.vue'
@@ -10,7 +11,16 @@ import AmountField from './AmountField.vue'
 
 const data = defineModel<Input>({ required: true })
 const p = defineProps<{ errors: Labels }>()
-const { t, catalog, money } = useUI({
+const { t, catalog, money, currency } = useUI({
+    payYear: ['Pay year', 'Loonjaar', 'Année de paie', 'Gehaltsjahr'],
+    yearHelp: [
+        'Use the year of your pay date. Count shares when they vest and option gains when you exercise. Keep outstanding grants separate.',
+        'Gebruik het jaar van je loondatum. Tel aandelen mee bij verwerving en optiewinst bij uitoefening. Houd openstaande toekenningen apart.',
+        'Utilisez l’année de paie. Comptez les actions acquises et les gains à la levée des options. Séparez les attributions en attente.',
+        'Nutze das Gehaltsjahr. Zähle Aktien bei der Übertragung und Optionsgewinne bei Ausübung. Offene Zusagen bleiben separat.',
+    ],
+    shares: ['Stock & shares', 'Aandelen & opties', 'Actions et options', 'Aktien und Optionen'],
+    excluded: ['For context only. Excluded from total compensation.', 'Alleen ter informatie. Telt niet mee voor het totaalpakket.', 'À titre indicatif. Exclu de la rémunération totale.', 'Nur zur Information. Zählt nicht zur Gesamtvergütung.'],
     yes: ['I have this', 'Ik krijg dit', 'Je le reçois', 'Erhalte ich'],
     no: ['No', 'Nee', 'Non', 'Nein'],
     unknown: ['Skip', 'Overslaan', 'Passer', 'Auslassen'],
@@ -32,11 +42,15 @@ const { t, catalog, money } = useUI({
 })
 const query = ref('')
 const expanded = ref(false)
+const shares = ref(false)
+const stock = ['equity','share_purchase','stock_options','future_equity']
 const active = ref<string | null>(null)
 const pack = computed(() => catalog.value.packs[data.value.country])
 const list = computed(() => Object.entries(pack.value.benefits).filter(([, b]) => b.tracks.includes(data.value.track)))
 const visible = computed(() => list.value.filter(([code,b],i) =>
-    query.value ? normalize(b.label + ' ' + code).includes(normalize(query.value)) :
+    query.value ? normalize([b.label, b.local || '', code.replaceAll('_',' '),
+        stock.includes(code) ? t.value.shares + ' stock equity aandelen actions aktien' : ''].join(' ')).includes(normalize(query.value)) :
+        shares.value ? stock.includes(code) :
         expanded.value || i < 5 || code === 'expenses' || code in data.value.benefits))
 const hasExtras = computed(() => Object.values(data.value.benefits).some(v => v.present))
 function line(code: string): BenefitAnswer | undefined { return data.value.benefits[code] }
@@ -47,6 +61,8 @@ function answer(code: string, value: 'yes' | 'no' | 'unknown') {
     data.value.package_complete = false
 }
 function note(code: string) {
+    const benefit = pack.value.benefits[code]
+    if (benefit.help) return benefit.help
     if (['ikb','mobility_budget'].includes(code)) return t.value.budget
     if (code === 'meal_vouchers') return t.value.vouchers
     if (code === 'company_car') return t.value.car
@@ -57,7 +73,7 @@ function note(code: string) {
 function deposited(code: string) {
     if (data.value.net_basis !== 'deposit') return null
     const raw = code === 'expenses' ? data.value.included_expenses : code === 'mobility_budget' ? data.value.included_mobility : undefined
-    const amount = decimal(raw)
+    const amount = decimal(raw,currency.value)
     return amount && Number(amount) > 0 ? money(amount, 2) : null
 }
 function keyFor(code:string, name:string) { return 'benefits.'+code+'.'+name }
@@ -73,7 +89,7 @@ const actions = ['yes','no','unknown'] as const
 const state = (k: string) => !line(k) ? 'unknown' : line(k)?.present ? 'yes' : 'no'
 watch(() => p.errors, (issues) => {
     const key = Object.keys(issues).find(k => k.startsWith('benefits.'))
-    if (key) { query.value = ''; expanded.value = true; active.value = key.split('.')[1] }
+    if (key) { query.value = ''; expanded.value = true; shares.value = false; active.value = key.split('.')[1] }
 })
 </script>
 <template>
@@ -81,20 +97,28 @@ watch(() => p.errors, (issues) => {
         <label class="field-input benefit-search"><Search :size="17" />
             <input v-model="query" type="search" :aria-label="t.find" :placeholder="t.find" autocomplete="off" />
         </label>
+        <div v-if="!query" class="stock-tools">
+            <button type="button" class="choice-key stock-filter" :aria-pressed="shares" @click="shares = !shares; active = null">
+                <Check v-if="shares" :size="15" />{{ t.shares }}
+            </button>
+            <span class="sub">{{ t.payYear }} · {{ data.effective_month.slice(0,4) }} <HelpTip :label="t.payYear" :text="t.yearHelp" /></span>
+        </div>
         <div class="benefit-choices">
             <section v-for="[code, benefit] in visible" :key="code" :class="{ editing: active === code }">
                 <button class="benefit-toggle" type="button" :aria-expanded="active === code" @click="active = active === code ? null : code">
                     <span class="benefit-state" :class="state(code)">
                         <component :is="!line(code) ? Plus : line(code)?.present ? Check : Minus" :size="16" />
                     </span>
-                    <span>{{ benefit.label }}</span><ChevronDown :size="17" />
+                    <span>{{ benefit.label }}<small v-if="benefit.local && normalize(benefit.local) !== normalize(benefit.label)">{{ benefit.local }}</small></span><ChevronDown :size="17" />
                 </button>
                 <div v-if="active === code" class="benefit-form">
                     <div class="segments" role="group" :aria-label="benefit.label">
                         <button v-for="k in actions" :key="k" type="button" :aria-pressed="state(code) === k" @click="answer(code,k)">{{ t[k] }}</button>
                     </div>
+                    <p class="sub">{{ note(code) }}
+                        <HelpTip v-if="benefit.excluded" :label="benefit.label" :text="t.excluded" />
+                    </p>
                     <template v-if="line(code)?.present">
-                        <p class="sub">{{ note(code) }}</p>
                         <p v-if="deposited(code)" class="sub deposit"><Check :size="16" />{{ t.deposit }} · {{ deposited(code) }}</p>
                         <template v-for="(field, name) in benefit.fields" :key="name">
                             <label v-if="field.type === 'boolean'" class="tick">
@@ -107,18 +131,19 @@ watch(() => p.errors, (issues) => {
                                     @update:model-value="v => set(code,name,v)" />
                             </div>
                             <AmountField v-else :label="field.label" :model-value="value(code,name)" :name="keyFor(code,name)" :error="errors[keyFor(code,name)]"
-                                :integer="field.type === 'integer'" :unit="field.type === 'money' ? '€' : ''" :placeholder="t.optional"
+                                :integer="field.type === 'integer'" :unit="field.type === 'money' ? 'money' : ''" :placeholder="t.optional"
                                 @update:model-value="v => set(code,name,v)" />
                         </template>
                         <Allocation v-if="code === 'ikb' || code === 'mobility_budget'" :code :answer="line(code)!"
                             @zero="fields => fields.forEach(name => set(code,name,'0'))" />
-                        <p v-else class="sub">{{ t.help }}</p>
+                        <p v-else-if="Object.keys(benefit.fields).length" class="sub">{{ t.help }}</p>
+                        <p v-if="benefit.excluded" class="sub">{{ t.excluded }}</p>
                     </template>
                 </div>
             </section>
             <p v-if="!visible.length" class="sub text-center">{{ t.none }}</p>
         </div>
-        <button v-if="!query && !expanded && visible.length < list.length" class="text-action justify-self-start" type="button" @click="expanded = true">
+        <button v-if="!query && !shares && !expanded && visible.length < list.length" class="text-action justify-self-start" type="button" @click="expanded = true">
             <Plus />{{ t.more }} ({{ list.length }})
         </button>
         <div class="confirm-extra">
@@ -131,6 +156,10 @@ watch(() => p.errors, (issues) => {
     </div>
 </template>
 <style scoped>
+.benefit-toggle small { color: var(--muted); font-size: 13px; font-weight: 490; display: block; margin-top: 2px; }
+.stock-tools { display:flex; flex-wrap:wrap; gap:9px; align-items:center; justify-content:space-between; margin-block:-6px; }
+.stock-tools > span { display:inline-flex; align-items:center; gap:5px; }
+.stock-filter { display: inline-flex; gap: 5px; align-items: center; justify-self: start; font-size: 13px; padding: 5px 13px; min-height: 36px; }
 .benefit-search { display: flex; align-items: center; gap: 10px; color: var(--muted); }
 .benefit-search input { font-size: 16px; width: 100%; height: 100%; outline: none; color: var(--ink); }
 .benefit-choices { display: grid; gap: 9px; }

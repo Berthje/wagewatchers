@@ -4,7 +4,7 @@ import { profile, percentiles } from '@/lib/distribution'
 import { useUI } from '@/lib/ui'
 import type { Summary } from '@/lib/types'
 const p = defineProps<{ data: Summary, digits: number }>()
-const { t, money } = useUI({
+const { t, money, converted } = useUI({
     median: ['Median', 'Mediaan', 'Médiane', 'Median'],
     q1: ['25th percentile', '25e percentiel', '25ᵉ percentile', '25. Perzentil'],
     q3: ['75th percentile', '75e percentiel', '75ᵉ percentile', '75. Perzentil'],
@@ -27,7 +27,7 @@ function point(e: PointerEvent) {
     active.value = graph.value?.ticks.reduce((a, b) => Math.abs(a.x - at) < Math.abs(b.x - at) ? a : b).key || 'p50'
 }
 function label(value: number) {
-    return value !== 0 && value % 1000 === 0 && money(1).length <= 3 ? money(value / 1000) + 'k' : money(value, p.digits)
+    return !converted.value && value !== 0 && value % 1000 === 0 && money(1).length <= 3 ? money(value / 1000) + 'k' : money(value, p.digits)
 }
 const legend = computed(() => graph.value?.ticks.filter(tick => ['p25','p50','p75'].includes(tick.key)) || [])
 const tooltip = computed(() => selected.value ? (selected.value.key === 'p50' ? '' : selected.value.key.toUpperCase() + ' · ') + money(selected.value.amount, p.digits) : '')

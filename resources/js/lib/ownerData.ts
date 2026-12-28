@@ -26,7 +26,7 @@ export function unchanged(group: PayHistory, entries: Entry[]) {
 }
 
 export function role(entry: Entry, catalog: Catalog) {
-    return catalog.roles[entry.input.role || '']?.label || catalog.tracks[entry.input.track]
+    return entry.input.raw_title?.trim() || (entry.input.role === 'other' ? '' : catalog.roles[entry.input.role || '']?.label) || catalog.tracks[entry.input.track]
 }
 
 export function place(entry: Entry, catalog: Catalog) {

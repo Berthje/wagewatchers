@@ -71,8 +71,10 @@ final class ExchangeRates
             return null;
         }
         $quotes = [];
-        foreach (RateSet::FOREIGN as $currency) {
-            $quotes[$currency] = $stored->{strtolower($currency)};
+        foreach (RateSet::SUPPORTED as $currency) {
+            if (isset($stored->{strtolower($currency)})) {
+                $quotes[$currency] = $stored->{strtolower($currency)};
+            }
         }
         $rates = self::validated($row, $quotes);
         if ($rates !== null) {

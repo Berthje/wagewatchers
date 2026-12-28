@@ -1,6 +1,6 @@
 # Controlled legacy migration
 
-The command works from a **frozen, read-only PostgreSQL copy** with an explicitly configured, independent shadow target. Only verified manual website submissions can become legacy salary observations. Imported rows retain `source = legacy` and cannot enter website or demo publications. The command creates no public release, owner grant, support contact, email, fetch job or new credential.
+The command works from a **frozen, read-only PostgreSQL copy** with an explicitly configured, independent shadow target. Only verified manual website submissions can become legacy salary observations. Imported rows retain restricted provenance. They remain outside publication until an owner explicitly admits a reconciled run. Demo releases cannot read them. The command creates no public release, owner grant, support contact, email, fetch job or new credential.
 
 The supplied [column inventory](legacy-columns.csv), [enum inventory](legacy-enums.csv) and [field map](legacy-field-map.csv) cover 149 fields in 11 tables, including 77 salary fields and 14 vocabularies. The map records the intended disposition of every declaration. The implemented subset below determines what is safe to load today. Keep the frozen source recoverable until an authorized migration review has resolved every gap. Unresolved data stays there. The application stores an opaque disposition and reason for each parent and child.
 
@@ -89,7 +89,7 @@ No version number has an implicit meaning. **Rows from an unapproved version sta
 }
 ```
 
-- **Version evidence** uses a positive numeric version key or `unversioned` for null versions. `reviewed_on` cannot be later than the cutoff. Optional declarations are `default_currency` of EUR, `separate_leave_days` and `untyped_employee`. The latter requires a verified historical wage contract and marks the classification as inferred. The experience field needs explicit years semantics.
+- **Version evidence** uses a positive numeric version key or `unversioned` for null versions. `reviewed_on` cannot be later than the cutoff. Optional declarations are `default_currency` of EUR, `separate_leave_days` and `untyped_employee`. The latter requires evidence for the payroll form’s meaning and marks employee classification as inferred. The experience field needs explicit years semantics.
 - **Row evidence** keys are original source IDs in the protected conventions file. A verified `effective_month` takes precedence over a documented submission-month proxy. The original UTC submission instant is retained. The `adult` flag can attest adulthood for a missing age. It cannot override an explicit minor age. `manual_verified` can corroborate an otherwise blank source marker with explicit manual status. It cannot override a source URL or external activity. `suppressed` creates a durable exclusion.
 - **Employees** need documented paid weekly hours. By default a separately verified `full_time_hours` for that individual is required. There is no national default. `gross_period` accepts month, year, four_weeks or week. `gross_basis` distinguishes fixed from fixed_plus_variable. A €4,000 total split into €3,500 fixed and €500 variable yields €3,500 base only. The variable period is recorded as excluded from this calculation. A contradictory split is held. An hourly wage requires separate confirmation of its unit. `net_basis` permits unknown or salary_only. A separate allowance alone establishes no bank-transfer inclusion. Unclear net never enters ordinary-net metrics.
 - **Independent work** requires a verified individual or company track, an actual provider rate excluding VAT and a known hourly or daily unit. An agency budget alone is insufficient. Grant and payroll evidence together are held. Awards need an explicit monthly basis of net, gross or paid. A virtual gross amount cannot become salary. Students require verified hourly wages and gross or net basis. Professional fees require an explicit ex-VAT agreement and documented hourly rate or monthly retainer field. The pinned source has no dedicated per-case column.
@@ -99,7 +99,7 @@ No version number has an implicit meaning. **Rows from an unapproved version sta
 
 Two independent version booleans default to false. Keep both disabled while historical units remain uncertain. Neither flag approves a version, supplies a missing pay basis, verifies weekly hours, overrides a contradiction or changes publication eligibility.
 
-Both require a reviewed monthly period, reconciled positive fixed gross, known paid weekly hours, and employee evidence from a structured payroll relationship or explicit row-level verification. Inferred employment, hourly wages, annual totals, net-only income, grants, invoices and professional fees do not qualify. All other source, age, status and provenance checks still apply.
+Both require a reviewed monthly period, reconciled positive fixed gross, known paid weekly hours and a compatible employee relationship. The reviewed payroll option below also permits a documented inference. Hourly wages, annual totals, net-only income, grants, invoices and professional fees do not qualify. All other source, age, status and provenance checks still apply.
 
 | Version option | Effect when explicitly approved |
 |---|---|
@@ -109,6 +109,15 @@ Both require a reviewed monthly period, reconciled positive fixed gross, known p
 If both details are missing, both approvals are required. The protected manifest counts imported rows with missing norms and unmatched roles separately. Its classified count excludes unmatched roles. Reconciliation checks weekly hours, nulls, roles, bands, projected metrics and monetary parity. Database constraints require linked manual origins and matching review issues in the same import transaction. The ordinary website, demo and correction validators still require the full-time norm and a private title for an unmatched role.
 
 The mapping version is `manual_snapshot_2`. Generate and review a new dry run whenever code or evidence changes. No website or demo release is opened by either flag.
+
+### Reviewed payroll and publication
+
+The archived field labels and submission mappings establish monthly gross before deductions, contracted weekly hours and experience in years. A separately entered fixed portion is usable only when the pay split reconciles. Neither ordinary net excluding allowances nor an employer’s full-time norm follows from those fields. Preserve confirmed ages and years as numbers as well as comparison ranges. Do not invent a degree subject, full-time schedule or net basis. Use the original local submission month as a documented proxy only where approved.
+
+- `require_salary_review` requires a protected disposition per row. Only `payroll_context = salary` may pass. For a form without a work-track selector, `untyped_employee` additionally requires the approved payroll convention. Check hours, implied units, currency, pay splits, employer context and contrary signals in optional text. Hold contradictory or unresolved inputs. Exclude all private notes from the application and reports.
+- `mixed_insurance` identifies a combined insurance prompt. It cannot establish an individual priced benefit. For a confirmed extra month or similar benefit, record presence only unless a distinct incremental price is documented.
+- Reconcile native amounts to the cent, the original revision pointers, all child dispositions and all exclusion counts. Confirm a repeat apply is idempotent. Verify a protected backup and rehearse transfer in an isolated database. Keep protected review material outside the checkout.
+- Transfer only the canonical projected tables and the restricted audit tables in a single transaction with foreign keys, data parity and destination assertions. New website observations stay in place. Insert an admission for that exact run into `publication_admissions` only after successful checks. The runtime cannot change admissions. The publisher reads `publication_inputs` and applies the same privacy screens to every admitted salary. Refresh comparisons after the transaction and verify public, private and suppressed paths.
 
 ## Retention and protected scope
 

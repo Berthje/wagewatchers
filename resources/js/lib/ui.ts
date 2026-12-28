@@ -1,4 +1,5 @@
 import { computed, inject, type ComputedRef } from 'vue'
+import { expanded } from './directory'
 import { usePage } from '@inertiajs/vue3'
 import { languages, type Filters, type Locale, type PageData } from './types'
 import { currencyContext, displayValue, type Display } from './displayCurrency'
@@ -32,19 +33,21 @@ export function useUI<T extends Phrases>(copy: T, display = inject<ComputedRef<D
     const page = usePage<PageData>()
     const props = computed(() => page.props)
     const locale = computed(() => page.props.locale)
-    const catalog = computed(() => page.props.catalog)
+    const catalog = computed(() => expanded(page.props.catalog, locale.value))
     const t = computed(() => localize(copy, locale.value))
     const path = (pageName: string) => '/' + locale.value + '/' + pageName
     const action = (pageName: string) => page.props.primary + path(pageName)
     const money = (amount: number | string | null | undefined, digits = 0, currency?: string) => {
         const fx = display?.value
-        if (currency || !fx || fx.code === 'EUR' || amount == null || amount === '') return formatMoney(amount, locale.value, digits, currency)
-        return formatMoney(displayValue(amount, fx.rate, digits), locale.value, digits, fx.code)
+        if (currency || !fx || (fx.rate === '1' && !fx.divisor) || amount == null || amount === '') return formatMoney(amount, locale.value, digits, currency || fx?.code)
+        return formatMoney(displayValue(amount, fx.rate, digits, fx.divisor), locale.value, digits, fx.code)
     }
     const month = (value: string) => new Intl.DateTimeFormat(locales[locale.value], {
         month: 'short', year: 'numeric', timeZone: 'UTC',
     }).format(new Date(value + '-01T00:00:00Z'))
-    return { page, props, catalog, t, locale, path, action, money, month }
+    const currency = computed(() => display?.value.code || 'EUR')
+    const converted = computed(() => !!display?.value.divisor)
+    return { page, props, catalog, t, locale, path, action, money, month, currency, converted }
 }
 
 export function shortBenefit(label: string) {
@@ -52,5 +55,7 @@ export function shortBenefit(label: string) {
 }
 
 export function normalize(value: string) {
-    return value.normalize('NFKD').replace(/\p{Diacritic}/gu, '').toLowerCase().trim()
+    return value.normalize('NFKD').replace(/\p{Diacritic}/gu, '').toLowerCase()
+        .replace(/[’‘]/g,"'").replace(/ß/g,'ss').replace(/ł/g,'l').replace(/ø/g,'o')
+        .replace(/[đð]/g,'d').replace(/æ/g,'ae').replace(/œ/g,'oe').replace(/ı/g,'i').trim()
 }

@@ -1,4 +1,5 @@
 export const context = {
+    compensatory: ['Compensatory days off', 'Inhaalrustdagen', 'Jours de repos compensateur', 'Ausgleichstage'],
     journey: ['Commute and time off', 'Reistijd en verlof', 'Trajets et congés', 'Arbeitsweg und Urlaub'],
     remote: ['Work week and balance', 'Werkweek en balans', 'Semaine et équilibre', 'Arbeitswoche und Alltag'],
     contract: ['Agreement and pay scale', 'Cao en loonschaal', 'Convention et barème', 'Tarifvertrag und Gehaltsstufe'],

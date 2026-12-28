@@ -112,7 +112,7 @@ test.describe('touch exploration', () => {
     })
 })
 
-test('an edition can change work track and year without leaking filters in its share link', async ({page}) => {
+test('only the current edition is shareable, without filters or an archive selector', async ({page}) => {
     await page.addInitScript(() => Object.defineProperty(navigator,'share',{value:undefined}))
     const path = await edition(page)
     await page.getByRole('button',{name:'Freelancers',exact:true}).click()
@@ -122,11 +122,39 @@ test('an edition can change work track and year without leaking filters in its s
     await page.locator('.masthead .share').click()
     await expect(page.getByRole('dialog').locator('input[type=url]')).toHaveValue(demo+path)
     await page.keyboard.press('Escape')
-    await page.locator('.headline .year').click()
+    await expect(page.locator('.headline .year')).toHaveText(path.slice(-4))
+    await expect(page.locator('.headline button, .headline [role=combobox]')).toHaveCount(0)
     const previous = String(Number(path.slice(-4))-1)
-    await page.getByRole('option',{name:previous,exact:true}).click()
-    await expect(page.locator('h1')).toContainText(previous)
-    await expect(page).toHaveURL(new RegExp('/wrapped/'+previous+'\\?'))
+    const old = demo+'/en/wrapped/'+previous
+    for (const url of [old, old+'/card.png', demo+'/wrapped/'+previous]) {
+        expect((await page.request.get(url,{maxRedirects:0})).status()).toBe(404)
+    }
     await expect(page).toHaveURL(/track=freelance_sole_trader/)
     await noOverflow(page)
+})
+
+test('a suspended report retires its sharing dialog and metadata on wake', async ({page}) => {
+    await page.addInitScript(() => Object.defineProperty(navigator,'share',{value:undefined}))
+    await go(page, '/nl/explore', true)
+    const link = page.locator('nav.tabs a[href*="/wrapped/"]')
+    const path = await link.getAttribute('href')
+    // Give only this fictional Inertia response a short clock. The preview itself stays available.
+    const cutoff = Date.now() + 120_000
+    await page.route(demo + path, async route => {
+        const response = await route.fetch()
+        const json = await response.json()
+        json.props.editionEndsAt = cutoff
+        await route.fulfill({response, json})
+    })
+    await link.click()
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', demo + path + '/card.png')
+    await page.locator('.masthead .share').click()
+    await expect(page.getByRole('dialog')).toBeVisible()
+    await page.evaluate(end => {
+        Date.now = () => end
+        document.dispatchEvent(new Event('visibilitychange'))
+    }, cutoff)
+    await expect(page).toHaveURL(demo + '/nl/explore')
+    await expect(page.locator('.salary-line')).toBeVisible()
+    await expect(page.locator('.edition, [role=dialog], meta[property="og:image"]')).toHaveCount(0)
 })

@@ -6,7 +6,7 @@ test.describe('first paint before hydration', () => {
     test('the explorer renders its chart and browsable rows at phone width', async ({page}) => {
         await page.goto(demo + '/en/explore')
         await expect(page.locator('.static-note')).toBeVisible()
-        await expect(page.locator('.salary-line strong')).toHaveText('€3,750')
+        await expect(page.locator('.salary-line strong')).toHaveText('€3,700')
         await expect(page.locator('link[rel=stylesheet][href*="Explore-"]')).toHaveCount(1)
         await expect(page.locator('#packages tbody tr')).toHaveCount(4)
         await noOverflow(page)

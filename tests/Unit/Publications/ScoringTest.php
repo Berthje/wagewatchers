@@ -60,7 +60,7 @@ it('uses log IQR fences for ties, then broadens only to eligible peers', functio
         ->and($scorer->score(syntheticPay(41, '20000'))->outside)->toBeTrue()
         ->and($scorer->score(syntheticPay(41, '20000', [], ['role' => 'technician']))->level)->toBe('family_experience')
         ->and($scorer->score(syntheticPay(41, '20000', [], ['experience' => '0_2']))->level)->toBe('family_adjacent')
-        ->and($scorer->score(syntheticPay(41, '20000', [], ['experience' => '11_plus']))->level)->toBe('family')
+        ->and($scorer->score(syntheticPay(41, '20000', [], ['experience' => '11_14']))->level)->toBe('family')
         ->and($scorer->score(syntheticPay(41, '20000', [], ['family' => 'technology']))->method)->toBe('insufficient')
         ->and($scorer->score(syntheticPay(41, '20000', [], [], 'NL'))->method)->toBe('insufficient')
         ->and($scorer->score(syntheticPay(41, '20000', [], [], 'BE', 'student'))->method)->toBe('insufficient');

@@ -23,6 +23,11 @@
 !resources/js/**/*.css
 !resources/css/**/*.css
 !resources/brand/*.ttf
+!resources/markets/*.json
+!resources/geography/*.json
+!resources/occupations/*.json
+!resources/flags/*.svg
+!resources/flags/LICENSE.txt
 !resources/brand/*.txt
 !resources/brand/cover.webp
 !resources/views/**/*.blade.php

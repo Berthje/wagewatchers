@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Domain\Publications;
 
 use App\Domain\Entries\Catalog;
+use App\Domain\Entries\Catalog\Locations;
+use App\Domain\Entries\Catalog\PersonalProfile;
 
 /**
  * Read-only navigation of a previously approved projection. No query in
@@ -40,7 +42,7 @@ final readonly class PublishedView
 
         $catalog = Catalog::options();
         $groups = [];
-        foreach (array_keys(Selection::choices($filters['country'], $catalog)[$by]) as $value) {
+        foreach (array_keys($this->availableChoices($filters, $catalog)[$by]) as $value) {
             $child = $filters + [$by => $value];
             if (! Selection::compatible($child, $catalog)) {
                 continue;
@@ -180,16 +182,43 @@ final readonly class PublishedView
 
     private function breakdown(array $filters, string $facet): array
     {
-        $keys = isset($filters[$facet]) ? [$filters[$facet]] : array_keys(Catalog::options()[$facet]);
+        $catalog = Catalog::options();
+        $keys = isset($filters[$facet]) ? [$filters[$facet]] : array_keys($catalog[$facet]);
         $approved = [];
         foreach ($keys as $value) {
-            $summary = $this->lookup([$facet => $value] + $filters);
+            $candidate = [$facet => $value] + $filters;
+            // Canonical keys omit a range once an exact year is present.
+            // Check the pairing before lookup so one year cannot fill every range.
+            if (! Selection::compatible($candidate, $catalog)) {
+                continue;
+            }
+            $summary = $this->lookup($candidate);
             if ($summary !== null) {
                 $approved[$value] = $summary;
             }
         }
 
         return $approved;
+    }
+
+    /** A public index may be sparse even when a country has thousands of places or roles. */
+    private function availableChoices(array $filters, array $catalog): array
+    {
+        $choices = Selection::choices($filters['country'], $catalog);
+        $choices['role'] = $choices['city'] = [];
+        foreach (array_keys($this->data['cells'][Selection::scope($filters)] ?? []) as $key) {
+            if (! str_contains($key, 'role=') && ! str_contains($key, 'city=')) {
+                continue;
+            }
+            parse_str($key, $values);
+            foreach (['city', 'role'] as $facet) {
+                if (isset($values[$facet])) {
+                    $choices[$facet][$values[$facet]] = true;
+                }
+            }
+        }
+
+        return $choices;
     }
 
     private function options(array $filters): array
@@ -199,7 +228,7 @@ final readonly class PublishedView
         }
         $catalog = Catalog::options();
         $options = [];
-        $choices = Selection::choices($filters['country'], $catalog);
+        $choices = $this->availableChoices($filters, $catalog);
         foreach ($choices as $field => $values) {
             foreach (array_keys($values) as $value) {
                 $candidate = [$field => $value] + $filters;
@@ -233,6 +262,19 @@ final readonly class PublishedView
         $required = array_diff_key($filters, array_flip(ReleasePolicy::FACETS));
         if (isset($requested['role'])) {
             $requested['family'] = Catalog::options()['roles'][$requested['role']]['family'];
+        }
+        foreach (['age' => PersonalProfile::AGES, 'experience' => PersonalProfile::EXPERIENCE] as $facet => $ranges) {
+            if (isset($requested[$facet.'_years'])) {
+                $requested[$facet] = PersonalProfile::band((int) substr($requested[$facet.'_years'], 1), $ranges);
+            }
+        }
+        $area = Catalog::options()['countries'][$filters['country']];
+        if (isset($requested['city'])) {
+            $location = ($area['cities'] ?: Locations::cities($filters['country']))[$requested['city']] ?? [];
+            $requested += array_intersect_key($location, ['region' => true, 'province' => true]);
+        }
+        if (isset($requested['province'], $area['parents'][$requested['province']])) {
+            $requested['region'] = $area['parents'][$requested['province']];
         }
         $choices = [];
         foreach (array_keys($this->data['cells'][$root]) as $key) {

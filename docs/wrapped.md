@@ -2,9 +2,15 @@
 
 ## Reading an edition
 
-The public page is `/{locale}/wrapped/{year}`. The edition chooser uses the latest eligible year and previously approved editions for the selection. January through November are the effective pay months. The previous edition uses the same months. See [the publication contract](publications.md) for cutoffs, corrections, suppression, scoring and the protected data shapes.
+The public page is `/{locale}/wrapped/{year}`. Only one edition opens, for exactly three weeks in `Europe/Brussels`. It opens at 00:00 on 20 December and closes at 00:00 on 10 January. The edition year stays the same through 9 January. The 2026 window therefore runs from `2026-12-19T23:00:00Z` up to, but excluding, `2027-01-09T23:00:00Z`.
 
-Only the public `report` and translated catalogue reach the page. A changed year, work arrangement, pay measure or country requests a fresh report. The area and scale toggles only change the visualisation. A direct link with additional filters retains the selection and identifies it on the page. The visitor can explicitly clear these filters.
+`CurrentEdition` gates the localized page, neutral language redirect and social card before and after rendering. All return 404 outside the window or for any other year. The application marks these responses private and no-store. Card cache lifetime is bounded by the closing time. The only year-round exception is the isolated local `ww_demo` preview, which shows one fictional edition.
+
+The server supplies the current `edition` and `editionEndsAt` in UTC milliseconds on every page, including partial updates. Both values are null off-season. Desktop, mobile and no-script links follow that state. Open tabs retire the link at expiry and check again on focus, visibility changes and history restoration. An expired report gives way to Explore in the same language. Browsers without scripts receive a timed refresh. Previously saved or externally cached material remains outside the application's control.
+
+January through November are the effective pay months. Matched comparisons use the same months one year earlier. Historical editions remain available to the internal publisher. The public report contains just the prior median, sample band and matched benefit rates with their response bands for year-over-year comparisons. See [the publication contract](publications.md) for cutoffs, corrections, suppression and scoring.
+
+Changing the work arrangement, pay measure or country requests a fresh report. The area and scale toggles only change the visualisation. A direct link with additional filters retains the selection and identifies it on the page. The visitor can explicitly clear these filters.
 
 - Submission bands count first contributions. The cross-country figure comes from the independently screened `map_submission_band`. A fallback country figure carries its country code.
 - Pay and benefit comparisons use eligible packages. Cities and regions are published aggregate cells. The location list, labels and counts use approved places for which a public centre exists. Country coverage counts countries with released national summaries.
@@ -60,10 +66,11 @@ The generated files are `public/wrapped/land-v1.bin`, `public/wrapped/europe-v1.
 
 ```powershell
 npm.cmd run typecheck
-node_modules\.bin\vitest.cmd run tests/client/wrapped.test.ts
+node_modules\.bin\vitest.cmd run tests/client/wrapped.test.ts tests/client/wrapped-season.test.ts
+docker compose exec -T -e DB_DATABASE=ww_stats php vendor/bin/pest tests/Feature/WrappedSeasonTest.php tests/Feature/EditionCardTest.php tests/Feature/Publications/ScheduleTest.php tests/Feature/Publications/WrappedTest.php
 ```
 
-The tests use synthetic summaries and public geographic data. They cover projection, clipping, masks, compressed geometry, band scales, hit testing, label bounds, multilingual copy, gaps in the curve and query-free sharing. Browser checks should include desktop and phone layouts, the empty edition, a prior year, a narrow filtered group, interrupted WebGL startup, keyboard-only navigation, reduced motion and context loss. Confirm that each location’s name, basis, sample and median agree with its table row.
+The tests use synthetic summaries and public geographic data. They cover both Brussels boundaries, scheduled retries, stale links, pages restored from history, projection, clipping, masks, compressed geometry, band scales, hit testing, label bounds, multilingual copy, gaps in the curve and query-free sharing. Browser checks should include desktop and phone layouts, the empty edition, a rejected prior-year link, a narrow filtered group, interrupted WebGL startup, keyboard-only navigation, reduced motion and context loss. Confirm that each location’s name, basis, sample and median agree with its table row.
 
 ## world-atlas licence
 

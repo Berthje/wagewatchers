@@ -56,8 +56,8 @@ final class RefreshRates
                     'rates_sha256' => $set->digest,
                     'fetched_at' => $started->format('Y-m-d H:i:s.uP'),
                 ];
-                foreach (RateSet::FOREIGN as $currency) {
-                    $row[strtolower($currency)] = $set->rates[$currency];
+                foreach (RateSet::SUPPORTED as $currency) {
+                    $row[strtolower($currency)] = $set->rates[$currency] ?? null;
                 }
                 $rows[] = $row;
                 $added++;

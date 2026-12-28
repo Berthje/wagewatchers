@@ -3,10 +3,11 @@ import { router } from '@inertiajs/vue3'
 import { ArrowRight, CalendarPlus, Check, ChevronRight, CircleHelp, Clock3, KeyRound, LockKeyhole, MonitorSmartphone, Pencil, ShieldCheck, Trash2 } from '@lucide/vue'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
 import { ownership } from '@/copy/ownership'
+import { loadProfiles } from '@/lib/directory'
 import { api, describe, Problem } from '@/lib/api'
 import { accessTime, histories, isFresh, place, role, unchanged, type AccessAction, type PayHistory } from '@/lib/ownerData'
 import { clearEdit, consumeOwnerFragment, listenOwnerChanges, notifyOwnerChange, stageEdit } from '@/lib/ownerEdit'
-import type { Entry } from '@/lib/types'
+import type { Entry, Locale } from '@/lib/types'
 import { useUI } from '@/lib/ui'
 import PrismShell from '@/components/PrismShell.vue'
 import Sheet from '@/components/Sheet.vue'
@@ -21,6 +22,7 @@ import RecoveryKey from '@/components/ownership/RecoveryKey.vue'
 type Dialog = 'access' | 'restore' | 'verify' | 'receive' | 'approve' | 'lock' | 'append' | AccessAction
 const { t, catalog, props, action, path, locale, month } = useUI(ownership)
 const rows = shallowRef<Entry[]>([])
+const prepareLocale = (lang: Locale) => loadProfiles(lang,rows.value.map(row => row.input))
 const selected = ref('')
 const observation = ref('')
 const groups = computed(() => histories(rows.value))
@@ -129,6 +131,8 @@ function update(entries: Entry[], series = selected.value, period = observation.
 
 async function list(signal: AbortSignal) {
     const result = await api<{entries: Entry[]}>(locale.value, 'entries', 'GET', {}, true, signal)
+    if (signal.aborted) throw new DOMException('Aborted', 'AbortError')
+    await loadProfiles(locale.value,result.entries.map(item => item.input))
     if (signal.aborted) throw new DOMException('Aborted', 'AbortError')
     return result.entries
 }
@@ -338,7 +342,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-    <PrismShell active="manage" :title="t.title">
+    <PrismShell active="manage" :prepare-locale :title="t.title">
         <div class="manage-head" :class="{ 'has-history': group }">
             <div class="wrap manage-width">
                 <div class="manage-lead">

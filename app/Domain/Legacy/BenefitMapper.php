@@ -105,7 +105,14 @@ final readonly class BenefitMapper
             }
         }
         foreach (['thirteenthMonth' => 'year_end', 'groupInsurance' => 'pension', 'otherInsurances' => 'insurance'] as $name => $code) {
-            $answer = LegacyAliases::boolean($row[$name]);
+            if ($name === 'groupInsurance' && ($version['mixed_insurance'] ?? false)) {
+                if ($row[$name] !== null) {
+                    $candidate->issue($name, 'insurance_scope_unknown');
+                }
+
+                continue;
+            }
+            $answer = self::presence($name, $row[$name]);
             if ($answer !== null) {
                 $answers[$code] = ['present' => $answer];
             } elseif ($row[$name] !== null) {
@@ -150,6 +157,17 @@ final readonly class BenefitMapper
     }
 
     /** @return array{string, array, bool} Component, canonical fields and any mirror disagreement. */
+    /** A partial payment establishes presence, never a monthly or annual value. */
+    private static function presence(string $key, ?string $raw): ?bool
+    {
+        $value = LegacyAliases::fold($raw);
+        if ($key === 'thirteenthMonth' && in_array($value, ['full', 'partial'], true)) {
+            return true;
+        }
+
+        return $value === 'none' ? false : LegacyAliases::boolean($raw);
+    }
+
     private function resolve(array $child, array $row, string $country, array $answers): array
     {
         $key = $child['benefitKey'];
@@ -190,7 +208,7 @@ final readonly class BenefitMapper
                 $same = $value->isEqualTo($row[$key]);
                 $presence = $same ? $answers[$code]['present'] : $value->isPositive();
             } else {
-                $presence = LegacyAliases::boolean($text);
+                $presence = self::presence($key, $text);
                 RowProblem::require($presence !== null, 'valueText', 'boolean_unresolved');
                 $same = $text === $row[$key];
             }

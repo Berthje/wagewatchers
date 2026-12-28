@@ -5,11 +5,35 @@ declare(strict_types=1);
 namespace App\Support;
 
 use App\Domain\Entries\Catalog;
+use App\Domain\Entries\Catalog\Locations;
 use App\Domain\Publications\ReleasePolicy;
+use App\Domain\Publications\Selection;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 
 final class Comparison
 {
+    /** Public readers get one fixed period and only the matched values used in the YoY stories. */
+    public static function publicReport(array $report): array
+    {
+        unset($report['options']['year'], $report['years']);
+        if (isset($report['previous'])) {
+            $prior = $report['previous'];
+            $shared = array_intersect_key($report['benefits'], $prior['benefits'], $report['benefit_samples'], $prior['benefit_samples']);
+            $report['previous'] = [
+                'p50' => $prior['p50'], 'sample' => $prior['sample'],
+                'benefits' => array_intersect_key($prior['benefits'], $shared),
+                'benefit_samples' => array_intersect_key($prior['benefit_samples'], $shared),
+            ];
+        }
+        foreach ($report['tracks'] ?? [] as $track => $summary) {
+            if (isset($summary['previous'])) {
+                $report['tracks'][$track]['previous'] = array_intersect_key($summary['previous'], ['p50' => true, 'sample' => true]);
+            }
+        }
+
+        return $report;
+    }
+
     /** Strict projection keeps free text, pay, key material and other private state out of Inertia URLs. */
     public static function filters(array $source, bool $edition = false): array
     {
@@ -37,12 +61,14 @@ final class Comparison
             $options = match ($key) {
                 'region' => $catalog['countries'][$country]['regions'],
                 'role' => $catalog['roles'],
+                'province' => $catalog['countries'][$country]['provinces'],
+                'city' => $catalog['countries'][$country]['cities'] ?: Locations::cities($country),
                 'family' => $catalog['families'],
                 'benefit' => $catalog['packs'][$country]['benefits'],
                 'status' => $catalog['packs'][$country]['status'],
                 default => $catalog[$key] ?? [],
             };
-            if (! isset($options[$value]) || in_array($value, ['country_only', 'withheld'], true)
+            if (! isset($options[$value]) || in_array($value, ['country_only', 'withheld', 'national'], true)
                 || ($value === 'other' && in_array($key, ['role', 'family'], true))
                 || ($track !== 'employee' && in_array($key, ['hours_band', 'status'], true))
                 || ($key === 'benefit' && ! in_array($track, $options[$value]['tracks'], true))) {
@@ -51,8 +77,7 @@ final class Comparison
             $filters[$key] = $value;
         }
 
-        if (isset($filters['role'], $filters['family']) &&
-            $catalog['roles'][$filters['role']]['family'] !== $filters['family']) {
+        if (! Selection::compatible($filters, $catalog)) {
             throw new BadRequestHttpException;
         }
 
@@ -64,6 +89,10 @@ final class Comparison
         return array_values(array_diff(
             ReleasePolicy::FACETS, ['benefit'], array_keys($filters),
             isset($filters['role']) ? ['family'] : [],
+            isset($filters['city']) ? ['region', 'province'] : [],
+            isset($filters['province']) ? ['region'] : [],
+            isset($filters['age_years']) ? ['age'] : [],
+            isset($filters['experience_years']) ? ['experience'] : [],
             $filters['track'] === 'employee' ? [] : ['hours_band', 'status']
         ));
     }

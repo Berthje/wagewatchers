@@ -99,6 +99,39 @@ final class DisclosurePartition
         return true;
     }
 
+    /**
+     * Return whole eligible intersections only. This is a proposal, never
+     * an admission. No amount is available to this decision. A small unseen
+     * batch waits together. If retaining a group would isolate a small
+     * complement, the entire group waits. The caller must still run admit().
+     *
+     * @param  array<string,string>  $members
+     * @return array<string,string>
+     */
+    public function wholeGroups(array $members): array
+    {
+        $parts = $retained = [];
+        foreach ($members as $id => $revision) {
+            $group = $this->groups[$id] ?? 0;
+            $version = $this->versions[$id][$revision] ?? -1;
+            $parts[$group][$version][$id] = $revision;
+        }
+        foreach ($parts as $group => $classes) {
+            $candidate = [];
+            foreach ($classes as $membersInClass) {
+                if (count($membersInClass) >= ReleasePolicy::MINIMUM) {
+                    $candidate += $membersInClass;
+                }
+            }
+            $left = $group === 0 ? 0 : $this->sizes[$group] - count($candidate);
+            if ($left === 0 || $left >= ReleasePolicy::MINIMUM) {
+                $retained += $candidate;
+            }
+        }
+
+        return $retained;
+    }
+
     public function classes(): array
     {
         // Unlink a class completely when its last live series disappears.

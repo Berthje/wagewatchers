@@ -86,6 +86,41 @@ final class ReleaseService
         return $this->query($filters, null, static fn (PublishedView $view, array $exact) => $view->browse($exact, $by));
     }
 
+    /** A single snapshot for the headline, filters and list, including during publication. */
+    public function listing(array $filters, ?string $by, array $axes): array
+    {
+        return $this->query($filters, null, static function (PublishedView $view, array $exact) use ($by, $axes): array {
+            $report = $view->explore($exact);
+            $rows = [];
+            if ($report['available']) {
+                if ($by !== null) {
+                    $rows = $view->browse($exact, $by);
+                } else {
+                    $preferred = array_unique(['role', 'experience', 'family', 'region', 'sector', ...$axes]);
+                    foreach ($preferred as $axis) {
+                        if (! in_array($axis, $axes, true) || empty($report['options'][$axis])) {
+                            continue;
+                        }
+                        $groups = $view->browse($exact, $axis);
+                        if (count($groups) > count($rows)) {
+                            $rows = $groups;
+                            $by = $axis;
+                        }
+                        if (count($rows) > 1) {
+                            break;
+                        }
+                    }
+                    if ($rows === []) {
+                        $rows = ['selection' => array_intersect_key($report, Statistics::EMPTY)
+                            + ['filters' => $exact, 'release' => $report['release']]];
+                    }
+                }
+            }
+
+            return compact('report', 'rows', 'by');
+        });
+    }
+
     public function wrapped(int $year, array $filters = []): array
     {
         return $this->query($filters, $year, static fn (PublishedView $view, array $exact) => $view->wrapped($year, $exact));

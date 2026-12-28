@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Domain\Publications;
 
 use App\Domain\Entries\Catalog;
+use App\Domain\Entries\Catalog\Locations;
+use App\Domain\Entries\Catalog\PersonalProfile;
 
 /** Only this finite vocabulary can reach a public cache key or response. */
 final class Selection
@@ -26,6 +28,10 @@ final class Selection
         $valid = true;
         $country = $raw['country'] ?? 'BE';
         $choices = self::choices(is_string($country) ? $country : '', $catalog);
+
+        if (isset($raw['city']) && is_string($country) && isset($catalog['countries'][$country])) {
+            $choices['city'] = $catalog['countries'][$country]['cities'] ?: Locations::cities($country);
+        }
 
         foreach ($raw as $field => $value) {
             if ($field === 'include_outliers') {
@@ -63,6 +69,26 @@ final class Selection
 
     public static function compatible(array $filters, array $catalog): bool
     {
+        $area = $catalog['countries'][$filters['country']] ?? null;
+        if ($area === null) {
+            return false;
+        }
+        foreach (['age' => PersonalProfile::AGES, 'experience' => PersonalProfile::EXPERIENCE] as $facet => $ranges) {
+            if (isset($filters[$facet.'_years'], $filters[$facet])
+                && PersonalProfile::band((int) substr($filters[$facet.'_years'], 1), $ranges) !== $filters[$facet]) {
+                return false;
+            }
+        }
+        if (isset($filters['province'], $filters['region']) && ($area['parents'][$filters['province']] ?? null) !== $filters['region']) {
+            return false;
+        }
+        if (isset($filters['city']) && (isset($filters['region']) || isset($filters['province']))) {
+            $city = ($area['cities'] ?: Locations::cities($filters['country']))[$filters['city']] ?? [];
+            if (array_diff_assoc(array_intersect_key($filters, ['region' => true, 'province' => true]), $city)) {
+                return false;
+            }
+        }
+
         return in_array($filters['metric'], ReleasePolicy::METRICS[$filters['track']] ?? [], true)
             && (! isset($filters['role'], $filters['family'])
                 || ($catalog['roles'][$filters['role']]['family'] ?? null) === $filters['family']);
@@ -78,6 +104,9 @@ final class Selection
             'role' => $catalog['roles'],
             'region' => $catalog['countries'][$country]['regions'] ?? [],
             'benefit' => $catalog['packs'][$country]['benefits'] ?? [],
+            'status' => $catalog['packs'][$country]['status'] ?? [],
+            'city' => [],
+            'province' => $catalog['countries'][$country]['provinces'] ?? [],
             ...array_intersect_key($catalog, array_flip(ReleasePolicy::FACETS)),
         ];
     }
@@ -100,6 +129,18 @@ final class Selection
         if (isset($dimensions['role'])) {
             // Compatibility was checked before canonicalising this redundancy.
             unset($dimensions['family']);
+        }
+
+        if (isset($dimensions['city'])) {
+            unset($dimensions['province'], $dimensions['region']);
+        }
+        if (isset($dimensions['province'])) {
+            unset($dimensions['region']);
+        }
+        foreach (['age', 'experience'] as $name) {
+            if (isset($dimensions[$name.'_years'])) {
+                unset($dimensions[$name]);
+            }
         }
 
         return $dimensions;

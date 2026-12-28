@@ -1,16 +1,21 @@
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
+import { computed, nextTick, provide, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
+import { currencyContext } from './displayCurrency'
+import { loadProfiles } from './directory'
 import { router } from '@inertiajs/vue3'
 import { api, describe, Problem } from './api'
 import { consumeEdit, listenOwnerChanges, notifyOwnerChange, type EditIntent } from './ownerEdit'
-import { copy, initial, prepare } from './entry'
+import { copy, initial, prepare, reopen } from './entry'
 import type { Entry, Filters, Input, Labels, Preview } from './types'
 import { useUI } from './ui'
 import { shareCopy } from '@/copy/share'
 
 export function useContribution(p: { filters: Filters, compare: boolean }) {
-    const shared = useUI(shareCopy)
+    const initialData = useUI(shareCopy)
+    const input = ref<Input>(initial(p.filters, initialData.props.value.currentMonth, p.compare, initialData.catalog.value.packs[p.filters.country]?.period))
+    const display = computed(() => ({code: initialData.catalog.value.countries[input.value.country].currency,rate:'1'}))
+    provide(currencyContext,display)
+    const shared = useUI(shareCopy, display)
     const { props, locale, t, catalog } = shared
-    const input = ref<Input>(initial(p.filters, props.value.currentMonth, p.compare))
     const preview = ref<Preview>()
     const result = ref<Entry>()
     const secret = ref('')
@@ -20,6 +25,7 @@ export function useContribution(p: { filters: Filters, compare: boolean }) {
     const offer = ref(!p.compare)
     const busy = ref(false)
     const dirty = ref(false)
+    const reviewYear = ref(false)
     const adult = ref(false)
     const consent = ref(false)
     const warningsConfirmed = ref(false)
@@ -60,7 +66,9 @@ export function useContribution(p: { filters: Filters, compare: boolean }) {
         for (const host of document.querySelectorAll<HTMLElement>('[data-field]')) {
             if (errors.value[host.dataset.field || '']) {
                 host.scrollIntoView({ block: 'center' })
-                host.querySelector<HTMLElement>('input,button,textarea')?.focus({ preventScroll: true })
+                const control = host.querySelector<HTMLElement>('[aria-invalid=true]:is(input,textarea,button)') ||
+                    host.querySelector<HTMLElement>('input:not([type=hidden]),textarea,button:not(.tip-trigger,.mode)')
+                control?.focus({ preventScroll: true })
                 return
             }
         }
@@ -78,7 +86,19 @@ export function useContribution(p: { filters: Filters, compare: boolean }) {
     function nextWork() {
         clear()
         const d = input.value
-        for (const k of ['role','region','age','education','experience']) if (!d[k]) errors.value[k] = t.value.required
+        for (const k of ['role','region']) if (!d[k]) errors.value[k] = t.value.required
+        if (!catalog.value.packs[d.country]) errors.value.country = t.value.required
+        const hasYears = (value?: string) => value !== undefined && String(value).trim() !== ''
+        if (!hasYears(d.experience_years) && !d.experience) errors.value.experience = t.value.required
+        if (!hasYears(d.age_years) && !d.age) d.age = 'withheld'
+        if (!d.education) d.education = 'withheld'
+        if (hasYears(d.experience_years) && (!/^\d{1,3}$/.test(d.experience_years!) || Number(d.experience_years) > 110))
+            errors.value.experience_years = t.value.wholeYears
+        if (hasYears(d.age_years) && (!/^\d{1,3}$/.test(d.age_years!) || Number(d.age_years) < 18 || Number(d.age_years) > 120))
+            errors.value.age_years = t.value.adultYears
+        if (hasYears(d.experience_years) && hasYears(d.age_years) && Number(d.experience_years) > Number(d.age_years))
+            errors.value.experience_years = t.value.tooMany
+        d.additional_degrees?.forEach((degree,i) => { if (!degree.education) errors.value['additional_degrees.'+i+'.education'] = t.value.required })
         if (d.role === 'other' && !d.raw_title?.trim()) errors.value.raw_title = t.value.requiredTitle
         if (Object.keys(errors.value).length) { void focusError(); return }
         move(1)
@@ -116,6 +136,7 @@ export function useContribution(p: { filters: Filters, compare: boolean }) {
             const response = await api<Preview>(locale.value,'preview','POST',{input:packet.data})
             if (cancelled || stopped.value) return
             if (inSheet) input.value = d
+            if (inSheet === 'benefits' && d.package_complete) reviewYear.value = false
             preview.value = response
             warningsConfirmed.value = consent.value = false
             id = crypto.randomUUID()
@@ -125,7 +146,8 @@ export function useContribution(p: { filters: Filters, compare: boolean }) {
             if (!inSheet) void focusStep()
         } catch (e) {
             problems(e)
-            if (['role','region','experience','education','age','raw_title'].some(k => errors.value[k])) step.value = 0
+            if (['role','region','province','city','experience','experience_years','study','education','age','age_years','raw_title'].some(k => errors.value[k])
+                || Object.keys(errors.value).some(k => k.startsWith('additional_degrees'))) { sheet.value = null; step.value = 0 }
             void focusError()
         } finally { busy.value = false }
     }
@@ -199,7 +221,7 @@ export function useContribution(p: { filters: Filters, compare: boolean }) {
     }
     function resume() {
         if (!saved.value) return
-        input.value = copy(saved.value)
+        input.value = reopen(saved.value, catalog.value)
         autosave.value = true
         move(0)
     }
@@ -234,6 +256,12 @@ export function useContribution(p: { filters: Filters, compare: boolean }) {
         } catch { clearPrivate() }
     }
     function cameBack(e: PageTransitionEvent) { if (e.persisted) window.location.reload() }
+    watch(() => input.value.effective_month.slice(0,4), (year, previous) => {
+        if (stopped.value || step.value !== 1 || previous === year || input.value.track !== 'employee') return
+        if (!Object.keys(input.value.benefits).length && !input.value.package_complete) return
+        input.value.package_complete = false
+        reviewYear.value = true
+    }, {flush:'sync'})
     watch(input, () => {
         if (stopped.value || cancelled || result.value) return
         dirty.value = true
@@ -254,11 +282,24 @@ export function useContribution(p: { filters: Filters, compare: boolean }) {
         const intent = consumeEdit()
         if (intent && !props.value.preview) {
             edit.value = intent
-            const draft = copy(intent.entry.input)
-            if (intent.mode === 'append') draft.effective_month = props.value.currentMonth
-            input.value = draft
-            dirty.value = false
-            offer.value = true
+            const previous = intent.entry.input
+            const nextMonth = intent.mode === 'append' ? props.value.currentMonth : undefined
+            // Manage preloads the public catalogue before passing an entry to this page.
+            try {
+                if (!catalog.value.packs[previous.country]) {
+                    busy.value = true
+                    await loadProfiles(locale.value,[previous])
+                    if (cancelled || stopped.value) return
+                }
+                input.value = reopen(previous,catalog.value,nextMonth)
+                reviewYear.value = !!nextMonth && nextMonth.slice(0,4) !== previous.effective_month.slice(0,4)
+                    && previous.track === 'employee' && Object.keys(previous.benefits).length > 0
+                dirty.value = false
+                offer.value = true
+            } catch {
+                clearPrivate()
+                return
+            } finally { busy.value = false }
         }
         const off = router.on('before', event => {
             if ((!dirty.value && !secret.value) || event.detail.visit.preserveState === true) return
@@ -275,6 +316,7 @@ export function useContribution(p: { filters: Filters, compare: boolean }) {
         if (!intent && !props.value.preview) {
             try {
                 const r = await api<{input: Input | null}>(locale.value,'draft')
+                if (r.input && catalog.value.countries[r.input.country]) await loadProfiles(locale.value,[r.input])
                 if (r.input && !cancelled && !stopped.value && !dirty.value && catalog.value.packs[r.input.country] &&
                     Object.hasOwn(catalog.value.tracks,r.input.track)) saved.value = copy(r.input)
             } catch { /* An optional draft must never prevent manual entry. */ }
@@ -289,7 +331,7 @@ export function useContribution(p: { filters: Filters, compare: boolean }) {
         document.removeEventListener('visibilitychange',revalidate)
     })
     return {
-        ...shared,input,preview,result,secret,edit,correcting,step,offer,busy,dirty,adult,consent,warningsConfirmed,
+        ...shared,input,preview,result,secret,edit,correcting,reviewYear,step,offer,busy,dirty,adult,consent,warningsConfirmed,
         error,errors,trap,interrupted,stopped,sheet,sheetInput,saved,autosave,saving,leaveFor,locked,confirmed,title,
         move,next,calculate,openSheet,closeSheet,send,saveDraft,discardDraft,resume,leave,
     }

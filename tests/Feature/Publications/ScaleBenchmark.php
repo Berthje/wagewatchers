@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 use App\Domain\Entries\Catalog;
 use App\Domain\Entries\EntryService;
-use App\Domain\Publications\ReleasePolicy;
 use App\Domain\Publications\ReleaseService;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -29,13 +28,14 @@ it('screens 3,072 synthetic employee series across two editions and profiles pub
         'NL' => ['amsterdam', 'rotterdam', 'utrecht', 'eindhoven'],
     ];
     $catalog = Catalog::options();
-    foreach ([2025 => 8, 2026 => 16] as $year => $block) {
+    // Each year participates in rolling results. Keep every hours × role × experience subgroup above ten in each.
+    foreach ([2025 => 12, 2026 => 12] as $year => $block) {
         $this->travelTo(Carbon::parse("$year-11-25 12:00:00 UTC"));
         foreach ($places as $country => $cities) {
             foreach ($jobs as $job => [$role, $sector]) {
                 $city = $cities[$job % 4];
                 $region = $catalog['countries'][$country]['cities'][$city]['region'];
-                foreach (ReleasePolicy::EXPERIENCE as $stage => $experience) {
+                foreach (['0_2', '3_5', '6_10', '25_29'] as $stage => $experience) {
                     foreach ([38, 19] as $hours) {
                         for ($i = 0; $i < $block; $i++) {
                             $base = 2100 + 200 * $stage + 140 * $job + 110 * ($i % 8) + ($year === 2026 ? 150 : 0);
@@ -43,6 +43,8 @@ it('screens 3,072 synthetic employee series across two editions and profiles pub
                             $entries->save(compact('country', 'role', 'sector', 'city', 'region', 'experience') + [
                                 'effective_month' => "$year-11",
                                 'age' => ['under_25', '25_34', '35_44', '45_54'][$stage],
+                                'age_years' => [23, 28, 38, 47][$stage],
+                                'experience_years' => [2, 4, 8, 25][$stage],
                                 'seniority' => ['junior', 'mid', 'senior', 'lead'][$stage],
                                 'education' => $job % 2 ? 'bachelor' : 'vocational',
                                 'work_mode' => $job % 2 ? 'hybrid' : 'onsite',
@@ -98,6 +100,6 @@ it('screens 3,072 synthetic employee series across two editions and profiles pub
     expect($releases->explore($selection)['available'])->toBeTrue()
         ->and($profile['available_roles'])->toBe(8)
         ->and($profile['released_locations'])->toBeGreaterThan(0)
-        ->and($profile['private_scores'])->toBe(35840)
+        ->and($profile['private_scores'])->toBe(3072 * 7 * 2)
         ->and($profile['public_pages']->largest_bytes)->toBeLessThan($profile['public_pages']->all_bytes / 3);
 });

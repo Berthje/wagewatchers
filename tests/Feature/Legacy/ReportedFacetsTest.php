@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Domain\Entries\Catalog;
 use App\Domain\Entries\Catalog\Choices;
 use App\Domain\Entries\Catalog\Roles;
 use App\Domain\Legacy\Conventions;
@@ -22,7 +23,7 @@ it('returns only justified catalogue facets without reclassifying the reported p
         'grossSalary' => '1234.56', 'salaryBasis' => 'gross', 'createdAt' => '2025-03-04',
         'notes' => 'Fictional employer marker', 'company_name' => 'Fictional employer marker',
         'city' => 'private-city', 'role' => 'untrusted', 'family' => 'untrusted', 'hours_band' => 'part_time',
-        'track' => 'employee', 'period' => 'year', 'experience' => '11_plus', 'raw_title' => 'private-title',
+        'track' => 'employee', 'period' => 'year', 'experience' => '11_14', 'raw_title' => 'private-title',
     ];
     DB::enableQueryLog();
     DB::flushQueryLog();
@@ -41,9 +42,16 @@ it('matches only complete job aliases, preserves programming punctuation and der
             'software engineer', 'senior software engineer', 'software developer', 'full stack developer',
             'Jr. Frontend Developer', 'Sr Backend Engineer', 'principal C++ developer', '.NET Developer',
             'Lead Ｃ# Developer', 'senior full‑stack engineer', 'Medior Softwareontwikkelaar', 'Développeur logiciel',
-            'JAVA developer', 'Front-end Software Engineer',
+            'JAVA developer', 'Front-end Software Engineer', 'full stack software engineer', 'back-end software developer',
+            'Full Stack .NET Developer', 'Sr. Java Back-End Software Engineer', 'Frontend Web Developer',
+            'Lead ASP.NET Core Engineer', 'Node.js developer', 'ReactJS engineer', 'Fullstack TypeScript Developer',
+            'Développeuse full-stack', 'Développeur .NET', 'Backendontwikkelaar', 'Java-Entwicklerin',
+            'Ingénieur logiciel Java', 'Junior .NET-ontwikkelaar', 'Senior Frontend-Entwickler',
         ],
-        'project_manager' => ['project manager', 'senior projectmanager', 'Chef de projet'],
+        'project_manager' => [
+            'project manager', 'senior projectmanager', 'Chef de projet', 'Project leader', 'Technical project leader',
+            'Project Lead', 'Projectleider', 'Technisch projectleider', 'Cheffe de projet', 'Projektleiterin',
+        ],
         'data_engineer' => ['data engineer', 'ETL Developer', 'Junior Data Engineer'],
         'project_engineer' => ['project engineer', 'Projectingenieur', 'Ingénieur de projet'],
         'systems_engineer' => ['system engineer', 'systems engineer', 'IT Systems Engineer', 'systeem engineer'],
@@ -51,12 +59,18 @@ it('matches only complete job aliases, preserves programming punctuation and der
         'consultant' => ['consultant', 'senior consultant', 'Management consultant'],
         'account_manager' => ['account manager', 'Key Account Manager'],
         'automation_engineer' => ['automation engineer', 'industrial automation engineer', 'PLC programmeur'],
-        'cloud_engineer' => ['DevOps Engineer', 'Site Reliability Engineer'],
+        'cloud_engineer' => [
+            'DevOps Engineer', 'Site Reliability Engineer', 'Senior Dev-Ops Specialist', 'DevOps-Ingenieur',
+            'Cloud DevOps Engineer', 'Azure DevOps Engineer', 'Ingénieure DevOps', 'DevOps Platform Engineer',
+        ],
         'data_analyst' => ['data analyst', 'BI analyst'],
         'product_manager' => ['product owner', 'Productmanager'],
         'rd_engineer' => ['R&D engineer', 'R & D Engineer', 'research and development engineer', 'R&D-ingenieur'],
         'functional_analyst' => ['functional analyst', 'Functioneel analist', 'Analyste fonctionnel'],
-        'it_consultant' => ['Senior IT Consultant', 'ICT consultant'],
+        'it_consultant' => ['Senior IT Consultant', 'ICT consultant', 'Technical IT consultant'],
+        'it_support' => ['IT support engineer', 'IT support specialist'],
+        'sales_representative' => ['Sales executive'],
+        'marketing_specialist' => ['Marketing specialist'],
         'software_tester' => ['software qa engineer', 'Software Test Engineer'],
         'architect_it' => ['IT architect', 'Software architect', 'enterprise IT architect'],
         'process_operator' => ['Procesoperator', 'Proces operator', 'Process operator'],
@@ -76,6 +90,41 @@ it('matches only complete job aliases, preserves programming punctuation and der
     }
 });
 
+it('distinguishes specialised roles and their families across all four catalogue languages', function () {
+    $cases = [
+        'it_manager' => ['technology', ['Senior IT manager', 'ICT-manager', 'Responsable du service informatique', 'IT-Leiterin']],
+        'it_engineer' => ['technology', ['IT engineer', 'ICT-ingenieur', 'Ingénieur en informatique', 'IT-Ingenieurin']],
+        'network_engineer' => ['technology', ['IT Network Engineer', 'Netwerk engineer', 'Ingénieur réseaux', 'Netzwerkingenieurin']],
+        'field_service_engineer' => ['engineering', ['Field Service Engineer', 'Serviceingenieur buitendienst', 'Ingénieur SAV itinérant', 'Serviceingenieur im Aussendienst']],
+        'technical_support_engineer' => ['engineering', ['Technical Support Engineer', 'Technisch support engineer', 'Ingénieur de support technique', 'Ingenieur im technischen Support']],
+        'technical_consultant' => ['engineering', ['Technical consultant', 'Technisch adviseur', 'Consultante technique', 'Technische Beraterin']],
+        'project_coordinator' => ['business', ['Project co-ordinator', 'Projectcoordinator', 'Coordinatrice de projet', 'Projektkoordinatorin']],
+        'sales_engineer' => ['sales', ['Technical Sales Engineer', 'Salesingenieur', 'Ingénieure technico-commerciale', 'Vertriebsingenieurin']],
+        'account_executive' => ['sales', ['Account Executive', 'Enterprise Account Executive', 'Chargée de comptes commerciaux', 'Account-Executive']],
+        'marketing_manager' => ['sales', ['Digital marketing manager', 'Marketingverantwoordelijke', 'Responsable du marketing', 'Marketingleiterin']],
+    ];
+    foreach ($cases as $slug => [$family, $aliases]) {
+        expect(Roles::ALL[$slug][0])->toBe($family)->and(Roles::ALL[$slug][1])->toHaveCount(4);
+        foreach ([...Roles::ALL[$slug][1], ...$aliases] as $title) {
+            expect(ReportedFacets::map(['jobTitle' => $title], 'NL'))->toBe(['role' => $slug, 'family' => $family], $title);
+        }
+    }
+
+    $locale = app()->getLocale();
+    try {
+        foreach (['en', 'nl', 'fr', 'de'] as $index => $language) {
+            app()->setLocale($language);
+            $roles = Catalog::options()['roles'];
+            foreach ($cases as $slug => [$family]) {
+                expect($roles[$slug])->toMatchArray(['family' => $family, 'label' => Roles::ALL[$slug][1][$index]]);
+            }
+            expect($roles['project_manager']['aliases'])->not->toContain('projectcoördinator');
+        }
+    } finally {
+        app()->setLocale($locale);
+    }
+});
+
 it('omits ambiguous occupations, multiple jobs, company details and generic search terms', function () {
     foreach ([
         'manager', 'Senior manager', 'Director', 'QA', 'QC', 'QA Engineer', 'Senior QA tester', 'developer',
@@ -84,6 +133,11 @@ it('omits ambiguous occupations, multiple jobs, company details and generic sear
         'Developer at Fictional Employer', 'Software engineer (private sentinel)', 'Technical manager',
         'Unknown private title', 'software engineer #123', 'Señor consultant', 'C+ developer', 'C developer',
         'Other role', 'other', 'n/a', 'QA engineer - IT', 'Software Engineer + Founder',
+        'Support engineer', 'Technical support', 'Field engineer', 'Service engineer', 'Project', 'Coordinator',
+        'Senior Developer', 'Développeur', 'Entwicklerin', 'Ontwikkelaar', 'DevOps', 'DevOps Manager',
+        'Full stack', 'Back-end', '.NET', 'Frontend Java', 'Java Python developer', 'Angular developer / CTO',
+        'Project coordinator and manager', 'IT manager at Example Employer', 'Technical consultant (sample)',
+        'Consultant / account executive', 'Executive', 'Account', 'Sales', 'Technician', 'Manager marketing and PR',
     ] as $title) {
         expect(ReportedFacets::map(['jobTitle' => $title, 'sector' => 'IT'], 'BE'))->toBe(['sector' => 'technology'], $title);
     }
@@ -235,7 +289,7 @@ it('uses the same reviewed profile facets during import and never turns a missin
             ['city', null, 'A’pen', 'flanders', 'antwerp'],
             ['city', 'Antwerpen', 'Liège', 'country_only', null],
             ['city', 'Waals-Brabant', 'Louvain-la-Neuve', 'wallonia', 'louvain_la_neuve'],
-            ['city', null, 'Diegem', 'flanders', null],
+            ['city', null, 'Diegem', 'flanders', 'be_23047'],
             ['unknown', 'Antwerpen', 'Anvers', 'country_only', null],
             [null, null, 'RemoteHome', 'country_only', null],
         ] as [$level, $province, $city, $expectedRegion, $expectedCity]) {

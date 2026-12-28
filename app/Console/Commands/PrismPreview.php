@@ -115,8 +115,8 @@ final class PrismPreview extends Command
         $data = [
             'country' => $country, 'track' => $track, 'role' => $role, 'city' => $city,
             'region' => Catalog::options()['countries'][$country]['cities'][$city]['region'],
-            'experience' => ['0_2', '3_5', '6_10', '11_plus'][$stage],
-            'age' => ['under_25', '25_34', '35_44', '45_54'][$stage],
+            'experience_years' => [2, 4, 8, 25][$stage],
+            'age_years' => [23, 28, 38, 47][$stage],
             'education' => match ($sector) {
                 'manufacturing', 'logistics', 'retail' => 'vocational',
                 'research', 'legal' => 'master',

@@ -1,8 +1,10 @@
 <?php
 
 use App\Support\Language;
+use Carbon\CarbonImmutable;
 
 it('negotiates language by quality then order on neutral pages', function ($header, $locale) {
+    $this->travelTo(CarbonImmutable::parse('2026-12-20 00:00:00 Europe/Brussels'));
     $this->withHeader('Accept-Language', $header)->withCookie('ww_language', 'fr')
         ->get('/wrapped/2026')->assertRedirect("/$locale/wrapped/2026");
 })->with([

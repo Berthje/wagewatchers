@@ -138,7 +138,7 @@ it('normalises optional values without rewriting ambiguous net or subtracting st
 it('keeps unusual, well-formed observations while issuing specific review prompts', function () {
     $service = new EntryService;
     $result = $service->save([
-        'gross' => '999999999999.99', 'experience' => '11_plus', 'age' => 'under_25',
+        'gross' => '999999999999.99', 'experience' => '11_14', 'age' => 'under_25',
         'weekly_hours' => '40.00', 'full_time_hours' => '38',
     ] + Example::EMPLOYEE);
 

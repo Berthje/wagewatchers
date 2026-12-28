@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Publications;
 
 use App\Domain\Entries\Catalog;
+use App\Domain\Entries\Catalog\Locations;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
@@ -26,7 +27,7 @@ final class FactReader
         $local = $asOf->setTimezone('Europe/Brussels');
         $this->lastEdition = ReleasePolicy::latestEdition($local);
         $this->calendar = [
-            'from' => $local->startOfMonth()->subMonths(11)->format('Y-m'),
+            'from' => $local->startOfMonth()->subMonths(23)->format('Y-m'),
             'to' => $local->format('Y-m'),
         ];
         $this->catalog = Catalog::options();
@@ -52,12 +53,16 @@ final class FactReader
                    f.country, f.track, f.role, f.family, f.experience, f.hours_band,
                    f.region, f.city, f.age, f.education, f.sector, f.seniority,
                    f.status, f.work_mode, f.company_size, f.benefits,
+                   p.experience_years, p.age_years, p.study, p.province,
+                   (SELECT jsonb_agg(jsonb_build_object('education', d.education, 'study', d.study) ORDER BY d.position)
+                    FROM additional_degrees d WHERE d.revision_id = f.revision_id) AS qualifications,
                    extract(epoch from o.submitted_at) AS submitted,
                    jsonb_object_agg(f.metric, f.amount::text) AS amounts,
                    jsonb_object_agg(f.metric, true) FILTER (WHERE rolling.observation_id IS NOT NULL) AS prior_rolling,
                    jsonb_object_agg(f.metric, true) FILTER (WHERE annual.observation_id IS NOT NULL) AS prior_annual
             FROM metric_facts f
             JOIN publication_inputs o ON o.id = f.observation_id AND o.current_revision_id = f.revision_id
+            JOIN entry_profiles p ON p.revision_id = f.revision_id
             LEFT JOIN publication_scores rolling ON rolling.observation_id = f.observation_id
                 AND rolling.revision_id = f.revision_id AND rolling.metric = f.metric AND rolling.edition = 0
             LEFT JOIN publication_scores annual ON annual.observation_id = f.observation_id
@@ -67,8 +72,8 @@ final class FactReader
             GROUP BY f.series_id, f.observation_id, f.revision_id, f.effective_month,
                 f.country, f.track, f.role, f.family, f.experience, f.hours_band,
                 f.region, f.city, f.age, f.education, f.sector, f.seniority,
-                f.status, f.work_mode, f.company_size, f.benefits, o.submitted_at
-            ORDER BY f.effective_month DESC, f.series_id, f.observation_id
+                f.status, f.work_mode, f.company_size, f.benefits, o.submitted_at, p.revision_id, p.experience_years, p.age_years, p.study, p.province
+            ORDER BY f.effective_month DESC, f.country, f.series_id, f.observation_id
             SQL, $parameters, false) as $row) {
             $month = substr($row->effective_month, 0, 7);
             $year = (int) substr($month, 0, 4);
@@ -134,19 +139,36 @@ final class FactReader
                 continue;
             }
             $value = $row->{$name} ?? null;
-            if ($value !== null && isset($choices[$name][$value]) && ! in_array($value, ['withheld', 'country_only'], true)) {
+            if ($value !== null && in_array($name, ['age_years', 'experience_years'], true)) {
+                $value = 'y'.$value;
+            }
+            if ($value !== null && isset($choices[$name][$value]) && ! in_array($value, ['withheld', 'country_only', 'national'], true)) {
                 $dimensions[$name] = $value;
             }
         }
-        $cities = $this->catalog['countries'][$row->country]['cities'];
-        if ($row->city !== null && ($cities[$row->city]['region'] ?? null) === $row->region) {
-            $dimensions['city'] = $row->city;
+        $profile = $this->catalog['countries'][$row->country];
+        if (isset($dimensions['province']) && ($profile['parents'][$row->province] ?? null) !== $row->region) {
+            unset($dimensions['province']);
+        }
+        if ($row->city !== null) {
+            $city = ($profile['cities'] ?: Locations::cities($row->country))[$row->city] ?? null;
+            if (($city['region'] ?? null) === $row->region) {
+                $dimensions['city'] = $row->city;
+            }
+        }
+        $qualifications = [];
+        foreach (json_decode($row->qualifications ?? '[]', true, flags: JSON_THROW_ON_ERROR) as $degree) {
+            if (isset($choices['education'][$degree['education']]) && $degree['education'] !== 'withheld') {
+                $qualifications[] = ['education' => $degree['education']]
+                    + (isset($choices['study'][$degree['study']]) ? ['study' => $degree['study']] : []);
+            }
         }
 
         return new PayRecord(
             $row->series_id, $row->observation_id, $row->revision_id, $row->country, $row->track, $dimensions,
             json_decode($row->amounts, true, flags: JSON_THROW_ON_ERROR),
             array_intersect_key(json_decode($row->benefits, true, flags: JSON_THROW_ON_ERROR), $choices['benefit']),
+            $qualifications,
         );
     }
 }

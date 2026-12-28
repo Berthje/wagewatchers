@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import FindOption from './FindOption.vue'
 import { releaseFocus } from '@/lib/modalFocus'
 import { computed } from 'vue'
 import {
@@ -28,10 +29,10 @@ const current = computed(() => value.value && Object.hasOwn(p.options, value.val
 </script>
 
 <template>
-    <SelectRoot :model-value="current" :disabled @update:model-value="key => value = key === clear || !key ? '' : String(key)">
+    <FindOption v-if="kind === 'country'" v-model="value" v-bind="$attrs" :id country :label :options :plain :compact :disabled :placeholder="empty || ''" />
+    <SelectRoot v-else :model-value="current" :disabled @update:model-value="key => value = key === clear || !key ? '' : String(key)">
         <SelectTrigger v-bind="$attrs" :id :aria-label="label" :class="[plain ? 'text-select' : 'select-box', { 'select-compact': compact, 'is-disabled': disabled, 'is-empty': !value }]">
             <slot />
-            <i v-if="kind === 'country'" class="flag" :class="'flag-' + value" aria-hidden="true"></i>
             <span class="select-caption">{{ current && current !== clear ? options[current] : empty }}</span>
             <ChevronDown class="select-chevron" :size="compact || plain ? 14 : 17" />
         </SelectTrigger>
@@ -40,8 +41,7 @@ const current = computed(() => value.value && Object.hasOwn(p.options, value.val
                 position="popper" align="start" :collision-padding="14" :side-offset="9" :aria-label="label">
                 <SelectViewport class="prism-options">
                     <SelectItem v-for="[key, text] in items" :key="key" :value="key" :text-value="text" class="prism-choice">
-                        <i v-if="kind === 'country' && key !== clear" class="flag" :class="'flag-' + key" aria-hidden="true"></i>
-                        <span v-else-if="kind === 'track' && trackIcons[key]" class="choice-symbol">
+                        <span v-if="kind === 'track' && trackIcons[key]" class="choice-symbol">
                             <component :is="trackIcons[key]" :size="17" />
                         </span>
                         <SelectItemText class="choice-text">{{ text }}</SelectItemText>

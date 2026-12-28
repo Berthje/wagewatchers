@@ -6,10 +6,10 @@ export type Place = {
     country: string, kind: 'region' | 'city', code: string, sample: string, p50: number,
 }
 export type Edition = Report & {
-    year: number, years: number[], previous: Summary | null, change_percent: number | null,
+    year: number, previous: Pick<Summary, 'sample' | 'p50' | 'benefits' | 'benefit_samples'> | null, change_percent: number | null,
     by_age: Record<string, Summary>, by_education: Record<string, Summary>, by_work_mode: Record<string, Summary>,
     countries: Record<string, Summary>, submission_band: string | null, map_submission_band: string | null,
-    locations: Place[], tracks: Partial<Record<Track, Summary & {metric: string, previous: Summary | null, change_percent: number | null}>>,
+    locations: Place[], tracks: Partial<Record<Track, Summary & {metric: string, previous: Pick<Summary, 'sample' | 'p50'> | null, change_percent: number | null}>>,
     work_pairs: { family: string, hours_band: string, experience: string, onsite: Summary, remote: Summary }[],
 }
 export type Hub = Place & {
@@ -27,8 +27,8 @@ export function localHubs(rows: Place[], catalog: Catalog): Hub[] {
     return rows.flatMap(row => {
         const area = catalog.countries[row.country]
         const id = [row.country, row.kind, row.code].join('.')
-        const coords = centres[id]
         const city = area?.cities[row.code]
+        const coords = city?.centre || area?.centres?.[row.code] || centres[id]
         const name = row.kind === 'city' ? city?.label : area?.regions[row.code]
         const lower = bandFloor[row.sample]
         if (!name || !coords || !lower || !Number.isFinite(row.p50)) return []
@@ -199,7 +199,7 @@ export function change(current?: number | null, prior?: number | null) {
 }
 
 /** Details of the same benefit within one country only. Suppressed/unknown answers have no implied value. */
-export function pointChanges(now: Summary, then: Summary | null) {
+export function pointChanges(now: Summary, then: Edition['previous']) {
     if (!then) return []
     return Object.entries(now.benefits).flatMap(([code, value]) => {
         const previous = then.benefits[code]

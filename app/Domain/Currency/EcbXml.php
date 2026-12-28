@@ -76,7 +76,7 @@ final class EcbXml
                 if ($history && $date < RateSet::FIRST_COMPLETE_DATE) {
                     continue;
                 }
-                $sets[$date] = new RateSet($date, array_intersect_key($quotes, array_flip(RateSet::FOREIGN)));
+                $sets[$date] = new RateSet($date, array_intersect_key($quotes, array_flip(RateSet::SUPPORTED)));
             }
             self::require($sets !== [] && ! $inCube && libxml_get_last_error() === false);
             ksort($sets);

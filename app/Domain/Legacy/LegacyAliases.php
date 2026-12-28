@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Legacy;
 
 use App\Domain\Entries\Catalog\Choices;
+use App\Domain\Entries\Catalog\Locations;
 use App\Domain\Entries\Catalog\Places;
 use App\Domain\Entries\Catalog\Roles;
 use Normalizer;
@@ -33,7 +34,7 @@ final class LegacyAliases
     public static function role(?string $name): ?string
     {
         return self::find('roles', $name, static fn () => array_map(
-            static fn (array $role): array => [...$role[1], ...$role[2]], Roles::ALL
+            static fn (array $role): array => [...$role[1], ...$role[2]], Roles::all()
         ));
     }
 
@@ -73,13 +74,27 @@ final class LegacyAliases
         return self::find('regions_'.$country, $name, static fn () => Places::COUNTRIES[$country]['regions']);
     }
 
+    public static function province(string $country, string $region, ?string $name): ?string
+    {
+        $choices = Locations::details($country, 0);
+        $match = self::find('provinces_'.$country, $name, static fn () => $choices['provinceAliases']);
+
+        return $match !== null && $choices['parents'][$match] === $region ? $match : null;
+    }
+
     public static function city(string $country, string $region, ?string $name): ?string
     {
-        $city = self::find('cities_'.$country, $name, static fn () => array_map(
+        $curated = self::find('principal_'.$country, $name, static fn () => array_map(
             static fn (array $place): array => [...$place[1], ...$place[2]], Places::COUNTRIES[$country]['cities']
         ));
+        if ($curated !== null) {
+            return Places::COUNTRIES[$country]['cities'][$curated][0] === $region ? $curated : null;
+        }
 
-        return $city !== null && Places::COUNTRIES[$country]['cities'][$city][0] === $region ? $city : null;
+        return self::find('cities_'.$country.'_'.$region, $name, static fn () => array_map(
+            static fn (array $place): array => $place['aliases'],
+            array_filter(Locations::cities($country), static fn (array $city): bool => $city['region'] === $region)
+        ));
     }
 
     public static function size(?string $value): ?string

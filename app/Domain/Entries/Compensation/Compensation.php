@@ -4,17 +4,18 @@ declare(strict_types=1);
 
 namespace App\Domain\Entries\Compensation;
 
+use App\Domain\Entries\Packs\MarketPack;
 use Brick\Math\BigDecimal;
 
 /** Operates on validated values only. All pay and period conventions are versioned. */
 final class Compensation
 {
-    public const string VERSION = 'eur_1';
+    public const string VERSION = 'native_2';
 
     public static function calculate(array $input): array
     {
         $result = new Calculation($input);
-        if ($input['experience'] === '11_plus' && $input['age'] === 'under_25') {
+        if (! in_array($input['experience'], ['0_2', '3_5', '6_10'], true) && $input['age'] === 'under_25') {
             $result->warn('check_experience');
         }
 
@@ -34,7 +35,7 @@ final class Compensation
             'student' => $result->metric('student_'.$input['basis'].'_hour', $input['rate']),
         };
 
-        if ($input['track'] === 'student' && BigDecimal::of($input['rate'])->isGreaterThan(100)) {
+        if ($input['track'] === 'student' && BigDecimal::of($input['rate'])->isGreaterThan(100 * MarketPack::scale($input['country']))) {
             $result->warn('check_rate');
         }
 
@@ -66,13 +67,13 @@ final class Compensation
                 $result->metric('gross_fte_month', $annual->multipliedBy($norm), $hours->multipliedBy(12));
             }
 
-            if ($input['period'] === 'month' && $base->isGreaterThanOrEqualTo(20000)) {
+            if ($input['period'] === 'month' && $base->isGreaterThanOrEqualTo(20000 * MarketPack::scale($input['country']))) {
                 $result->warn('check_monthly_pay');
             }
-            if ($input['period'] === 'year' && $base->isLessThan(10000) && $hours->isGreaterThanOrEqualTo(32)) {
+            if ($input['period'] === 'year' && $base->isLessThan(10000 * MarketPack::scale($input['country'])) && $hours->isGreaterThanOrEqualTo(32)) {
                 $result->warn('check_annual_pay');
             }
-            if ($input['period'] === 'hour' && $base->isGreaterThan(500)) {
+            if ($input['period'] === 'hour' && $base->isGreaterThan(500 * MarketPack::scale($input['country']))) {
                 $result->warn('check_rate');
             }
         }
@@ -104,14 +105,14 @@ final class Compensation
                 }
             }
 
-            $net = Calculation::euros($salary);
+            $net = Calculation::money($salary);
             $regular = $salary->multipliedBy(12);
             $result->metric('net_month', $salary);
             $result->metric('net_year', $regular);
             if ($annual !== null && $regular->isGreaterThan($annual)) {
                 $result->warn('net_over_gross');
             }
-            if ($salary->isGreaterThanOrEqualTo(20000)) {
+            if ($salary->isGreaterThanOrEqualTo(20000 * MarketPack::scale($input['country']))) {
                 $result->warn('check_monthly_pay');
             }
         }
@@ -141,7 +142,7 @@ final class Compensation
             if ($hours !== null) {
                 $day = $rate->multipliedBy($hours);
             }
-            if ($rate->isGreaterThan(500)) {
+            if ($rate->isGreaterThan(500 * MarketPack::scale($input['country']))) {
                 $result->warn('check_rate');
             }
         } else {
@@ -149,7 +150,7 @@ final class Compensation
             if ($hours !== null) {
                 $result->metric('hour_rate', $rate, $hours);
             }
-            if ($rate->isGreaterThan(5000)) {
+            if ($rate->isGreaterThan(5000 * MarketPack::scale($input['country']))) {
                 $result->warn('check_rate');
             }
         }
@@ -158,7 +159,7 @@ final class Compensation
             $result->metric('day_rate', $day);
             if (isset($input['billable_days'])) {
                 // A scenario is private and can never replace reported revenue.
-                $result->breakdown['revenue_scenario'] = Calculation::euros($day->multipliedBy($input['billable_days']));
+                $result->breakdown['revenue_scenario'] = Calculation::money($day->multipliedBy($input['billable_days']));
             }
         }
     }

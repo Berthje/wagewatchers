@@ -11,7 +11,7 @@ final readonly class PayRecord
 
     /**
      * @param  array<string,string>  $dimensions  Categorical codes only
-     * @param  array<string,string>  $amounts  EUR decimals
+     * @param  array<string,string>  $amounts  Native-currency decimals
      * @param  array<string,bool>  $benefits  Only known answers
      */
     public function __construct(
@@ -23,6 +23,7 @@ final readonly class PayRecord
         public array $dimensions,
         public array $amounts,
         public array $benefits = [],
+        public array $qualifications = [],
     ) {
         // Revision UUIDs are random identifiers. No pay or private field is
         // hashed into the cross-release comparison ledger.

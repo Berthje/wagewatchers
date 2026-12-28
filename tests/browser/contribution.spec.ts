@@ -20,8 +20,8 @@ test('a direct comparison starts with the visitor’s own role, area, experience
 test('a group link keeps the reference separate from what the visitor reports', async ({page}) => {
     await page.setViewportSize({width:390,height:844})
     await go(page,'/en/compare?country=BE&role=process_operator&region=flanders&hours_band=full_time&sector=manufacturing&age=35_44',true)
-    await page.getByRole('button',{name:'3–5 years',exact:true}).click()
-    await select(page,'Age','25–34')
+    await page.locator('[name=experience_years]').fill('4')
+    await page.locator('[name=age_years]').fill('28')
     await select(page,'Education','Bachelor’s degree')
     await page.getByRole('button',{name:'Continue',exact:true}).click()
     await pay(page)
@@ -47,7 +47,7 @@ test('blank answers are distinct from explicit zero and invalid amounts reopen t
     await page.setViewportSize({width:320,height:780})
     await go(page,'/en/share')
     await page.getByRole('button',{name:'Continue'}).click()
-    await expect(page.locator('[data-field=role] button')).toBeFocused()
+    await expect(page.locator('[data-field=role] button.select-box')).toBeFocused()
     await job(page)
     await pay(page)
     await field(page,'included_other').clear()
@@ -68,6 +68,11 @@ test('blank answers are distinct from explicit zero and invalid amounts reopen t
     await noOverflow(page)
 })
 test('no search match permits a private title and the period menus have human order', async ({ page }) => {
+    await page.route('**/api/vocabulary/en/jobs', async route => {
+        const response = await route.fetch()
+        await new Promise(resolve => setTimeout(resolve,300))
+        await route.fulfill({response})
+    })
     await go(page,'/en/share')
     await role(page,'Fictional tin whistle technician')
     await expect(page.locator('#job_title')).toHaveValue('Fictional tin whistle technician')

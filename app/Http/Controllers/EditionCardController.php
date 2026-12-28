@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
-use App\Domain\Publications\ReleasePolicy;
+use App\Support\WrappedSeason;
 use GdImage;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -20,12 +20,12 @@ final class EditionCardController
         'de' => 'Europas Gehälter im Jahresrückblick',
     ];
 
-    public function __invoke(Request $request, string $locale, int $year): Response
+    public function __invoke(Request $request, WrappedSeason $season, string $locale, int $year): Response
     {
         abort_if($request->query(), 400);
-        abort_if($year < 2000 || $year > ReleasePolicy::latestEdition(), 404);
 
-        $image = Cache::remember("card:v2:$locale:$year", 3600, fn () => base64_encode($this->render($locale, $year)));
+        $ttl = $season->expiresAt ? min(3600, $season->expiresAt->timestamp - now()->timestamp) : 3600;
+        $image = Cache::remember("card:v3:$locale:$year", $ttl, fn () => base64_encode($this->render($locale, $year)));
 
         return response(base64_decode($image), 200, ['Content-Type' => 'image/png']);
     }

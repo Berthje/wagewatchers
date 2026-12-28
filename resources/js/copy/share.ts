@@ -1,6 +1,9 @@
 import type { Phrases } from '@/lib/ui'
 
 export const shareCopy = {
+    wholeYears: ['Enter whole years from 0 to 110.', 'Vul hele jaren in van 0 tot 110.', 'Saisissez un nombre entier de 0 à 110.', 'Gib ganze Jahre zwischen 0 und 110 ein.'],
+    adultYears: ['Use your age in years, from 18 to 120.', 'Vul je leeftijd in jaren in, van 18 tot 120.', 'Indiquez votre âge de 18 à 120 ans.', 'Gib dein Alter zwischen 18 und 120 Jahren ein.'],
+    tooMany: ['Experience cannot exceed age.', 'Je ervaring kan niet hoger zijn dan je leeftijd.', 'L’expérience ne peut dépasser l’âge.', 'Die Berufsjahre können das Alter nicht übersteigen.'],
     submitTitle: ['Share your salary', 'Deel je loon', 'Partager mon salaire', 'Gehalt teilen'],
     compareTitle: ['Compare my pay', 'Vergelijk mijn loon', 'Comparer ma rémunération', 'Mein Gehalt vergleichen'],
     correctTitle: ['Correct an entry', 'Bijdrage verbeteren', 'Corriger une contribution', 'Eintrag korrigieren'],
@@ -45,6 +48,12 @@ export const shareCopy = {
     correct: ['Save correction', 'Correctie bewaren', 'Enregistrer la correction', 'Korrektur speichern'],
     replace: ['This corrects the selected period. It won’t count as a new entry.', 'Je verbetert de gekozen periode. Dit telt niet als nieuwe bijdrage.', 'Corrige la période choisie sans créer une nouvelle contribution.', 'Korrigiert den gewählten Zeitraum ohne neuen Eintrag.'],
     append: ['Save new period', 'Nieuwe periode bewaren', 'Enregistrer la période', 'Zeitraum speichern'],
+    reviewYear: [
+        'The pay year changed. Review annual bonuses, shares and allowances before confirming your total.',
+        'Het loonjaar is gewijzigd. Controleer je jaarlijkse premies, aandelen en vergoedingen voor je het totaal bevestigt.',
+        'L’année de paie a changé. Vérifiez vos primes annuelles, actions et indemnités avant de confirmer le total.',
+        'Das Gehaltsjahr hat sich geändert. Prüfe Jahresboni, Aktien und Zulagen, bevor du die Summe bestätigst.',
+    ],
     timeline: ['Choose a later month for this pay change. The same key will open both periods.', 'Kies een latere maand voor deze wijziging. Dezelfde sleutel opent beide periodes.', 'Choisissez un mois ultérieur. La même clé ouvrira les deux périodes.', 'Wähle einen späteren Monat. Derselbe Schlüssel öffnet beide Zeiträume.'],
     entries: ['My entries', 'Mijn bijdragen', 'Mes contributions', 'Meine Einträge'],
     explore: ['Explore salaries', 'Lonen bekijken', 'Explorer les salaires', 'Gehälter erkunden'],

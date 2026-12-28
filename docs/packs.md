@@ -1,15 +1,15 @@
 # Entry and compensation packs
 
-The launch packs cover work in Belgium and the Netherlands, in euros. Every amount comes from a contributor. The same code handles preview, creation and correction. A preview performs no database query and makes no external request.
+Work in each of the [51 supported countries](markets.md) uses a local currency, a default pay period and a set of employer benefits. Belgium and the Netherlands have dedicated budget calculations. Every amount comes from a contributor. The same code handles preview, creation and correction. A preview performs no database query and makes no external request.
 
 `Catalog::options()` supplies the current vocabulary in English, Dutch, French or German. Search aliases help people find a job or city. Submit the selected key, never the translated label. The work country determines the pack independently of the page language.
 
-| Item | Launch definition |
+| Item | Current definition |
 |---|---|
-| Pack version | `2026_12_28_1` |
-| Calculation version | `eur_1` |
-| Country and currency | `BE` or `NL`, both EUR |
-| Effective pay month | `YYYY-MM` from January 1900 through the current month in Brussels and Amsterdam |
+| Pack version | `2026_12_28_2` |
+| Calculation version | `native_2` |
+| Country and currency | Two-letter work country from `MarketPack::countries()`, including `GB` and `XK`, and its configured currency |
+| Effective pay month | `YYYY-MM` from January 1900, or January 2026 for [Bulgarian euro amounts](https://www.ecb.europa.eu/euro/changeover/bulgaria/html/index.en.html), through the current month in Brussels |
 | Scope | Contributor-reported pay and employer funding. The pack makes no automatic entitlement, tax, employment-classification or legal-minimum decisions. |
 | Reference | The comparison conventions and Belgian and Dutch examples below were reviewed on 28 December 2026. |
 
@@ -17,13 +17,16 @@ The early technical date permits historical monthly observations. It carries no 
 
 ## Manual intake
 
-Send a flat `input` object, with a nested `benefits` dictionary only when needed. The ownership endpoints separately handle consent, adult confirmation, warning review, replay protection and authorization. The website chooses provenance. Submitted objects cannot set a source, owner, computed value or revision.
+Send a flat `input` object, with optional nested `benefits` and `additional_degrees`. The ownership endpoints separately handle consent, adult confirmation, warning review, replay protection and authorization. The website chooses provenance. Submitted objects cannot set a source, owner, computed value or revision.
 
 | Fields | Meaning |
 |---|---|
-| `country`, `track`, `role`, `experience`, `age`, `education`, `region`, `effective_month` | Required controlled values. Age and education permit `withheld`. Use `country_only` to omit a more specific location. |
-| `city` | Optional city under the selected work region. Leave it out at country granularity. |
-| `raw_title`, `company_name`, `notes` | Optional private text. Limits are 120, 120 and 1,500 characters. Role `other` requires a private title and remains outside analytical facts until classified. |
+| `country`, `track`, `role`, `region`, `effective_month` | Required controlled values. Use `country_only` to omit a more specific location. |
+| `experience_years` or `experience` | Whole years from 0 to 110 or a catalogue range. A precise answer also supplies its range. Never approximate an exact year from a range. |
+| `age_years` or `age` | Optional whole age in the pay month from 18 to 120, or a range, or `withheld`. Experience cannot exceed known age. |
+| `education`, `study`, `additional_degrees` | Primary level, including `withheld`, optional field of study and up to 12 additional objects of `{education, study?}`. A qualification search matches a level and subject on the same qualification. Each package contributes at most once to a group. |
+| `province`, `city` | Optional district and town within the chosen location. The [directory](locations.md) provides the matching parents and aliases. |
+| `raw_title`, `company_name`, `notes` | Optional private text. Limits are 120, 120 and 1,500 characters. Role `other` requires a private title and can only contribute to broader comparisons until a standard role is selected. Private titles never become public group labels. |
 | `seniority`, `sector`, `work_mode`, `company_size` | Optional keys from the matching catalogue dictionaries. |
 | `status` | Optional employee status from the selected pack. Belgium distinguishes manual, white-collar, contractual public and statutory public work. The Netherlands includes permanent, temporary, agency, on-call and public work. Both have an other option. |
 | `leave_days`, `adv_days` | Optional annual days and separate compensatory days. Up to two decimal places. |
@@ -43,7 +46,7 @@ These flat fields appear in the normalized preview, saved input and private hist
 | `working_days`, `remote_days` | All tracks | Typical working days per week and how many of those days are remote. Allow fractions up to two places. Working days must be greater than zero and at most seven. Remote days can be zero and must fit within the working days. |
 | `work_life` | All tracks | A personal work-life balance rating. Send an integer from 1 to 5 or the corresponding single digit. History returns an integer. |
 | `agreement`, `pay_scale` | Employees | Optional agreement and pay scale labels, up to 80 characters per line. Each field accepts one line and is encrypted separately. Avoid names and personal identifiers. |
-| `director_gross_month` | Freelance company | Personal gross monthly director remuneration in EUR. An explicit zero records no remuneration. A blank means unknown. This amount cannot replace an invoice rate or turnover. |
+| `director_gross_month` | Freelance company | Personal gross monthly director remuneration in the local currency. An explicit zero records no remuneration. A blank means unknown. This amount cannot replace an invoice rate or turnover. |
 
 These answers live in a separate `entry_private_context` row for each revision that needs one. A correction replaces the answers with the newly submitted values. Omitting them clears them from the current period. The previous revision follows the ordinary retention period. Erasing the revision removes its context automatically. None of the answers enter metrics, package totals, revenue scenarios, outlier scores, rankings or public comparisons.
 
@@ -89,10 +92,15 @@ The private `breakdown` lists annual employer-funded `components`, `unpriced` an
 |---|---|---|
 | `holiday_pay`, `year_end`, `bonus`, `commission` | `annual_amount` | Incremental gross cash paid for the reference year. Exclude amounts in base, IKB or a substituted award. No assumed extra month or statutory factor. |
 | `pension`, `insurance` | `annual_amount` | Actual annual employer contribution or incremental premium. Keep employee deductions and insured face values out. |
-| `equity` | `annual_amount` | Documented incremental vested value in euros at vesting. Exclude unvested awards and amounts already counted as cash. |
+| `equity` | `annual_amount`, optional `units` | Incremental value of shares at vesting for the pay year, less any price paid. Exclude cash already counted and later movements. |
+| `stock_options` | `annual_amount`, optional `units` | Actual gain on exercise for the pay year. Multiply the positive spread by the exercised count once before entering. |
+| `share_purchase` | `annual_amount` | Incremental employer match or discount only. |
+| `future_equity` | `grant`, `years` | Outstanding grants and unexercised options provide private context. Neither counts as annual compensation. |
 | `company_car` | `monthly_cost`, optional `energy` and `card_scope` | Disclosed monthly employer private-use cost after the worker's contribution, including associated card spending, × 12. Exclude taxable assessments, sticker prices and additional card valuation. |
 | `employer_bike` | `annual_amount` | Additional annual employer top-up outside any other budget or cash exchange. |
 | `home_office`, `commute`, `expenses` | `monthly_amount` | Reimbursement context only. Excluded from TC and never subtracted automatically from net. |
+
+All values use the work currency. Each [country definition](markets.md) can supply additional local cash, employer-funded, mobility and context fields. Label translations and help describe what to exclude from base. Multipliers and eligibility come from typed definitions. A new pay period requires a fresh confirmation of completeness. At a year boundary the form clears the prior year’s one-off payments, budget allocations and stock values on the new period only.
 
 The car and bike count only in the mobility-inclusive scenario. Car energy choices are `electric`, `hybrid`, `petrol`, `diesel` and `other`. Card choices are `none`, `domestic`, `benelux` and `europe`. No identifying vehicle information is collected.
 
@@ -129,7 +137,7 @@ History reads the frozen result for each current period, newest first. A correct
 
 ## Maintaining the pack
 
-The frozen `LaunchPack` definitions install versioned `pack_versions`, `component_definitions`, `component_fields` and `field_options`. The stored checksum covers the versioned benefit vocabulary. Composite foreign keys bind each answer to the revision's country, pack, track, component, field and type. Each value has one compatible typed column. The sole JSON benefit map in this domain is the derived boolean aggregation projection.
+The original `LaunchPack` and the current `MarketPack` definitions install versioned `pack_versions`, `component_definitions`, `component_fields` and `field_options`. The stored checksum covers the versioned benefit vocabulary. Composite foreign keys bind each answer to the revision's country, pack, track, component, field and type. Each value has one compatible typed column. The sole JSON benefit map in this domain is the derived boolean aggregation projection.
 
 For a change to the vocabulary or valuation, add a new immutable definition version and migration. Resolve the appropriate version for new effective months, keep old definitions available and version changed calculation semantics. Verify every locale, unit, field type, overlap rule, receipt and comparison eligibility with synthetic cases before enabling it.
 
