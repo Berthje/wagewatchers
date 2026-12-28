@@ -1,0 +1,103 @@
+# syntax=docker/dockerfile:1
+# Refresh image digests deliberately. Keep compiler and runtime PHP identical.
+FROM composer:2@sha256:e9b7acaf51666397cca0df2e570b7e1bf01a3bb8154737244025b6e215baaa0e AS composer
+FROM php:8.5-fpm-bookworm@sha256:7ee47e005c25ffcc7df2d82b3fd6f9f49dd37abadfda293d6550d5a654f45330 AS php-base
+FROM php-base AS extensions
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libicu-dev libpq-dev libzip-dev libpng-dev libfreetype6-dev libwebp-dev unzip git \
+    && docker-php-ext-configure gd --with-freetype --with-webp \
+    && docker-php-ext-install -j4 intl pdo_pgsql bcmath pcntl zip gd \
+    && rm -rf /var/lib/apt/lists/*
+
+FROM extensions AS dependencies
+COPY --from=composer /usr/bin/composer /usr/local/bin/composer
+ENV COMPOSER_ALLOW_SUPERUSER=1 COMPOSER_CACHE_DIR=/tmp/cache
+WORKDIR /src
+COPY composer.json composer.lock ./
+RUN --mount=type=cache,target=/tmp/cache \
+    composer install --prefer-dist --no-dev --no-plugins --no-scripts --no-autoloader --no-progress --no-interaction
+COPY app ./app
+RUN composer dump-autoload --classmap-authoritative --no-dev --no-plugins --no-scripts --no-interaction \
+    && composer check-platform-reqs --no-dev
+
+FROM node:24-bookworm-slim@sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202 AS node-base
+FROM node-base AS assets
+WORKDIR /src
+COPY package.json package-lock.json ./
+RUN --mount=type=cache,target=/root/.npm npm ci --no-audit --no-fund --ignore-scripts
+COPY resources ./resources
+COPY tsconfig.json vite.config.ts ./
+RUN npm run build:ssr \
+    && test -s public/build/manifest.json && test -s bootstrap/ssr/ssr.js \
+    && test -s resources/brand/Prism-Regular.ttf && test -s resources/brand/Prism-Bold.ttf \
+    && test -s resources/brand/OFL.txt \
+    && sha256sum public/build/manifest.json bootstrap/ssr/ssr.js | sha256sum > /build-id
+
+FROM node-base AS ssr
+ENV NODE_ENV=production
+WORKDIR /srv
+COPY --from=assets /src/package.json ./
+COPY --from=assets /src/bootstrap/ssr/ ./
+COPY --from=assets /build-id /opt/ww/build-id
+USER node
+ENTRYPOINT ["node", "ssr.js"]
+
+FROM caddy:2-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0 AS edge
+RUN mkdir -p /data/caddy /config/caddy && chown -R 10001:10001 /data /config
+WORKDIR /var/www/html/public
+COPY --from=assets /src/public/build/assets ./build/assets
+COPY public/appearance.js public/choose.js public/prism.webp public/support.webp public/robots.txt ./
+COPY --from=assets /build-id /opt/ww/build-id
+COPY public/wrapped ./wrapped
+COPY docker/production/Caddyfile /etc/caddy/Caddyfile
+USER 10001:10001
+CMD ["caddy", "run", "--config", "/etc/caddy/Caddyfile", "--adapter", "caddyfile"]
+
+FROM postgres:18-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5 AS pg-base
+FROM pg-base AS database
+COPY --chmod=0555 docker/production/init-db.sh /docker-entrypoint-initdb.d/10-init-db.sh
+
+FROM pg-base AS archive
+RUN apk add --no-cache age
+COPY --chmod=0555 docker/production/archive.sh /usr/local/bin/ww-archive
+COPY docker/production/*.sql /opt/ww/
+USER postgres
+ENTRYPOINT ["/usr/local/bin/ww-archive"]
+
+FROM redis:8-alpine@sha256:7c001f908c1ff6b7cb87fabf75dce17abea4de0f4a4a1e26d94a43a7c2a4ddb2 AS redis
+COPY --chmod=0555 docker/production/redis.sh /usr/local/bin/ww-redis
+USER redis
+ENTRYPOINT ["/usr/local/bin/ww-redis"]
+
+FROM php-base AS app
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libicu72 libpq5 libzip4 libfcgi-bin libpng16-16 libfreetype6 libwebp7 \
+    && rm -rf /var/lib/apt/lists/* \
+    && cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"
+COPY --from=extensions /usr/local/lib/php/extensions/ /usr/local/lib/php/extensions/
+COPY --from=extensions /usr/local/etc/php/conf.d/ /usr/local/etc/php/conf.d/
+COPY docker/production/production.ini /usr/local/etc/php/conf.d/zz-production.ini
+COPY docker/production/php-fpm.conf /usr/local/etc/php-fpm.conf
+COPY --chmod=0555 docker/production/start.sh docker/production/health.sh docker/production/migrate.sh /usr/local/bin/
+COPY docker/production/*.php /opt/ww/
+COPY docker/production/privileges.sql /opt/ww/
+COPY --from=assets /build-id /opt/ww/build-id
+WORKDIR /var/www/html
+COPY --from=dependencies /src/vendor ./vendor
+COPY --from=dependencies /src/app ./app
+COPY artisan composer.json ./
+COPY bootstrap ./bootstrap
+COPY config ./config
+COPY database/migrations ./database/migrations
+COPY public ./public
+COPY --from=assets /src/public/build ./public/build
+COPY --from=assets /src/bootstrap/ssr ./bootstrap/ssr
+COPY resources/views ./resources/views
+COPY --from=assets /src/resources/brand ./resources/brand
+COPY routes ./routes
+RUN mkdir -p storage bootstrap/cache
+USER www-data
+RUN WW_FPM_CHILDREN=8 php-fpm -t \
+    && php -r 'exit(function_exists("imagettftext") && function_exists("imagewebp") ? 0 : 1);'
+ENTRYPOINT ["/usr/local/bin/start.sh"]
+CMD ["php-fpm", "-F"]

@@ -35,4 +35,5 @@ Thumbs.db
 .phpunit.cache
 .env.*
 !.env.example
+!.env.production.example
 /storage/private/

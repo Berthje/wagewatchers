@@ -1,0 +1,309 @@
+# Always provide --project-name and --env-file. See docs/operations.md.
+x-runtime: &runtime
+  restart: unless-stopped
+  pull_policy: never
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  pids_limit: 128
+  logging:
+    driver: local
+    options:
+      max-size: "5m"
+      max-file: "3"
+  tmpfs:
+    - /tmp:rw,noexec,nosuid,nodev,size=16m,mode=1777
+
+x-build: &build
+  context: .
+  dockerfile: docker/Dockerfile.production
+
+x-probe: &probe
+  interval: 15s
+  timeout: 5s
+  retries: 4
+  start_period: 20s
+
+x-php-env: &php-env
+  APP_NAME: WageWatchers
+  APP_ENV: production
+  APP_DEBUG: "false"
+  APP_URL: https://${WW_HOST:?Set a bare host name}${WW_ORIGIN_PORT:-}
+  WW_PRIMARY_URL: https://${WW_HOST}${WW_ORIGIN_PORT:-}
+  APP_LOCALE: en
+  APP_FALLBACK_LOCALE: en
+  OWNERSHIP_KEY_VERSION: ${WW_OWNERSHIP_KEY_VERSION:-1}
+  LOG_CHANNEL: stderr
+  LOG_LEVEL: error
+  LOG_DEPRECATIONS_CHANNEL: "null"
+  DB_CONNECTION: pgsql
+  DB_HOST: postgres
+  DB_DATABASE: ${WW_DATABASE:?Set WW_DATABASE}
+  DB_USERNAME: ww_runtime
+  SESSION_DRIVER: redis
+  SESSION_CONNECTION: default
+  SESSION_COOKIE: __Host-ww-session
+  SESSION_LIFETIME: 30
+  SESSION_ENCRYPT: "true"
+  SESSION_SECURE_COOKIE: "true"
+  SESSION_SAME_SITE: lax
+  CACHE_STORE: redis
+  CACHE_PREFIX: ww-${WW_CACHE_NAMESPACE:?Set WW_CACHE_NAMESPACE}
+  REDIS_CLIENT: predis
+  REDIS_HOST: sessions
+  REDIS_CACHE_HOST: cache
+  REDIS_CACHE_CONNECTION: cache
+  REDIS_CACHE_LOCK_CONNECTION: cache
+  QUEUE_CONNECTION: database
+  DB_QUEUE_RETRY_AFTER: 120
+  BROADCAST_CONNECTION: "null"
+  FILESYSTEM_DISK: local
+  MAIL_MAILER: array
+  INERTIA_SSR_ENABLED: "true"
+  INERTIA_SSR_URL: http://ssr:13714
+  INERTIA_SSR_TIMEOUT: 3
+  WW_FPM_CHILDREN: ${WW_FPM_CHILDREN:-8}
+
+x-php: &php
+  <<: *runtime
+  image: ${COMPOSE_PROJECT_NAME}-app:${WW_RELEASE:?Set a unique immutable release tag}
+  environment: *php-env
+  networks: [state]
+  depends_on:
+    postgres: {condition: service_healthy}
+    cache: {condition: service_healthy}
+    sessions: {condition: service_healthy}
+  secrets:
+    - app_key
+    - app_previous_keys
+    - ownership_key
+    - ownership_previous_keys
+    - db_runtime
+    - sessions_password
+    - cache_password
+  tmpfs:
+    - /tmp:rw,noexec,nosuid,nodev,size=24m,mode=1777
+    - /var/www/html/storage:rw,noexec,nosuid,nodev,size=32m,uid=33,gid=33,mode=0700
+    - /var/www/html/bootstrap/cache:rw,noexec,nosuid,nodev,size=16m,uid=33,gid=33,mode=0700
+  stop_grace_period: 105s
+
+x-redis: &redis
+  <<: *runtime
+  image: ${COMPOSE_PROJECT_NAME}-redis:${WW_RELEASE}
+  networks: [state]
+  tmpfs:
+    - /tmp:rw,noexec,nosuid,nodev,size=2m,mode=1777
+    - /data:rw,noexec,nosuid,nodev,size=2m,mode=1777
+  healthcheck:
+    <<: *probe
+    test: ["CMD", "/usr/local/bin/ww-redis", "health"]
+
+x-archive: &archive
+  <<: *runtime
+  image: ${COMPOSE_PROJECT_NAME}-archive:${WW_RELEASE}
+  profiles: [ops]
+  restart: "no"
+  networks: [state]
+  depends_on:
+    postgres: {condition: service_healthy}
+
+services:
+  postgres:
+    <<: *runtime
+    image: ${COMPOSE_PROJECT_NAME}-database:${WW_RELEASE}
+    build:
+      <<: *build
+      target: database
+    user: postgres
+    environment:
+      POSTGRES_DB: ${WW_DATABASE}
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_admin
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256 --data-checksums
+    secrets: [db_admin, db_owner, db_runtime, db_backup]
+    networks: [state]
+    volumes: [pg_data:/var/lib/postgresql]
+    tmpfs:
+      - /var/run/postgresql:rw,noexec,nosuid,nodev,size=2m,uid=70,gid=70,mode=0700
+      - /tmp:rw,noexec,nosuid,nodev,size=16m,mode=1777
+    shm_size: 128mb
+    stop_grace_period: 2m
+    command:
+      - postgres
+      - -c
+      - log_statement=none
+      - -c
+      - log_min_error_statement=panic
+      - -c
+      - log_error_verbosity=terse
+      - -c
+      - log_parameter_max_length=0
+      - -c
+      - log_parameter_max_length_on_error=0
+    healthcheck:
+      <<: *probe
+      test: ["CMD-SHELL", "pg_isready -q -h 127.0.0.1 -U postgres -d \"$$POSTGRES_DB\""]
+
+  sessions:
+    <<: *redis
+    build:
+      <<: *build
+      target: redis
+    environment:
+      WW_REDIS_MEMORY: ${WW_SESSION_MEMORY:-128mb}
+    secrets:
+      - {source: sessions_password, target: redis_password}
+
+  cache:
+    <<: *redis
+    environment:
+      WW_REDIS_MEMORY: ${WW_CACHE_MEMORY:-256mb}
+    secrets:
+      - {source: cache_password, target: redis_password}
+
+  migrate:
+    <<: *php
+    profiles: [ops]
+    restart: "no"
+    environment:
+      <<: *php-env
+      DB_USERNAME: ww_owner
+    secrets:
+      - app_key
+      - app_previous_keys
+      - ownership_key
+      - ownership_previous_keys
+      - sessions_password
+      - cache_password
+      - db_owner
+    command: [/usr/local/bin/migrate.sh]
+
+  triage:
+    <<: *php
+    profiles: [ops]
+    restart: "no"
+    secrets:
+      - app_key
+      - app_previous_keys
+      - ownership_key
+      - ownership_previous_keys
+      - sessions_password
+      - cache_password
+      - db_runtime
+      - triage_operators
+    command: [php, artisan, help, wagewatchers:triage]
+
+  php:
+    <<: *php
+    build:
+      <<: *build
+      target: app
+    networks: [state, fastcgi, rendering]
+    healthcheck:
+      <<: *probe
+      test: ["CMD", "/usr/local/bin/health.sh", "php"]
+
+  worker:
+    <<: *php
+    command: [php, artisan, queue:work, --sleep=3, --tries=3, --timeout=90, --backoff=10, --max-time=3600, --quiet]
+    healthcheck:
+      <<: *probe
+      test: ["CMD", "/usr/local/bin/health.sh", "queue:work"]
+
+  scheduler:
+    <<: *php
+    networks: [state, rates]
+    command: [php, artisan, schedule:work, --quiet]
+    healthcheck:
+      <<: *probe
+      test: ["CMD", "/usr/local/bin/health.sh", "schedule:work"]
+
+  ssr:
+    <<: *runtime
+    image: ${COMPOSE_PROJECT_NAME}-ssr:${WW_RELEASE}
+    build:
+      <<: *build
+      target: ssr
+    networks: [rendering]
+    healthcheck:
+      <<: *probe
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:13714/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+
+  edge:
+    <<: *runtime
+    image: ${COMPOSE_PROJECT_NAME}-edge:${WW_RELEASE}
+    build:
+      <<: *build
+      target: edge
+    depends_on:
+      php: {condition: service_healthy}
+    environment:
+      WW_HOST: ${WW_HOST}
+    networks: [internet, fastcgi]
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - tls_data:/data
+      - tls_config:/config
+    healthcheck:
+      <<: *probe
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/health"]
+
+  backup:
+    <<: *archive
+    build:
+      <<: *build
+      target: archive
+    secrets: [db_backup]
+    environment:
+      PGHOST: postgres
+      PGUSER: ww_backup
+      PGDATABASE: ${WW_DATABASE}
+      WW_AGE_RECIPIENT: ${WW_AGE_RECIPIENT:-}
+    command: [dump]
+
+  restore:
+    <<: *archive
+    secrets: [db_owner]
+    environment:
+      PGHOST: postgres
+      PGUSER: ww_owner
+      PGDATABASE: ${WW_DATABASE}
+    command: [restore]
+
+networks:
+  internet: {}
+  rates: {}
+  state: {internal: true}
+  rendering: {internal: true}
+  fastcgi: {internal: true}
+
+volumes:
+  pg_data: {}
+  tls_data: {}
+  tls_config: {}
+
+secrets:
+  app_key:
+    file: ${WW_SECRETS_DIR:?Set an external secrets directory}/app_key
+  app_previous_keys:
+    file: ${WW_SECRETS_DIR:?Set an external secrets directory}/app_previous_keys
+  ownership_key:
+    file: ${WW_SECRETS_DIR:?Set an external secrets directory}/ownership_key
+  ownership_previous_keys:
+    file: ${WW_SECRETS_DIR:?Set an external secrets directory}/ownership_previous_keys
+  triage_operators:
+    file: ${WW_SECRETS_DIR:?Set an external secrets directory}/triage_operators
+  db_admin:
+    file: ${WW_SECRETS_DIR:?Set an external secrets directory}/db_admin
+  db_owner:
+    file: ${WW_SECRETS_DIR:?Set an external secrets directory}/db_owner
+  db_runtime:
+    file: ${WW_SECRETS_DIR:?Set an external secrets directory}/db_runtime
+  db_backup:
+    file: ${WW_SECRETS_DIR:?Set an external secrets directory}/db_backup
+  sessions_password:
+    file: ${WW_SECRETS_DIR:?Set an external secrets directory}/sessions_password
+  cache_password:
+    file: ${WW_SECRETS_DIR:?Set an external secrets directory}/cache_password
