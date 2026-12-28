@@ -16,7 +16,7 @@ final class Observation extends Model
     public $timestamps = false;
 
     protected $fillable = [
-        'current_revision_id', 'source', 'submitted_at', 'effective_month', 'ends_before',
+        'current_revision_id', 'source', 'submitted_at', 'effective_month', 'ends_before', 'is_initial',
     ];
 
     public function revisions(): HasMany

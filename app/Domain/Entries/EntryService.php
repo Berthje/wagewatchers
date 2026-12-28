@@ -158,6 +158,7 @@ final readonly class EntryService
             'effective_month' => $month,
             'submitted_at' => now(),
             'source' => $source,
+            'is_initial' => $series->wasRecentlyCreated,
         ]);
     }
 

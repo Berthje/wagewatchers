@@ -143,8 +143,11 @@ it('can remove an older period without moving the latest effective month', funct
     $service = new EntryService;
     $first = $service->save(Example::EMPLOYEE);
     $second = $service->save(['effective_month' => '2026-06'] + Example::EMPLOYEE, seriesId: $first['series_id']);
+    $this->assertDatabaseHas('observations', ['id' => $first['observation_id'], 'is_initial' => true]);
+    $this->assertDatabaseHas('observations', ['id' => $second['observation_id'], 'is_initial' => false]);
     $service->deleteObservation($first['series_id'], $first['observation_id']);
     DB::statement('SET CONSTRAINTS ALL IMMEDIATE');
+    $this->assertDatabaseMissing('observations', ['series_id' => $first['series_id'], 'is_initial' => true]);
     expect($service->history($first['series_id']))->toBe([$second]);
 });
 

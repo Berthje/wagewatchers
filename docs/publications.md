@@ -1,0 +1,112 @@
+# Protected comparisons and annual editions
+
+## Public read contract
+
+Call `app(App\Domain\Publications\ReleaseService::class)->explore($filters)` or `->wrapped($year, $filters)`. Both return PHP arrays. Pass only comparison filters, excluding UI parameters such as locale, search text, sort and zoom. Reads use immutable published data. A preview, submitted amount or identity has no place in a public query.
+
+The default filters are `country=BE`, `track=employee`, `metric=gross_month` and `include_outliers=false`. Pass `metric=gross_year` for the annual gross story and `day_rate` for a freelancer day rate. Always select the precise track and unit. `explore` uses the last 12 effective pay months unless `year` selects a published January–November edition. `wrapped` fixes the year to its first argument. No request broadens to a different cohort.
+
+| Key | Value |
+|---|---|
+| `country`, `track`, `metric` | One code from the entries contract. Use a compatible metric when changing track. |
+| `include_outliers` | Boolean, or URL value `1`, `0`, `true`, `false`. |
+| `year` | Optional four-digit edition year. Omit for trailing 12 months. |
+| `family`, `role`, `experience`, `hours_band`, `region`, `age`, `education`, `seniority`, `sector`, `status`, `work_mode`, `company_size` | Optional single catalogue codes. A role implies its family. Omit unselected dimensions. Only approved combinations return data. |
+| `benefit` | Optional single pack code, meaning confirmed present. This filters membership. Select `tc_year` or `tc_without_mobility_year` to change the valuation on a common sample. |
+
+Use the following TypeScript shapes for the JSON projection. Empty PHP maps may serialise as `[]`. Treat them as empty dictionaries or iterate with `Object.entries`. All money is in EUR in the selected metric's units. Each optional pay percentile is either a number or null. Sample bands use an en dash.
+
+```ts
+type Sample = '10–19' | '20–49' | '50–99' | '100–249' | '250–499' | '500–999' | '1,000–2,499' | '2,500–4,999' | '5,000+'
+type Filters = {
+  country: string, track: string, metric: string, include_outliers: boolean,
+  year?: number, family?: string, role?: string, experience?: string, hours_band?: string,
+  region?: string, age?: string, education?: string, seniority?: string, sector?: string,
+  status?: string, work_mode?: string, company_size?: string, benefit?: string
+}
+type Summary = {
+  sample: Sample | null, p10: number | null, p25: number | null, p50: number | null,
+  p75: number | null, p90: number | null,
+  benefits: Record<string, number>, benefit_samples: Record<string, Sample>
+}
+type Exploration = Summary & {
+  available: boolean, filters: Filters, release: string | null,
+  period: { from: string, to: string } | null,
+  by_experience: Record<string, Summary>,
+  options: Partial<Record<keyof Filters, (string | number | boolean)[]>>,
+  alternatives: Filters[]
+}
+type Wrapped = Exploration & {
+  year: number, years: number[], previous: Summary | null, change_percent: number | null,
+  by_age: Record<string, Summary>, by_education: Record<string, Summary>,
+  by_work_mode: Record<string, Summary>, tracks: Record<string, Summary & { metric: string }>,
+  submission_band: Sample | null, countries: Record<string, Summary>,
+  locations: { country: string, kind: 'region' | 'city', code: string, sample: Sample, p50: number }[]
+}
+type Browse = Record<string, Summary & { filters: Filters, release: string }>
+```
+
+- `period.from` and `period.to` are inclusive `YYYY-MM` strings. `release` is an opaque identifier for consistent rendering and cache invalidation. Do not retain responses in a browser or CDN cache.
+- `options` lists approved one-key changes to this exact selection. Empty or absent lists carry no count information. `alternatives` holds up to three complete, approved, wider filter sets. Describe the change explicitly and let the visitor opt in.
+- `by_experience` gives the approved experience cuts under these choices. If experience is selected, it can contain only that experience. Use rows with `p25 !== null` for detailed grouped packages. A median-only cell has no benefit detail. Rows link back to the same selection plus that experience code.
+- Call `->browse($filters, $by = 'role')` to get `Browse` for one unused categorical filter. Choose from `role`, `family`, `region`, `experience`, `sector`, `hours_band`, `work_mode`, `seniority`, `age`, `status`, `education` or `company_size`. Each row is a detailed approved child of that selection. Follow its `filters` for a link or drawer. Display only rows whose `release` matches the headline. Choosing an already selected facet, or family when a role is selected, yields no rows.
+- `benefits` gives adoption in percentage points from 0 to 100. `benefit_samples` describes the known yes/no denominator for each published rate. Missing codes mean unavailable. Never coerce these to zero.
+- For Wrapped, `countries` and `locations` cover approved countries for the same edition, track, metric, outlier choice and otherwise unfiltered scope. The headline, breakdowns, `previous` and `submission_band` are for the selected country. `submission_band` counts first manual contributions in that period for the country and track, independent of pay eligibility. `sample` counts eligible series for this pay measure. City and regional rows must never be added together. Use the catalogue for translated labels. `change_percent` is an approximate percentage from comparable, rounded published medians. `years` lists approved editions for these exact choices.
+- Wrapped `tracks` shows separately approved measures for the chosen country, year and outlier policy. Always display each item's own `metric` and unit. Employee annual gross, a contractor day rate and a student's hourly pay cannot be combined. `by_work_mode` describes the selected cross-section. Differences may reflect composition. No remote-work premium is estimated.
+- When `available` is false, pay fields and sample are null. No size, rejection reason or unapproved cell list is returned. Display the selection unchanged and offer only explicit approved alternatives. An empty deployment contains no earnings.
+
+## What goes into a release
+
+Run `php artisan wagewatchers:publish` to build an explicit batch. The application schedule calls this command weekly. `ReleaseService::publish()` returns the new private batch UUID even when the data support no public cells. Public readers have no route to fetch a batch by UUID. The only public generation is the current approved one.
+
+The standard builder accepts manually submitted website observations. Demo and legacy rows cannot enter it. A separate local preview may use `php artisan wagewatchers:publish --demo` only with `app.preview` enabled, a local or testing environment, database `ww_demo` and no observations from any other source. Its readers accept demo generations only.
+
+The builder establishes a read-only PostgreSQL snapshot for the input stage and uses the primary connection. All calculations run against those fixed inputs. For each country, track, metric and window, it selects the latest eligible observation per series before applying profile filters. This keeps a raise from appearing alongside an earlier salary or being counted once in each of two experience groups. A series measures one continuing submission history. It cannot prove a person's identity. These are voluntary community submissions.
+
+Rolling comparisons cover the current Brussels pay month and the preceding eleven. An annual edition becomes eligible on 15 December, Brussels time. Its pay distribution covers effective months January through November. A contribution counter uses the original manual submission date in the same interval, even if a submission has no eligible amount. The first successful public edition for each country and track freezes its submission cutoff, preventing later backfills from rewriting a published year. A correction still revokes the active generation. A fresh batch applies corrected inputs and all disclosure checks again. The reported change is `100 × (rounded current P50 / rounded prior P50 − 1)`, rounded to one decimal. It requires two approved matched windows and a positive prior median.
+
+### Scoring
+
+Private scores use positive amounts in the same country, track, measure and window. Each score excludes the subject's entire series from the last accepted reference. The first reference for a basis uses the frozen input batch. Current facts from that reference include statistical extremes. Superseded or erased facts disappear. Employee gross base uses its FTE monthly equivalent when known. Ordinary net stays on the reported hours band.
+
+The first usable reference with at least 30 other series wins. Search role and experience, family and experience, family and the same plus immediately adjacent experience bands, then family. Keep the hours band throughout. Only the FTE base may repeat that sequence with the hours constraint removed.
+
+For `y = ln(amount)`, compute `m = median(y)` and `MAD = median(abs(y − m))`. The modified score is `0.67448975 × (y − m) / MAD`. An absolute score above 3.5 means “Outside the usual range for these peers”. When MAD is no larger than `log1p(0.01 / exp(m))`, try the outer fences `Q1 − 3 × IQR` and `Q3 + 3 × IQR` in log space. If IQR also fails that resolution check, continue through the hierarchy. With no usable reference, abstain. A prompt confirmation never changes this score.
+
+Each measure has its own private score. Both annual package valuations require complete inputs on the same observation. The builder scores them separately, then excludes the union of their flags from both default distributions. This keeps the common sample stable when switching mobility valuation. Both inclusive views use the same complete, pre-exclusion sample, subject to independent disclosure screening.
+
+### Disclosure and arithmetic
+
+| Eligible series | Public output if every other check passes |
+|---|---|
+| Below 10 | No pay, sample, row, badge or precise deficit |
+| 10–19 | Rounded median and band for country, track, broad family, hours band and experience combinations |
+| 20–49 | Add P25 and P75. Named role groups, region, further attributes and benefit rates become eligible. |
+| 50 or more | Add P10 and P90. City labels become eligible in the annual edition. |
+
+Use the same sorted amount vector for all percentiles. The position is `(n − 1) × p` on zero-based indices, linearly interpolated in decimal arithmetic. Round half up once to €50 monthly, €500 annually, €10 per day or case, and €0.50 hourly. Require three occupied pay bins, each five display increments wide, with no bin containing more than 80% of the series. A region and a city are separate recomputations. The map uses the eligible cities in a region or one broader regional value when no city qualifies.
+
+Benefit adoption is confirmed yes divided by confirmed yes plus confirmed no. Require 20 known answers and at least ten on each side, then round to five percentage points. Check skipped answers as a separate residual. No missing answer counts as no.
+
+The builder considers a fixed set of categorical combinations, starting with headline measures, family, hours and role. Region, experience, sector and selected optional cuts follow. Every surface shares a running partition of series by membership in all accepted cells, including prior releases. A new cut must leave every nonempty intersection and residual with at least ten members. The builder checks changed revision subsets, outlier differences, unknown benefits and unpriced packages in this same partition. A large cohort can therefore be unavailable. One new, corrected or deleted contribution can hold back a previously available cell until a safe batch exists. Unsupported intersections remain absent.
+
+The ledger retains class sizes and links current series to their class and one-way revision identifiers. It contains no pay or profile values. Deleting a series cascades away its link. An old class size still protects the residual after erasure, then disappears when its last live member is gone. Keep this ledger and the current private score table restricted to the publisher. Treat thresholds as conservative release rules. They provide no guarantee against outside knowledge or coordinated false submissions.
+
+## Atomicity, caching and delivery
+
+The entry writer must call `ReleaseService::invalidate()` in the same transaction as a correction or deletion. It advances the barrier epoch, clears the active pointer and deletes its SQL snapshot and pages. An ordinary addition leaves the current generation untouched until a batch. A publisher checks the captured epoch before staging and again at the final pointer update. A concurrent change rolls back the proposed batch. SQL constraints tie scores to live facts. The previous generation is inaccessible after the swap.
+
+Public reads use the approved manifest, one compatible pay page and an optional index for the requested filter names. Filtered annual comparisons can also read a matching prior-year page. Redis caches compressed approved pages under policy, generation and page ID for 15 minutes. A short lock admits one cache writer per missing page. BE and NL gross monthly defaults are warmed on publication. On cache failure, readers use the approved SQL copy. They check the primary PostgreSQL barrier before and after every response, even on warm hits. A missing barrier fails closed.
+
+After SSR or other rendering, call `app(ReleaseService::class)->isCurrent($id)` on a non-null report release immediately before sending. If it returns false, discard the response and retry from a new read. Keep public responses private and `no-store`. The browser middleware performs this final check for reports marked with the `ww_release` request attribute.
+
+## Verification
+
+The quick suite exercises the private entry writer, release builder, concurrent invalidation, cache failure, annual cutoffs, cross-release suppression, unit separation and exact ordered-set calculations against PostgreSQL. The optional benchmark builds two entirely synthetic editions through the entry service. It rolls back the test data and requires the isolated `ww_stats` database.
+
+```sh
+docker compose exec -T -e DB_DATABASE=ww_stats php vendor/bin/pest tests/Feature/Publications tests/Unit/Publications
+docker compose exec -T -e DB_DATABASE=ww_stats php vendor/bin/pest tests/Feature/Publications/ScaleBenchmark.php
+```
+
+In one local run with 2,048 current and 1,024 prior synthetic employee series, all eight test roles and eight test locations produced approved results. The 35,840 private scores cover seven measures and both rolling and annual windows. The largest of 185 approved pages was 187,723 bytes out of 6,754,829 total bytes. The local Laravel array-cache run measured about 3–4 ms warm p95 over 40 reads per method and under 2 MiB of extra PHP memory per warm read. This measures service overhead on the synthetic fixture, excluding Redis network latency, web delivery and SSR. Recheck with representative production workloads before setting performance expectations.

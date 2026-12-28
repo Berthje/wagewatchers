@@ -1,0 +1,147 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Publications;
+
+use App\Domain\Entries\Catalog;
+use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\DB;
+
+/** The batch writer alone reads current facts and private references. */
+final class FactReader
+{
+    private readonly int $lastEdition;
+
+    private readonly array $calendar;
+
+    private readonly array $catalog;
+
+    private array $cutoffs = [];
+
+    private array $choices = [];
+
+    public function __construct(private readonly CarbonImmutable $asOf, private readonly string $source)
+    {
+        $local = $asOf->setTimezone('Europe/Brussels');
+        $this->lastEdition = $local->year - (int) ($local->format('m-d') < '12-15');
+        $this->calendar = [
+            'from' => $local->startOfMonth()->subMonths(11)->format('Y-m'),
+            'to' => $local->format('Y-m'),
+        ];
+        $this->catalog = Catalog::options();
+        foreach (array_keys($this->catalog['countries']) as $country) {
+            $this->choices[$country] = Selection::choices($country, $this->catalog);
+        }
+    }
+
+    public function load(): PublicationInput
+    {
+        $input = new PublicationInput($this->calendar);
+        foreach (DB::table('publication_editions as e')->useWritePdo()
+            ->join('publication_batches as b', 'b.id', '=', 'e.first_batch')
+            ->where('b.source', $this->source)
+            ->selectRaw('e.country, e.track, e.edition, extract(epoch from b.as_of) as cutoff')
+            ->get() as $row) {
+            $this->cutoffs[$row->country][$row->track][$row->edition] = (float) $row->cutoff;
+        }
+
+        $parameters = [$this->source, $this->asOf->format('Y-m-d H:i:s.uP')];
+        foreach (DB::cursor(<<<'SQL'
+            SELECT f.series_id, f.observation_id, f.revision_id, f.effective_month,
+                   f.country, f.track, f.role, f.family, f.experience, f.hours_band,
+                   f.region, f.city, f.age, f.education, f.sector, f.seniority,
+                   f.status, f.work_mode, f.company_size, f.benefits,
+                   extract(epoch from o.submitted_at) AS submitted,
+                   jsonb_object_agg(f.metric, f.amount::text) AS amounts,
+                   jsonb_object_agg(f.metric, true) FILTER (WHERE rolling.observation_id IS NOT NULL) AS prior_rolling,
+                   jsonb_object_agg(f.metric, true) FILTER (WHERE annual.observation_id IS NOT NULL) AS prior_annual
+            FROM metric_facts f
+            JOIN observations o ON o.id = f.observation_id AND o.current_revision_id = f.revision_id
+            LEFT JOIN publication_scores rolling ON rolling.observation_id = f.observation_id
+                AND rolling.revision_id = f.revision_id AND rolling.metric = f.metric AND rolling.edition = 0
+            LEFT JOIN publication_scores annual ON annual.observation_id = f.observation_id
+                AND annual.revision_id = f.revision_id AND annual.metric = f.metric
+                AND annual.edition = extract(year from f.effective_month)::int
+            WHERE f.source = ? AND o.submitted_at <= ?::timestamptz
+            GROUP BY f.series_id, f.observation_id, f.revision_id, f.effective_month,
+                f.country, f.track, f.role, f.family, f.experience, f.hours_band,
+                f.region, f.city, f.age, f.education, f.sector, f.seniority,
+                f.status, f.work_mode, f.company_size, f.benefits, o.submitted_at
+            ORDER BY f.effective_month DESC, f.series_id, f.observation_id
+            SQL, $parameters, false) as $row) {
+            $month = substr($row->effective_month, 0, 7);
+            $year = (int) substr($month, 0, 4);
+            $rolling = $month >= $this->calendar['from'] && $month <= $this->calendar['to'];
+            $annual = substr($month, 5) !== '12'
+                && $this->eligibleEdition($row->country, $row->track, $year, (float) $row->submitted);
+            if (! $rolling && ! $annual) {
+                continue;
+            }
+            $record = $this->record($row);
+            if ($record === null) {
+                continue;
+            }
+            if ($rolling) {
+                $input->add($record, 0, json_decode($row->prior_rolling ?? '{}', true, flags: JSON_THROW_ON_ERROR));
+            }
+            if ($annual) {
+                $input->add($record, $year, json_decode($row->prior_annual ?? '{}', true, flags: JSON_THROW_ON_ERROR));
+            }
+        }
+
+        // Count first manual contributions independently of classification,
+        // metric eligibility, later raises and the effective date of pay.
+        foreach (DB::cursor(<<<'SQL'
+            SELECT o.series_id, r.country, r.track,
+                extract(epoch from o.submitted_at) AS submitted,
+                to_char(o.submitted_at AT TIME ZONE 'Europe/Brussels', 'YYYY-MM') AS month
+            FROM observations o
+            JOIN revisions r ON r.id = o.current_revision_id
+            WHERE o.source = ? AND o.submitted_at <= ?::timestamptz AND o.is_initial
+            ORDER BY o.series_id
+            SQL, $parameters, false) as $row) {
+            $year = (int) substr($row->month, 0, 4);
+            if (substr($row->month, 5) !== '12'
+                && $this->eligibleEdition($row->country, $row->track, $year, (float) $row->submitted)) {
+                $key = implode('|', [$row->country, $row->track, $year]);
+                $input->submissions[$key][$row->series_id] = null;
+            }
+        }
+
+        return $input;
+    }
+
+    private function eligibleEdition(string $country, string $track, int $year, float $submitted): bool
+    {
+        return $year >= 1000 && $year <= $this->lastEdition
+            && $submitted <= ($this->cutoffs[$country][$track][$year] ?? INF);
+    }
+
+    private function record(object $row): ?PayRecord
+    {
+        $choices = $this->choices[$row->country] ?? null;
+        if ($choices === null || ! isset(ReleasePolicy::METRICS[$row->track])
+            || ($choices['role'][$row->role]['family'] ?? null) !== $row->family
+            || $row->role === 'other' || ! isset($choices['experience'][$row->experience])) {
+            return null;
+        }
+        $dimensions = [];
+        foreach (ReleasePolicy::FACETS as $name) {
+            $value = $row->{$name} ?? null;
+            if ($value !== null && isset($choices[$name][$value]) && ! in_array($value, ['withheld', 'country_only'], true)) {
+                $dimensions[$name] = $value;
+            }
+        }
+        $cities = $this->catalog['countries'][$row->country]['cities'];
+        if ($row->city !== null && ($cities[$row->city]['region'] ?? null) === $row->region) {
+            $dimensions['city'] = $row->city;
+        }
+
+        return new PayRecord(
+            $row->series_id, $row->observation_id, $row->revision_id, $row->country, $row->track, $dimensions,
+            json_decode($row->amounts, true, flags: JSON_THROW_ON_ERROR),
+            array_intersect_key(json_decode($row->benefits, true, flags: JSON_THROW_ON_ERROR), $choices['benefit']),
+        );
+    }
+}
