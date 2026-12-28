@@ -23,8 +23,7 @@ final class PayMapper
         RowProblem::require(in_array($basis, [null, 'gross', 'net', 'both'], true), 'salaryBasis', 'unknown_basis');
 
         $independent = $worker === 'freelancer' || $contract === 'freelance';
-        $payroll = in_array($worker, ['whiteCollar', 'blueCollar'], true)
-            || in_array($contract, ['permanent', 'fixedTerm', 'interim'], true);
+        $payroll = self::payrollEvidence($row);
         $businessSignal = $row['dayRate'] !== null || $row['clientDayBudget'] !== null || $row['agencyCutPercent'] !== null;
         $wage = $row['grossSalary'] !== null || $row['fixedGrossSalary'] !== null
             || $row['variableGrossSalary'] !== null || $row['netSalary'] !== null;
@@ -99,19 +98,28 @@ final class PayMapper
         return self::employee($candidate, $row, $version, $evidence, $country);
     }
 
+    public static function payrollEvidence(array $row): bool
+    {
+        return in_array($row['workerType'], ['whiteCollar', 'blueCollar'], true)
+            || in_array($row['contractType'], ['permanent', 'fixedTerm', 'interim'], true);
+    }
+
     private static function employee(Candidate $candidate, array $row, array $version, array $evidence, string $country): array
     {
         RowProblem::require(($version['weekly_hours'] ?? false) && $row['officialHours'] !== null,
             'officialHours', 'paid_hours_unknown');
-        RowProblem::require(isset($evidence['full_time_hours']), 'officialHours', 'full_time_norm_unknown');
+        RowProblem::require(isset($evidence['full_time_hours']) || ($version['allow_unknown_norm'] ?? false),
+            'officialHours', 'full_time_norm_unknown');
         $pay = [
             'track' => 'employee',
             'weekly_hours' => LegacyNumbers::quantity($row['officialHours'], 'officialHours', 168, true),
-            'full_time_hours' => LegacyNumbers::quantity($evidence['full_time_hours'], 'full_time_hours', 168, true),
             'status' => $country === 'BE'
                 ? (['whiteCollar' => 'white_collar', 'blueCollar' => 'blue_collar'][$row['workerType']] ?? null)
                 : (['permanent' => 'permanent', 'fixedTerm' => 'fixed_term', 'interim' => 'agency'][$row['contractType']] ?? null),
         ];
+        if (isset($evidence['full_time_hours'])) {
+            $pay['full_time_hours'] = LegacyNumbers::quantity($evidence['full_time_hours'], 'full_time_hours', 168, true);
+        }
 
         $grossField = $row['fixedGrossSalary'] !== null ? 'fixedGrossSalary' : 'grossSalary';
         $hasSalary = $row[$grossField] !== null;

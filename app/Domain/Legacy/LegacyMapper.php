@@ -6,6 +6,7 @@ namespace App\Domain\Legacy;
 
 use App\Domain\Entries\Compensation\Compensation;
 use App\Domain\Entries\Validation\EntryValidator;
+use App\Domain\Entries\Validation\LegacyPayrollGaps;
 use Carbon\CarbonImmutable;
 use Illuminate\Validation\ValidationException;
 
@@ -64,11 +65,14 @@ final readonly class LegacyMapper
             }
 
             $pay = PayMapper::map($candidate, $row, $version, $evidence, $country);
-            $profile = $this->profile($candidate, $row, $country, $version, $evidence);
+            $profile = $this->profile($candidate, $row, $country, $version, $evidence, $pay);
             $input = ['effective_month' => $month, 'country' => $country] + $profile + $pay;
             $input['benefits'] = $this->benefits->map($candidate, $row, $children, $version, $input);
 
-            $normalized = $this->validator->normalize($input, $this->cutoff->setTimezone('Europe/Brussels')->format('Y-m'));
+            $latestMonth = $this->cutoff->setTimezone('Europe/Brussels')->format('Y-m');
+            $normalized = $candidate->payrollGaps === null
+                ? $this->validator->normalize($input, $latestMonth)
+                : $this->validator->normalizeReviewedPayroll($input, $latestMonth, $candidate->payrollGaps);
             $candidate->preview = Compensation::calculate($normalized);
             foreach ($candidate->preview['warnings'] as $warning) {
                 $candidate->issue('validation', $warning);
@@ -86,6 +90,7 @@ final readonly class LegacyMapper
         }
 
         if ($candidate->disposition !== 'imported') {
+            $candidate->payrollGaps = null;
             $candidate->children = [];
             $candidate->reference = [];
             $candidate->preview = null;
@@ -106,7 +111,7 @@ final readonly class LegacyMapper
             throw new RowProblem('isManualEntry', 'non_manual', 'excluded');
         }
         $source = LegacyAliases::fold($row['source']);
-        $verified = in_array($source, ['website', 'manual', 'manual_entry', 'manual form', 'wagewatchers'], true)
+        $verified = in_array($source, ['website', 'manual', 'manual_entry', 'manual form', 'manual submission', 'wagewatchers'], true)
             || ($source === '' && ($evidence['manual_verified'] ?? false));
         RowProblem::require($row['isManualEntry'] === true && $verified && ! $row['url_present'] && ! $row['external_activity'],
             'source', 'provenance_conflict');
@@ -123,7 +128,36 @@ final readonly class LegacyMapper
         }
     }
 
-    private function profile(Candidate $candidate, array $row, string $country, array $version, array $evidence): array
+    /** Both exceptions require verified monthly fixed gross and a concrete employment relationship. */
+    private function payrollGaps(Candidate $candidate, array $row, array $version, array $pay, string $role): ?LegacyPayrollGaps
+    {
+        $normMissing = $pay['track'] === 'employee' && ! isset($pay['full_time_hours']);
+        $roleMissing = $role === 'other';
+        if (! $normMissing && ! $roleMissing) {
+            return null;
+        }
+
+        $eligible = $pay['track'] === 'employee' && isset($pay['gross'], $pay['weekly_hours'])
+            && ($pay['period'] ?? null) === 'month' && ($version['gross_period'] ?? null) === 'month'
+            && isset($version['gross_basis']) && ($version['weekly_hours'] ?? false)
+            && ($candidate->classification === 'verified' || PayMapper::payrollEvidence($row));
+        if ($normMissing) {
+            RowProblem::require($eligible && ($version['allow_unknown_norm'] ?? false), 'officialHours', 'full_time_norm_unknown');
+            $candidate->issue('officialHours', 'full_time_norm_unknown');
+        }
+        if ($roleMissing) {
+            RowProblem::require($eligible && ($version['allow_unmatched_role'] ?? false), 'jobTitle', 'role_unmatched');
+            $candidate->issue('jobTitle', 'role_unmatched');
+        }
+
+        return match (true) {
+            $normMissing && $roleMissing => LegacyPayrollGaps::Both,
+            $normMissing => LegacyPayrollGaps::Norm,
+            default => LegacyPayrollGaps::Role,
+        };
+    }
+
+    private function profile(Candidate $candidate, array $row, string $country, array $version, array $evidence, array $pay): array
     {
         $age = $row['age'];
         RowProblem::require($age === null || ($age >= 0 && $age <= 120), 'age', 'invalid_age', 'quarantined');
@@ -131,8 +165,8 @@ final readonly class LegacyMapper
         $years = $row['workExperience'];
         RowProblem::require(($version['experience_years'] ?? false) && $years !== null, 'workExperience', 'experience_unknown');
         RowProblem::require($years >= 0 && $years <= 110, 'workExperience', 'invalid_experience', 'quarantined');
-        $role = LegacyAliases::role($row['jobTitle']);
-        RowProblem::require($role !== null && $role !== 'other', 'jobTitle', 'role_unmatched');
+        $role = LegacyAliases::role($row['jobTitle']) ?? 'other';
+        $candidate->payrollGaps = $this->payrollGaps($candidate, $row, $version, $pay, $role);
 
         $education = LegacyAliases::education($row['education']);
         if ($row['degreeId'] !== null) {

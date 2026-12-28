@@ -13,7 +13,7 @@ final readonly class Conventions
     private const array VERSION_FLAGS = [
         'experience_years', 'month_from_submission', 'weekly_hours', 'hourly_wage',
         'provider_ex_vat', 'meal_face', 'eco_annual', 'commute_one_way', 'separate_leave_days',
-        'untyped_employee',
+        'untyped_employee', 'allow_unknown_norm', 'allow_unmatched_role',
     ];
 
     private const array ROW_FLAGS = ['adult', 'manual_verified', 'suppressed', 'fee_ex_vat'];

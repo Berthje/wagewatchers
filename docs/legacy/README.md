@@ -45,7 +45,7 @@ The manifest contains restricted aggregates, including small groups. It may reve
 
 ## Documented conventions
 
-No version number has an implicit meaning. Without an approved version, rows are held. Every convention must be justified by the source owner. The following **synthetic example** illustrates the input grammar only.
+No version number has an implicit meaning. **Rows from an unapproved version stay held.** Uncertain historical gross units remain unresolved until the source owner verifies the pay period and fixed-base meaning for that specific version. Neither a plausible amount nor the manual marker establishes the period. Every convention must be justified by the source owner. The following **synthetic example** illustrates the input grammar only.
 
 ```json
 {
@@ -57,6 +57,8 @@ No version number has an implicit meaning. Without an approved version, rows are
       "gross_period": "month",
       "gross_basis": "fixed",
       "weekly_hours": true,
+      "allow_unknown_norm": false,
+      "allow_unmatched_role": false,
       "net_basis": "unknown",
       "hourly_wage": true,
       "provider_ex_vat": true,
@@ -89,15 +91,30 @@ No version number has an implicit meaning. Without an approved version, rows are
 
 - **Version evidence** uses a positive numeric version key or `unversioned` for null versions. `reviewed_on` cannot be later than the cutoff. Optional declarations are `default_currency` of EUR, `separate_leave_days` and `untyped_employee`. The latter requires a verified historical wage contract and marks the classification as inferred. The experience field needs explicit years semantics.
 - **Row evidence** keys are original source IDs in the protected conventions file. A verified `effective_month` takes precedence over a documented submission-month proxy. The original UTC submission instant is retained. The `adult` flag can attest adulthood for a missing age. It cannot override an explicit minor age. `manual_verified` can corroborate an otherwise blank source marker with explicit manual status. It cannot override a source URL or external activity. `suppressed` creates a durable exclusion.
-- **Employees** need documented paid weekly hours and a separately verified `full_time_hours` for that individual. There is no national default. `gross_period` accepts month, year, four_weeks or week. `gross_basis` distinguishes fixed from fixed_plus_variable. A €4,000 total split into €3,500 fixed and €500 variable yields €3,500 base only. The variable period is recorded as excluded from this calculation. A contradictory split is held. An hourly wage requires separate confirmation of its unit. `net_basis` permits unknown or salary_only. A separate allowance alone establishes no bank-transfer inclusion. Unclear net never enters ordinary-net metrics.
+- **Employees** need documented paid weekly hours. By default a separately verified `full_time_hours` for that individual is required. There is no national default. `gross_period` accepts month, year, four_weeks or week. `gross_basis` distinguishes fixed from fixed_plus_variable. A €4,000 total split into €3,500 fixed and €500 variable yields €3,500 base only. The variable period is recorded as excluded from this calculation. A contradictory split is held. An hourly wage requires separate confirmation of its unit. `net_basis` permits unknown or salary_only. A separate allowance alone establishes no bank-transfer inclusion. Unclear net never enters ordinary-net metrics.
 - **Independent work** requires a verified individual or company track, an actual provider rate excluding VAT and a known hourly or daily unit. An agency budget alone is insufficient. Grant and payroll evidence together are held. Awards need an explicit monthly basis of net, gross or paid. A virtual gross amount cannot become salary. Students require verified hourly wages and gross or net basis. Professional fees require an explicit ex-VAT agreement and documented hourly rate or monthly retainer field. The pinned source has no dedicated per-case column.
 - **Benefits** require an exact reviewed key, compatible declaration, category, version, country, worker scope, payment field and unit. Known unit keys are `presence`, `option`, `eur_incremental_year`, `eur_per_voucher`, `eur_employer_private_month` and `eur_reimbursed_month`. No free-text amounts or percentage-only prices are activated. Confirmed duplicate disclosures create one economic line and separate origin records. Conflicts preserve a known presence only when it is consistent. Missing units and unknown definitions go to the child issue ledger. The importer never asserts a complete package.
+
+### Partial employee payroll
+
+Two independent version booleans default to false. Keep both disabled while historical units remain uncertain. Neither flag approves a version, supplies a missing pay basis, verifies weekly hours, overrides a contradiction or changes publication eligibility.
+
+Both require a reviewed monthly period, reconciled positive fixed gross, known paid weekly hours, and employee evidence from a structured payroll relationship or explicit row-level verification. Inferred employment, hourly wages, annual totals, net-only income, grants, invoices and professional fees do not qualify. All other source, age, status and provenance checks still apply.
+
+| Version option | Effect when explicitly approved |
+|---|---|
+| `allow_unknown_norm` | If the employer's full-time norm is missing, keep the reported weekly hours and actual monthly and annual gross. Store SQL null for the norm and hours band. Omit the FTE metric entirely. Record `full_time_norm_unknown` for review. A supplied invalid norm is rejected. |
+| `allow_unmatched_role` | If the title has no reviewed match, use `other` for role and family and record `role_unmatched` for review. Keep the title and all other free text out of the target and reports. The retained pay facts can support a future broad comparison only after an independent publication review. |
+
+If both details are missing, both approvals are required. The protected manifest counts imported rows with missing norms and unmatched roles separately. Its classified count excludes unmatched roles. Reconciliation checks weekly hours, nulls, roles, bands, projected metrics and monetary parity. Database constraints require linked manual origins and matching review issues in the same import transaction. The ordinary website, demo and correction validators still require the full-time norm and a private title for an unmatched role.
+
+The mapping version is `manual_snapshot_2`. Generate and review a new dry run whenever code or evidence changes. No website or demo release is opened by either flag.
 
 ## Retention and protected scope
 
 Each salary and benefit has an opaque, namespace-bound key derived from its table and original ID. The protected issue ledger records the applicable field, reason, severity, version and disposition. Analysts can resolve an opaque key only by re-evaluating the known source ID with the operator-held key. Original labels, precise ages, sensitive notes and unrelated personal context are never copied into this ledger.
 
-- **Manual provenance** requires an affirmative flag and a recognized website marker or documented evidence for a blank marker. Explicit non-manual entries are excluded. Ambiguous source signals and historically withheld records are held. A community label alone has no influence. No URLs are followed.
+- **Manual provenance** requires an affirmative flag and a recognized website marker or documented evidence for a blank marker. The exact marker `Manual submission` is recognized after Unicode, whitespace and case normalization. It still requires a positive manual flag and no URL or external activity. Explicit non-manual entries are excluded. Ambiguous source signals and historically withheld records are held. A community label alone has no influence. No URLs are followed.
 - **Ownership** records only missing, expired, unknown-expiry, unverified or excluded status. The query returns a presence boolean for an old token. It never retrieves the token itself. No exchange is enabled without an approved verifier and founder-controlled test record. Exchangeable count remains zero.
 - **Other tables** retain aggregate accounting only for discussions, administrators, feedback, abuse reports, newsletters, historical rates and place reference data. No personal contacts, passwords, IP addresses, message bodies, URLs or location coordinates are imported. Degree and benefit crosswalks use only the permitted dimensions. Legacy city names map through reviewed country and region aliases. Unresolved locations are coarsened.
 - **Money** remains EUR. PostgreSQL real values are read as round-trip numeric text. The report records rounding frequency and maximum absolute adjustment. An unverified currency, period or pay relationship blocks the affected comparison. Unresolved optional items can be reported separately while an identifiable base remains usable.

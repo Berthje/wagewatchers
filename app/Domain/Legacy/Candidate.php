@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\Legacy;
 
+use App\Domain\Entries\Validation\LegacyPayrollGaps;
+
 /** In-memory only. Values and raw evidence are deliberately absent from the issue ledger. */
 final class Candidate
 {
@@ -16,6 +18,8 @@ final class Candidate
     public ?string $monthEvidence = null;
 
     public ?string $classification = null;
+
+    public ?LegacyPayrollGaps $payrollGaps = null;
 
     public array $issues = [];
 

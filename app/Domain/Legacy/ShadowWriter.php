@@ -91,7 +91,9 @@ final readonly class ShadowWriter
                 continue;
             }
 
-            $entry = $this->entries->save($candidate->preview['input'], 'legacy');
+            $entry = $candidate->payrollGaps === null
+                ? $this->entries->save($candidate->preview['input'], 'legacy')
+                : $this->entries->saveReviewedPayroll($candidate->preview['input'], $candidate->payrollGaps);
             LegacyFailure::unless(Arr::only($entry, array_keys($candidate->preview)) === $candidate->preview, 'preview_changed');
             DB::table('observations')->where('id', $entry['observation_id'])->where('source', 'legacy')
                 ->update(['submitted_at' => $candidate->submittedAt]);

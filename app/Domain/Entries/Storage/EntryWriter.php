@@ -133,13 +133,14 @@ final class EntryWriter
         }
         DB::table('derived_amounts')->insert($derived);
 
-        // Owners retain the private calculation even if their role is unmatched.
-        if ($input['role'] === 'other') {
+        // Only a reviewed legacy payroll may use an unmatched role without a
+        // title. Ordinary submissions with a private title stay outside facts.
+        if ($input['role'] === 'other' && ($observation->source !== 'legacy' || isset($input['raw_title']))) {
             return;
         }
 
         $hours = null;
-        if ($input['track'] === 'employee') {
+        if ($input['track'] === 'employee' && isset($input['full_time_hours'])) {
             $hours = BigDecimal::of($input['weekly_hours'])->isLessThan($input['full_time_hours'])
                 ? 'part_time' : 'full_time';
         }

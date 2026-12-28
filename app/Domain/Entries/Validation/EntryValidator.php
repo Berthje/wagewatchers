@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Domain\Entries\Validation;
 
 use App\Domain\Entries\Catalog;
+use App\Domain\Entries\Models\PrivateContext;
+use App\Domain\Entries\Models\PrivateDetails;
 use App\Domain\Entries\Packs\LaunchPack;
 use Brick\Math\BigDecimal;
 use Illuminate\Support\Arr;
@@ -14,6 +16,27 @@ final class EntryValidator
     /** No database, session or remote lookups are needed to validate a draft. */
     public function normalize(array $input, string $latestMonth): array
     {
+        return $this->parse($input, $latestMonth, null);
+    }
+
+    /** A reviewed monthly payroll gap never relaxes ordinary form validation. */
+    public function normalizeReviewedPayroll(array $input, string $latestMonth, LegacyPayrollGaps $gaps): array
+    {
+        if (array_intersect_key($input, array_flip([...PrivateDetails::FIELDS, ...PrivateContext::FIELDS])) !== []) {
+            EntryErrors::fail('input', 'unknown');
+        }
+        $normalized = $this->parse($input, $latestMonth, $gaps);
+        if ($normalized['track'] !== 'employee' || ! isset($normalized['gross']) || $normalized['period'] !== 'month'
+            || $gaps->missingRole() !== ($normalized['role'] === 'other')
+            || $gaps->missingNorm() === isset($normalized['full_time_hours'])) {
+            EntryErrors::fail('input', 'unknown');
+        }
+
+        return $normalized;
+    }
+
+    private function parse(array $input, string $latestMonth, ?LegacyPayrollGaps $gaps): array
+    {
         $fields = new Fields($input);
         $catalog = Catalog::options();
         $country = $fields->choice('country', $catalog['countries'], true);
@@ -22,7 +45,7 @@ final class EntryValidator
         $places = $catalog['countries'][$country] ?? [];
 
         $role = $fields->choice('role', $catalog['roles'], true);
-        $fields->text('raw_title', 120, $role === 'other');
+        $fields->text('raw_title', 120, $role === 'other' && ! $gaps?->missingRole());
         foreach (['experience', 'age', 'education'] as $name) {
             $fields->choice($name, $catalog[$name], true);
         }
@@ -54,7 +77,7 @@ final class EntryValidator
         $this->privateContext($fields, $track);
 
         match ($track) {
-            'employee' => $this->employee($fields, $catalog),
+            'employee' => $this->employee($fields, $catalog, $gaps),
             'freelance_sole_trader', 'freelance_company' => $this->business($fields, $catalog, $pack, $track),
             'stipend_fellowship' => $this->award($fields, $catalog),
             'regulated_fee' => $this->fee($fields, $catalog),
@@ -100,12 +123,12 @@ final class EntryValidator
         }
     }
 
-    private function employee(Fields $fields, array $catalog): void
+    private function employee(Fields $fields, array $catalog, ?LegacyPayrollGaps $gaps): void
     {
         $gross = $fields->money('gross', positive: true);
         $fields->choice('period', $catalog['period'], $gross !== null);
         $fields->quantity('weekly_hours', 168, required: true, positive: true);
-        $fields->quantity('full_time_hours', 168, required: true, positive: true);
+        $fields->quantity('full_time_hours', 168, required: ! $gaps?->missingNorm(), positive: true);
         $basis = $fields->choice('net_basis', $catalog['net_basis']);
         $identified = in_array($basis, ['salary_only', 'deposit'], true);
         $amount = $fields->money('net_amount', required: $identified, positive: true);

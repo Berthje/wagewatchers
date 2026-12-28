@@ -45,8 +45,8 @@ final class Compensation
     {
         $input = $result->input;
         $hours = BigDecimal::of($input['weekly_hours']);
-        $norm = BigDecimal::of($input['full_time_hours']);
-        if ($hours->isGreaterThan($norm) || $norm->isGreaterThan(60)) {
+        $norm = isset($input['full_time_hours']) ? BigDecimal::of($input['full_time_hours']) : null;
+        if ($hours->isGreaterThan(60) || ($norm !== null && ($hours->isGreaterThan($norm) || $norm->isGreaterThan(60)))) {
             $result->warn('check_hours');
         }
 
@@ -62,7 +62,9 @@ final class Compensation
             });
             $result->metric('gross_month', $annual, 12);
             $result->metric('gross_year', $annual);
-            $result->metric('gross_fte_month', $annual->multipliedBy($norm), $hours->multipliedBy(12));
+            if ($norm !== null) {
+                $result->metric('gross_fte_month', $annual->multipliedBy($norm), $hours->multipliedBy(12));
+            }
 
             if ($input['period'] === 'month' && $base->isGreaterThanOrEqualTo(20000)) {
                 $result->warn('check_monthly_pay');

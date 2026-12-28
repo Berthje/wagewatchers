@@ -12,6 +12,7 @@ use App\Domain\Entries\Storage\EntryHistory;
 use App\Domain\Entries\Storage\EntryWriter;
 use App\Domain\Entries\Validation\EntryErrors;
 use App\Domain\Entries\Validation\EntryValidator;
+use App\Domain\Entries\Validation\LegacyPayrollGaps;
 use App\Domain\Publications\ReleaseService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -59,7 +60,28 @@ final readonly class EntryService
             EntryErrors::fail('expected_revision', 'stale');
         }
 
-        $result = $this->preview($input);
+        return $this->store($this->preview($input), $source, $seriesId, $observationId, $expectedRevision);
+    }
+
+    /** Only for a locked legacy batch that also writes the linked origin and issue rows. */
+    public function saveReviewedPayroll(#[SensitiveParameter] array $input, LegacyPayrollGaps $gaps): array
+    {
+        if (! app()->runningInConsole() || DB::transactionLevel() === 0
+            || config('legacy.enabled') !== true || config('legacy.allow_shadow_writes') !== true) {
+            EntryErrors::fail('source', 'unknown');
+        }
+        $normalized = $this->validator->normalizeReviewedPayroll($input, now('Europe/Brussels')->format('Y-m'), $gaps);
+
+        return $this->store(Compensation::calculate($normalized), 'legacy', null, null, null);
+    }
+
+    private function store(
+        #[SensitiveParameter] array $result,
+        string $source,
+        ?string $seriesId,
+        ?string $observationId,
+        ?int $expectedRevision,
+    ): array {
         $month = $result['input']['effective_month'].'-01';
 
         return DB::transaction(function () use ($result, $month, $source, $seriesId, $observationId, $expectedRevision): array {

@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\File;
 /** Build a deterministic, private manifest from the very same map used at apply. */
 final readonly class LegacyPlan
 {
-    public const string VERSION = 'manual_snapshot_1';
+    public const string VERSION = 'manual_snapshot_2';
 
     public array $manifest;
 
@@ -34,7 +34,10 @@ final readonly class LegacyPlan
         $actions = array_fill_keys(['imported', 'held', 'quarantined', 'excluded', 'suppressed'], 0);
         $children = array_fill_keys(['mapped', 'merged', 'held', 'excluded'], 0);
         $owners = array_fill_keys(['missing', 'expired', 'unknown_expiry', 'unverified', 'excluded', 'exchangeable'], 0);
-        $eligible = ['source' => count($source->parents), 'manual' => 0, 'classified' => 0, 'comparable' => 0, 'complete_tc' => 0, 'published' => 0];
+        $eligible = [
+            'source' => count($source->parents), 'manual' => 0, 'classified' => 0,
+            'unmatched_role' => 0, 'unknown_norm' => 0, 'comparable' => 0, 'complete_tc' => 0, 'published' => 0,
+        ];
         $measures = [];
         $parity = new Parity;
 
@@ -45,8 +48,10 @@ final readonly class LegacyPlan
             $actions[$candidate->disposition]++;
             $owners[$candidate->ownership]++;
             $eligible['manual'] += (int) ($candidate->manual === 'manual');
-            $eligible['classified'] += (int) ($candidate->preview !== null);
             if ($candidate->preview !== null) {
+                $eligible['classified'] += (int) ($candidate->preview['input']['role'] !== 'other');
+                $eligible['unmatched_role'] += (int) $candidate->payrollGaps?->missingRole();
+                $eligible['unknown_norm'] += (int) $candidate->payrollGaps?->missingNorm();
                 $eligible['comparable'] += (int) ($candidate->reference !== []);
                 $eligible['complete_tc'] += (int) isset($candidate->preview['metrics']['tc_year']);
                 $parity->add($candidate, Parity::canonicalPay($candidate->preview['input']));

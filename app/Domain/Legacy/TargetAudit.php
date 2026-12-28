@@ -39,6 +39,7 @@ final readonly class TargetAudit
                 AND (SELECT COUNT(*) FROM revisions) = owned.n
                 AND NOT EXISTS (SELECT 1 FROM observations WHERE source <> 'legacy')
                 AND NOT EXISTS (SELECT 1 FROM revisions WHERE revision <> 1)
+                AND NOT EXISTS (SELECT 1 FROM entry_private_details)
                 AND NOT EXISTS (SELECT 1 FROM entry_private_context)
                 AND NOT EXISTS (SELECT 1 FROM publication_batches)
                 AND NOT EXISTS (SELECT 1 FROM submission_consents)
@@ -64,10 +65,16 @@ final readonly class TargetAudit
             SELECT o.id AS observation_id, o.series_id, r.id AS revision_id, r.revision, o.source,
                 to_char(o.submitted_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS submitted_at,
                 to_char(o.effective_month, 'YYYY-MM') AS effective_month, r.track, r.country, r.currency,
-                e.period, e.gross::text, m.basis AS net_basis, m.net::text AS net_amount,
+                p.role, e.period, e.gross::text, e.weekly_hours::text, e.full_time_hours::text,
+                m.basis AS net_basis, m.net::text AS net_amount,
                 coalesce(b.rate, f.rate, s.rate)::text AS rate, coalesce(b.rate_unit, f.rate_unit) AS rate_unit,
                 a.award::text, coalesce(a.basis, s.basis) AS basis,
                 (SELECT jsonb_object_agg(metric, amount::text) FROM metric_facts WHERE observation_id = o.id) AS facts,
+                NOT EXISTS (SELECT 1 FROM metric_facts f WHERE f.observation_id = o.id
+                    AND (f.role <> p.role OR f.family <> p.family OR f.hours_band IS DISTINCT FROM
+                        CASE WHEN e.full_time_hours IS NULL THEN NULL
+                            WHEN e.weekly_hours < e.full_time_hours THEN 'part_time' ELSE 'full_time' END)
+                ) AS dimensions_match,
                 (SELECT jsonb_object_agg(component, present) FROM components WHERE revision_id = r.id) AS benefits,
                 jsonb_build_array(to_jsonb(t), to_jsonb(o), to_jsonb(r), to_jsonb(p), to_jsonb(e), to_jsonb(m),
                     to_jsonb(b), to_jsonb(s), to_jsonb(f), to_jsonb(a), to_jsonb(d), to_jsonb(k),
@@ -170,6 +177,9 @@ final readonly class TargetAudit
         LegacyFailure::unless($target->track === $input['track'] && $target->country === $input['country']
             && $target->effective_month === $input['effective_month'] && $target->submitted_at === $candidate->submittedAt
             && $target->source === 'legacy' && $target->revision === 1 && $target->currency === 'EUR', 'origin_basis_mismatch');
+        LegacyFailure::unless($target->role === $input['role'] && $target->dimensions_match
+            && $target->weekly_hours === ($input['weekly_hours'] ?? null)
+            && $target->full_time_hours === ($input['full_time_hours'] ?? null), 'payroll_context_mismatch');
 
         $parity->add($candidate, Parity::canonicalPay((array) $target));
         $metrics = json_decode($target->facts ?? '{}', true, flags: JSON_THROW_ON_ERROR);
