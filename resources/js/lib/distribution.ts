@@ -38,13 +38,18 @@ export function profile(data: Summary) {
         const a = slopes[i], b = slopes[i + 1]
         return Math.max(0, (1-r)*a + r*b + 6*r*(1-r)*(secants[i] - (a+b)/2))
     }
-    const samples = Array.from({ length: 72 }, (_, i) => density((i + .5) / 72))
-    const height = Math.max(...samples, density(x(p50)))
+    // Soften the joins of the interpolated segments. Keep the rounded
+    // percentile positions and their labels independent of the drawing.
+    const kernel = [1, 6, 15, 20, 15, 6, 1]
+    const smooth = (u: number) => kernel.reduce((value, k, i) =>
+        value + k * density(Math.max(0, Math.min(1, u + (i - 3) / 72))), 0) / 64
+    const samples = Array.from({ length: 72 }, (_, i) => smooth((i + .5) / 72))
+    const height = Math.max(...samples, ...ticks.map(tick => smooth(tick.x)))
     const bars = samples.map((value, i) => ({
         x: i * 10 + 1.2,
         h: Math.max(2, Number((value / height * 200).toFixed(2))),
     }))
-    const peak = (amount: number) => Math.min(1, density(x(amount)) / height)
+    const peak = (amount: number) => Math.min(1, smooth(x(amount)) / height)
     const cramped = Math.min(x(p50) - x(p25), x(p75) - x(p50)) < .119 || x(p25) < .15 || x(p75) > .85
     return { low, high, ticks, bars, peak, cramped }
 }

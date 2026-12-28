@@ -33,6 +33,12 @@ describe('published curves', () => {
         expect(graph.bars).toHaveLength(72)
         expect(graph.ticks.map(t => t.amount)).toEqual([2500,3200,3750,4400,5200])
         expect(graph.bars.every(b => b.h > 0 && b.h <= 200)).toBe(true)
+        for (const tick of graph.ticks) {
+            expect(tick.amount).toBe(base[tick.key])
+            expect(graph.peak(tick.amount)).toBeGreaterThan(0)
+            expect(graph.peak(tick.amount)).toBeLessThanOrEqual(1)
+            expect(tick.x).toBeCloseTo((tick.amount - graph.low) / (graph.high - graph.low))
+        }
         const inner = profile({...base,p10:null,p90:null})!
         expect(inner.ticks.map(t => t.key)).toEqual(['p25','p50','p75'])
     })
