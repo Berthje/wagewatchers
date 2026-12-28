@@ -64,7 +64,22 @@ final readonly class LegacyMapper
                 $candidate->issue('createdAt', 'submission_month_proxy', 'info');
             }
 
+            $context = $evidence['payroll_context'] ?? null;
+            RowProblem::require($context !== null || ! ($version['require_salary_review'] ?? false),
+                'workerType', 'payroll_context_unreviewed');
+            if ($context !== null && $context !== 'salary') {
+                throw new RowProblem('workerType', $context);
+            }
+
             $pay = PayMapper::map($candidate, $row, $version, $evidence, $country);
+            if ($context === 'salary') {
+                RowProblem::require($pay['track'] === 'employee' && ($pay['period'] ?? null) === 'month'
+                    && isset($pay['gross'], $pay['weekly_hours']) && ($version['weekly_hours'] ?? false)
+                    && ! in_array($row['workerType'], ['intern', 'phdResearcher'], true)
+                    && $row['contractType'] !== 'internship' && $row['virtualGrossSalary'] === null,
+                    'workerType', 'relationship_conflict');
+                $candidate->issue('workerType', 'payroll_context_reviewed');
+            }
             $profile = $this->profile($candidate, $row, $country, $version, $evidence, $pay);
             $input = ['effective_month' => $month, 'country' => $country] + $profile + $pay;
             $input['benefits'] = $this->benefits->map($candidate, $row, $children, $version, $input);
@@ -140,7 +155,8 @@ final readonly class LegacyMapper
         $eligible = $pay['track'] === 'employee' && isset($pay['gross'], $pay['weekly_hours'])
             && ($pay['period'] ?? null) === 'month' && ($version['gross_period'] ?? null) === 'month'
             && isset($version['gross_basis']) && ($version['weekly_hours'] ?? false)
-            && ($candidate->classification === 'verified' || PayMapper::payrollEvidence($row));
+            && ($candidate->classification === 'verified' || PayMapper::payrollEvidence($row)
+                || ($candidate->classification === 'inferred' && isset($candidate->issues['workerType|payroll_context_reviewed'])));
         if ($normMissing) {
             RowProblem::require($eligible && ($version['allow_unknown_norm'] ?? false), 'officialHours', 'full_time_norm_unknown');
             $candidate->issue('officialHours', 'full_time_norm_unknown');
@@ -165,10 +181,13 @@ final readonly class LegacyMapper
         $years = $row['workExperience'];
         RowProblem::require(($version['experience_years'] ?? false) && $years !== null, 'workExperience', 'experience_unknown');
         RowProblem::require($years >= 0 && $years <= 110, 'workExperience', 'invalid_experience', 'quarantined');
-        $role = LegacyAliases::role($row['jobTitle']) ?? 'other';
+        $facets = ReportedFacets::map($row, $country);
+        $role = $facets['role'] ?? 'other';
         $candidate->payrollGaps = $this->payrollGaps($candidate, $row, $version, $pay, $role);
 
-        $education = LegacyAliases::education($row['education']);
+        // An explicitly withheld level must remain withheld even if a linked
+        // degree could otherwise have supplied the missing level.
+        $education = $facets['education'] ?? LegacyAliases::education($row['education']);
         if ($row['degreeId'] !== null) {
             $degree = $this->source->degrees[$row['degreeId']] ?? null;
             $level = match ($degree['level'] ?? null) {
@@ -187,17 +206,14 @@ final readonly class LegacyMapper
 
         $profile = [
             'role' => $role,
-            'age' => match (true) {
-                $age === null => 'withheld', $age < 25 => 'under_25', $age < 35 => '25_34',
-                $age < 45 => '35_44', $age < 55 => '45_54', default => '55_plus',
-            },
+            'age' => $facets['age'] ?? 'withheld',
             'experience' => match (true) {
                 $years < 3 => '0_2', $years < 6 => '3_5', $years < 11 => '6_10', default => '11_plus',
             },
             'education' => $education ?? 'withheld',
-            'region' => 'country_only',
-            'sector' => LegacyAliases::sector($row['sector']),
-            'company_size' => LegacyAliases::size($row['employeeCount']),
+            'region' => $facets['region'] ?? 'country_only',
+            'sector' => $facets['sector'] ?? null,
+            'company_size' => $facets['company_size'] ?? null,
         ];
 
         foreach (['employeeCount' => 'company_size', 'sector' => 'sector'] as $from => $to) {
@@ -205,18 +221,15 @@ final readonly class LegacyMapper
                 $candidate->issue($from, 'optional_alias_unmatched');
             }
         }
-        if (in_array($row['locationGranularity'], ['province', 'city'], true)) {
-            $region = LegacyAliases::region($country, $row['workProvince']);
-            if ($region !== null) {
-                $profile['region'] = $region;
-            } else {
-                $candidate->issue('workProvince', 'region_unresolved');
-            }
-            if ($row['locationGranularity'] === 'city') {
-                $profile['city'] = LegacyAliases::city($country, $profile['region'], $row['workCity']);
-                if ($profile['city'] === null) {
-                    $candidate->issue('workCity', 'city_coarsened');
-                }
+        if (in_array($row['locationGranularity'], ['province', 'city'], true) && ! isset($facets['region'])) {
+            $candidate->issue('workProvince', 'region_unresolved');
+        }
+        // A city label can establish a broad region for older records. Only
+        // an explicit city choice permits the more precise catalogue key.
+        if ($row['locationGranularity'] === 'city') {
+            $profile['city'] = LegacyAliases::city($country, $profile['region'], $row['workCity']);
+            if ($profile['city'] === null) {
+                $candidate->issue('workCity', 'city_coarsened');
             }
         }
 

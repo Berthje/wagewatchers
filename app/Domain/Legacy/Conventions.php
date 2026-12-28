@@ -13,7 +13,7 @@ final readonly class Conventions
     private const array VERSION_FLAGS = [
         'experience_years', 'month_from_submission', 'weekly_hours', 'hourly_wage',
         'provider_ex_vat', 'meal_face', 'eco_annual', 'commute_one_way', 'separate_leave_days',
-        'untyped_employee', 'allow_unknown_norm', 'allow_unmatched_role',
+        'untyped_employee', 'allow_unknown_norm', 'allow_unmatched_role', 'require_salary_review',
     ];
 
     private const array ROW_FLAGS = ['adult', 'manual_verified', 'suppressed', 'fee_ex_vat'];
@@ -47,9 +47,13 @@ final readonly class Conventions
         }
         foreach ($this->rows as $id => $row) {
             self::valid(is_int($id) && $id > 0);
-            self::allow($row, [...self::ROW_FLAGS, 'full_time_hours', 'track', 'effective_month', 'legal_form', 'student_basis', 'fee_unit']);
+            self::allow($row, [...self::ROW_FLAGS, 'full_time_hours', 'track', 'effective_month', 'legal_form', 'student_basis', 'fee_unit', 'payroll_context']);
             self::flags($row, self::ROW_FLAGS);
             self::choice($row, 'track', array_keys(Choices::GROUPS['tracks']));
+            self::choice($row, 'payroll_context', [
+                'salary', 'relationship_conflict', 'pay_period_conflict', 'hours_unresolved',
+                'gross_unresolved', 'employer_unresolved', 'currency_unresolved',
+            ]);
             self::choice($row, 'student_basis', ['gross', 'net']);
             self::choice($row, 'fee_unit', ['hour', 'month']);
             foreach (['full_time_hours' => '/\A[0-9]{1,3}(?:\.[0-9]{1,2})?\z/',
@@ -72,6 +76,26 @@ final readonly class Conventions
                 self::valid(in_array($country, LaunchPack::COUNTRIES, true));
                 $definition = LaunchPack::definitions($country)[$rule['component']] ?? null;
                 self::valid($definition !== null);
+                self::valid($rule['category'] === match ($rule['component']) {
+                    'pension' => 'retirement',
+                    'insurance' => 'insurance',
+                    'equity' => 'equity',
+                    'employer_bike', 'company_car', 'mobility_budget', 'commute' => 'mobility',
+                    default => 'cash',
+                });
+                if ($rule['unit'] === 'selected') {
+                    self::valid($rule['field'] === 'present'
+                        && in_array($rule['type'], ['boolean', 'amount'], true)
+                        && ! isset(BenefitMapper::MIRRORS[$key]));
+
+                    continue;
+                }
+                if ($rule['unit'] === 'mirror') {
+                    self::valid($country === 'BE' && $rule['field'] === 'present'
+                        && (BenefitMapper::MIRRORS[$key] ?? null) === [$rule['component'], $rule['type']]);
+
+                    continue;
+                }
                 $kind = $rule['field'] === 'present' ? 'boolean' : ($definition[3][$rule['field']][0] ?? null);
                 self::valid($kind === match ($rule['type']) {
                     'amount' => 'money',
@@ -88,13 +112,6 @@ final readonly class Conventions
                     default => null,
                 };
                 self::valid($rule['unit'] === $unit && $unit !== null);
-                self::valid($rule['category'] === match ($rule['component']) {
-                    'pension' => 'retirement',
-                    'insurance' => 'insurance',
-                    'equity' => 'equity',
-                    'employer_bike', 'company_car', 'mobility_budget', 'commute' => 'mobility',
-                    default => 'cash',
-                });
             }
         }
     }

@@ -56,7 +56,6 @@ final class OutlierScorer
     private function keys(PayRecord $row, string $basis, bool $indexing): iterable
     {
         $d = $row->dimensions;
-        $role = $d['role'];
         $experience = array_search($d['experience'], ReleasePolicy::EXPERIENCE, true);
         $bands = [$d['hours_band'] ?? '-'];
         if ($basis === 'gross_fte_month') {
@@ -64,8 +63,18 @@ final class OutlierScorer
         }
 
         foreach ($bands as $band) {
-            $prefix = implode('|', [$row->country, $row->track, $basis, $band, $d['family']]);
+            $root = implode('|', [$row->country, $row->track, $basis, $band]);
             $suffix = $band === '*' ? '_fte' : '';
+            $classified = isset($d['role'], $d['family']);
+            if ($indexing || ! $classified) {
+                yield 'country_experience'.$suffix => "$root|*|experience|$experience";
+                yield 'country'.$suffix => "$root|*";
+            }
+            if (! $classified) {
+                continue;
+            }
+            $role = $d['role'];
+            $prefix = $root.'|'.$d['family'];
             yield 'role_experience'.$suffix => "$prefix|role|$role|$experience";
             yield 'family_experience'.$suffix => "$prefix|experience|$experience";
             // A band contributes to its own and immediately adjacent windows.

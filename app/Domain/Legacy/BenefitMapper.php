@@ -11,6 +11,14 @@ use Carbon\CarbonImmutable;
 /** Resolve child identity, scope and units before merging redundant disclosures. */
 final readonly class BenefitMapper
 {
+    /** Reviewed BE child keys that copy an existing parent column verbatim. */
+    public const array MIRRORS = [
+        'mealVouchers' => ['meal_vouchers', 'amount'],
+        'ecoCheques' => ['eco_vouchers', 'amount'],
+        'thirteenthMonth' => ['year_end', 'enum'],
+        'groupInsurance' => ['pension', 'boolean'],
+    ];
+
     public function __construct(
         private LegacyEnvironment $env,
         private Conventions $policy,
@@ -37,8 +45,8 @@ final readonly class BenefitMapper
         foreach ($children as $child) {
             try {
                 RowProblem::require($input['track'] === 'employee', 'workerType', 'child_track_mismatch');
-                [$code, $fields] = $this->resolve($child, $row, $input['country']);
-                $groups[$code][] = [$child, $fields];
+                [$code, $fields, $mismatch] = $this->resolve($child, $row, $input['country'], $answers);
+                $groups[$code][] = [$child, $fields, $mismatch];
             } catch (RowProblem $problem) {
                 $candidate->children[] = $this->child($child, 'held', $problem->reason);
             }
@@ -48,7 +56,10 @@ final readonly class BenefitMapper
             $line = $answers[$code] ?? [];
             $conflicts = [];
             $merged = [];
-            foreach ($items as [$child, $fields]) {
+            foreach ($items as [$child, $fields, $mismatch]) {
+                if ($mismatch) {
+                    $conflicts['mirror'] = true;
+                }
                 $duplicate = true;
                 foreach ($fields as $field => $value) {
                     if (isset($line[$field]) && $line[$field] !== $value) {
@@ -72,7 +83,7 @@ final readonly class BenefitMapper
                 if (isset($conflicts['present'])) {
                     unset($answers[$code]);
                 } else {
-                    $answers[$code] = ['present' => true];
+                    $answers[$code] = ['present' => $line['present']];
                 }
 
                 continue;
@@ -138,7 +149,8 @@ final readonly class BenefitMapper
         return $answers;
     }
 
-    private function resolve(array $child, array $row, string $country): array
+    /** @return array{string, array, bool} Component, canonical fields and any mirror disagreement. */
+    private function resolve(array $child, array $row, string $country, array $answers): array
     {
         $key = $child['benefitKey'];
         $definitions = $this->source->definitions[$key] ?? [];
@@ -161,26 +173,73 @@ final readonly class BenefitMapper
         $text = $child['valueText'];
         $code = $rule['component'];
         $field = $rule['field'];
+        if ($rule['unit'] === 'selected') {
+            return [$code, ['present' => $this->selected($child, $rule['type'])], false];
+        }
+
         RowProblem::require(($number === null) !== ($text === null), 'valueNumeric', 'ambiguous_child_value');
+        if ($rule['unit'] === 'mirror') {
+            RowProblem::require($child['currency'] === 'EUR', 'currency', 'child_currency_or_amount_unknown');
+            RowProblem::require(isset($answers[$code]['present']), 'benefitKey', 'missing_canonical_benefit');
+            if ($rule['type'] === 'amount') {
+                RowProblem::require($number !== null, 'valueNumeric', 'mirror_amount_required');
+                LegacyNumbers::decimal($number, 'valueNumeric');
+                // Never compare rounded amounts. The source may contain two
+                // distinct values that round to the same cent.
+                $value = BigDecimal::of($number);
+                $same = $value->isEqualTo($row[$key]);
+                $presence = $same ? $answers[$code]['present'] : $value->isPositive();
+            } else {
+                $presence = LegacyAliases::boolean($text);
+                RowProblem::require($presence !== null, 'valueText', 'boolean_unresolved');
+                $same = $text === $row[$key];
+            }
+
+            return [$code, ['present' => $presence], ! $same];
+        }
 
         if ($rule['type'] === 'boolean') {
             $presence = LegacyAliases::boolean($number ?? $text);
             RowProblem::require($presence !== null && $child['currency'] === null, 'valueText', 'boolean_unresolved');
 
-            return [$code, ['present' => $presence]];
+            return [$code, ['present' => $presence], false];
         }
         if ($rule['type'] === 'enum') {
             $choices = LaunchPack::definitions($country)[$code][3][$field][2];
             RowProblem::require($text !== null && isset($choices[$text]) && $child['currency'] === null, 'valueText', 'option_unresolved');
 
-            return [$code, ['present' => true, $field => $text]];
+            return [$code, ['present' => true, $field => $text], false];
         }
 
         RowProblem::require($child['currency'] === 'EUR' && $number !== null, 'currency', 'child_currency_or_amount_unknown');
         $value = LegacyNumbers::decimal($number, 'valueNumeric');
         RowProblem::require($value !== '0.00', 'valueNumeric', 'child_presence_unknown');
 
-        return [$code, ['present' => true, $field => $value]];
+        return [$code, ['present' => true, $field => $value], false];
+    }
+
+    /** The checked-box form writes EUR even when the answer has no amount. */
+    private function selected(array $child, string $type): bool
+    {
+        RowProblem::require($child['currency'] === 'EUR', 'currency', 'child_currency_or_amount_unknown');
+        $number = $child['valueNumeric'];
+        $text = $child['valueText'];
+        RowProblem::require($number === null || $text === null, 'valueNumeric', 'ambiguous_child_value');
+        if ($text !== null) {
+            $presence = LegacyAliases::boolean($text);
+            RowProblem::require($presence !== null, 'valueText', 'boolean_unresolved');
+
+            return $presence;
+        }
+        if ($number === null) {
+            return true;
+        }
+        LegacyNumbers::decimal($number, 'valueNumeric');
+        $value = BigDecimal::of($number);
+        RowProblem::require($type === 'amount' || $value->isZero() || $value->isEqualTo(1),
+            'valueNumeric', 'boolean_unresolved');
+
+        return $value->isPositive();
     }
 
     private function consistentVoucher(array $line): bool

@@ -57,13 +57,13 @@ final class FactReader
                    jsonb_object_agg(f.metric, true) FILTER (WHERE rolling.observation_id IS NOT NULL) AS prior_rolling,
                    jsonb_object_agg(f.metric, true) FILTER (WHERE annual.observation_id IS NOT NULL) AS prior_annual
             FROM metric_facts f
-            JOIN observations o ON o.id = f.observation_id AND o.current_revision_id = f.revision_id
+            JOIN publication_inputs o ON o.id = f.observation_id AND o.current_revision_id = f.revision_id
             LEFT JOIN publication_scores rolling ON rolling.observation_id = f.observation_id
                 AND rolling.revision_id = f.revision_id AND rolling.metric = f.metric AND rolling.edition = 0
             LEFT JOIN publication_scores annual ON annual.observation_id = f.observation_id
                 AND annual.revision_id = f.revision_id AND annual.metric = f.metric
                 AND annual.edition = extract(year from f.effective_month)::int
-            WHERE f.source = ? AND o.submitted_at <= ?::timestamptz
+            WHERE o.source = ? AND o.submitted_at <= ?::timestamptz
             GROUP BY f.series_id, f.observation_id, f.revision_id, f.effective_month,
                 f.country, f.track, f.role, f.family, f.experience, f.hours_band,
                 f.region, f.city, f.age, f.education, f.sector, f.seniority,
@@ -96,7 +96,7 @@ final class FactReader
             SELECT o.series_id, r.country, r.track,
                 extract(epoch from o.submitted_at) AS submitted,
                 to_char(o.submitted_at AT TIME ZONE 'Europe/Brussels', 'YYYY-MM') AS month
-            FROM observations o
+            FROM publication_inputs o
             JOIN revisions r ON r.id = o.current_revision_id
             WHERE o.source = ? AND o.submitted_at <= ?::timestamptz AND o.is_initial
             ORDER BY o.series_id
@@ -123,11 +123,16 @@ final class FactReader
         $choices = $this->choices[$row->country] ?? null;
         if ($choices === null || ! isset(ReleasePolicy::METRICS[$row->track])
             || ($choices['role'][$row->role]['family'] ?? null) !== $row->family
-            || $row->role === 'other' || ! isset($choices['experience'][$row->experience])) {
+            || ! isset($choices['experience'][$row->experience])) {
             return null;
         }
         $dimensions = [];
         foreach (ReleasePolicy::FACETS as $name) {
+            // An unclassified salary can inform its country or sector.
+            // There is no meaningful collective occupation called "other".
+            if ($row->role === 'other' && in_array($name, ['role', 'family'], true)) {
+                continue;
+            }
             $value = $row->{$name} ?? null;
             if ($value !== null && isset($choices[$name][$value]) && ! in_array($value, ['withheld', 'country_only'], true)) {
                 $dimensions[$name] = $value;
