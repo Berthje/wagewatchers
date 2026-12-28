@@ -80,7 +80,10 @@ test('filters by exact experience and age on the public list and offers wider gr
     await page.locator('.open-filter').click()
     await page.getByRole('button',{name:'Experience · Exact'}).click()
     await search(page,'Years of experience','25')
-    await page.getByRole('button',{name:'Age · Exact'}).click()
+    await expect(page.getByRole('button',{name:'Years of experience · 25 years'})).toBeVisible()
+    // Some releases have an exact-age cut but no separate age range here.
+    const ageMode = page.getByRole('button',{name:'Age · Exact'})
+    if (await ageMode.isVisible()) await ageMode.click()
     await search(page,'Exact age','47')
     await page.locator('.sheet-actions button.primary').click()
     await expect(page).toHaveURL(/experience_years=y25/)

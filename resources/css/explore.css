@@ -49,7 +49,9 @@
 .salary-line span { color: var(--muted); font-size: 22px; letter-spacing: -.036em; font-weight: 540; }
 .evidence { margin: 14px 0 27px; color: var(--muted); display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 560; }
 .evidence svg { color: var(--quiet); }
-.compare-button { margin-top: 24px; max-width: 100%; }
+.compare-button { max-width: 100%; }
+.group-actions { margin-top: 23px; gap: 12px 21px; }
+.group-actions .text-action { font-size: 15px; }
 .visual { min-width: 0; margin-inline: 8px 17px; padding-block: 0 1px; }
 .unpublished { align-self: center; display: grid; align-content: center; justify-items: start; gap: 15px; max-width: 500px; padding: 14px 0; }
 .unpublished h2 { font-size: 29px; }
@@ -91,7 +93,8 @@
     .first-actions .text-action { font-size: 14px; }
     .earning { display: grid; grid-template-columns: 1fr auto; align-items: center; }
     .earning > * { grid-column: 1 / -1; }
-    .earning .compare-button { grid-column: 2; grid-row: 2; margin-top: 0; justify-self: start; }
+    .earning .group-actions { gap: 9px 16px; margin-top: 18px; }
+    .earning .group-actions .text-action { font-size: 14px; }
     .salary-line { grid-column: 1; }
     .visual { margin: 10px 6px 0; }
     .explore-hero { padding-bottom: 25px; }
@@ -114,7 +117,7 @@
     .chip-line .select-box svg:first-child { width: 14px; height: 14px; }
     .jump-list { font-size: 12.5px; gap: 3px; margin-left: 4px; }
     .earning { display: block; }
-    .earning .compare-button { margin-top: 17px; min-height: 44px; padding-inline: 18px; font-size: 14px; gap: 11px; }
+    .earning .compare-button { margin-top: 0; min-height: 44px; padding-inline: 18px; font-size: 14px; gap: 11px; }
     .salary-line strong { font-size: clamp(55px,15vw,72px); }
     .salary-line.long-number strong { font-size: clamp(39px,12vw,62px); }
     .salary-line { gap: 0 11px; }
@@ -139,9 +142,16 @@
     .salary-line span { font-size: 16px; }
 }
 .earning .salary-line.long-number strong { font-size: min(74px, calc(161cqw / var(--characters))); }
+.earning .salary-line.median-range strong {
+    font-size: clamp(24px,calc(155cqw / var(--characters)),65px);
+    max-width: 100%; white-space: normal; overflow-wrap: anywhere; text-wrap: balance;
+}
+.earning .salary-line.median-range span { font-size: clamp(16px,1.35vw,20px); }
+.earning:has(.median-range) { display: block; }
+.earning:has(.median-range) .group-actions { margin-top: 21px; }
 .converted .salary-line strong { letter-spacing: -.045em; word-spacing: .055em; }
 @media (min-width: 641px) and (max-width: 830px) {
-    .earning .salary-line.long-number strong { font-size: min(58px, calc(93cqw / var(--characters))); }
+    .earning .salary-line.long-number:not(.median-range) strong { font-size: min(58px, calc(93cqw / var(--characters))); }
 }
 @media (max-width: 640px) {
     .country-range { column-gap: 9px; }

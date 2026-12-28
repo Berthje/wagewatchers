@@ -130,6 +130,7 @@ final class Roles
         'medical_science_liaison' => ['health', ['Medical science liaison', 'Medisch-wetenschappelijk adviseur', 'Responsable scientifique régional', 'Medical Science Liaison'], []],
         'logistics_coordinator' => ['logistics', ['Logistics coordinator', 'Logistiek coördinator', 'Coordinateur logistique', 'Logistikkoordinator'], []],
         'supply_chain_specialist' => ['logistics', ['Supply chain specialist', 'Supplychainspecialist', 'Spécialiste de la chaîne logistique', 'Supply-Chain-Spezialist'], ['supply chain analyst', 'supply chain coordinator']],
+        ...RoleTitles::ADDITIONAL,
         'other' => ['other', ['Use my own title', 'Eigen functietitel gebruiken', 'Saisir mon intitulé', 'Eigene Bezeichnung verwenden'], []],
     ];
 
@@ -358,6 +359,10 @@ final class Roles
         $roles = self::ALL;
         $matches = [];
         foreach ($roles as $key => [, $labels, $aliases]) {
+            if (isset(RoleTitles::ADDITIONAL[$key])) {
+                // Preserve existing permanent keys in the ESCO search dictionary.
+                continue;
+            }
             foreach ([$labels[0], ...$aliases] as $alias) {
                 $matches[mb_strtolower($alias)][$key] = true;
             }
@@ -389,6 +394,10 @@ final class Roles
         }
 
         foreach (self::EQUIVALENTS as $key => $forms) {
+            $roles[$key][2] = array_values(array_unique([...$roles[$key][2], ...$forms]));
+        }
+
+        foreach (RoleTitles::ACCEPTED as $key => $forms) {
             $roles[$key][2] = array_values(array_unique([...$roles[$key][2], ...$forms]));
         }
 

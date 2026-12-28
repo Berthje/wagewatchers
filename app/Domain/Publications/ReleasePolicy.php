@@ -11,7 +11,7 @@ use Carbon\CarbonInterface;
 /** Every channel uses this one release policy, including the annual edition. */
 final class ReleasePolicy
 {
-    public const string VERSION = '2026.2';
+    public const string VERSION = '2026.3';
 
     public const int MINIMUM = 10;
 
@@ -65,8 +65,8 @@ final class ReleasePolicy
     ];
 
     public const array FACETS = [
-        'family', 'role', 'hours_band', 'experience', 'region', 'sector', 'seniority',
-        'status', 'work_mode', 'company_size', 'age', 'education', 'benefit',
+        'family', 'role', 'hours_band', 'weekly_hours', 'experience', 'region', 'sector', 'seniority',
+        'status', 'work_mode', 'telework_days', 'company_size', 'age', 'education', 'benefit',
         'experience_years', 'age_years', 'study', 'province', 'city',
     ];
 

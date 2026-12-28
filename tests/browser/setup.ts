@@ -34,10 +34,10 @@ export async function role(page: Page, title: string) {
     await page.locator('.find-input input').fill(title)
     await page.keyboard.press('Enter')
 }
-export async function job(page: Page, track?: string, country = 'Belgium') {
+export async function job(page: Page, track?: string, country = 'Belgium', title = 'Process operator') {
     if(country !== 'Belgium') await select(page,'Country of work',country)
     if(track) await select(page,'Work arrangement',track)
-    await role(page,'Process operator')
+    await role(page,title)
     await select(page,'Region',country === 'Belgium' ? 'Flanders' : 'North Holland')
     await page.locator('[name=experience_years]').fill('4')
     await page.locator('[name=age_years]').fill('28')
@@ -61,9 +61,9 @@ export async function review(page: Page) {
     await page.getByRole('button',{name:'See my comparison'}).click()
     await expect(page.locator('.job-review')).toBeVisible()
 }
-export async function create(page: Page, amount: string) {
+export async function create(page: Page, amount: string, title?: string) {
     await go(page,'/en/share')
-    await job(page)
+    await job(page,undefined,'Belgium',title)
     await pay(page, amount)
     await review(page)
     await page.locator('.share-consent input[type=checkbox]').first().check()

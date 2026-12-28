@@ -6,10 +6,13 @@ namespace App\Http\Controllers;
 
 use App\Domain\Currency\ExchangeRates;
 use App\Domain\Entries\Catalog;
+use App\Domain\Posts\PostController;
+use App\Domain\Posts\PostProjection;
 use App\Domain\Publications\ReleasePolicy;
 use App\Domain\Publications\ReleaseService;
 use App\Support\Comparison;
 use App\Support\WrappedSeason;
+use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -32,6 +35,53 @@ final class PrismController
 
         return $this->page('Explore', $listing + [
             'fx' => static fn () => ExchangeRates::display(),
+            'post_benefits' => static fn () => array_keys(PostProjection::choices($filters['country'])['benefit']),
+        ]);
+    }
+
+    public function options(Request $request): array
+    {
+        $filters = Comparison::filters($request->query());
+        $report = app(ReleaseService::class)->explore($filters);
+        $request->attributes->set('ww_release', $report['release']);
+
+        return array_intersect_key(Comparison::publicReport($report), ['available' => true, 'options' => true, 'track_metrics' => true]);
+    }
+
+    public function posts(Request $request, PostController $controller): Response
+    {
+        try {
+            $page = $controller->index($request)->getData(true);
+        } catch (HttpResponseException $error) {
+            abort($error->getResponse()->getStatusCode());
+        }
+
+        $filters = array_diff_key($request->query(), ['cursor' => true]);
+        $evidence = array_fill_keys(array_column($page['posts'], 'slug'), true);
+        $options = PostProjection::options($filters, $evidence);
+        if (! $evidence && $request->query() && ($example = PostProjection::anyVisibleSlug()) !== null) {
+            $evidence[$example] = true;
+        }
+        $request->attributes->set('ww_post_slugs', array_keys($evidence));
+
+        return $this->page('Posts', $page + [
+            'filters' => $filters,
+            'post_options' => $options,
+            'has_public_posts' => $evidence !== [],
+            'catalog' => static fn () => Catalog::posts($page['posts'], $filters, $options),
+        ]);
+    }
+
+    public function post(Request $request, PostController $controller, string $locale, string $slug): Response
+    {
+        try {
+            $detail = $controller->show($request, $slug)->getData(true);
+        } catch (HttpResponseException $error) {
+            abort($error->getResponse()->getStatusCode());
+        }
+
+        return $this->page('Post', $detail + [
+            'catalog' => static fn () => Catalog::posts([$detail['post']]),
         ]);
     }
 

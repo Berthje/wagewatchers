@@ -21,7 +21,7 @@ for (const mode of ['light','dark'] as const) {
         await go(page,'/en/explore')
         await expect(page.locator('.first-group h2')).toHaveText('No public comparison yet')
         await audit(page)
-        await go(page,'/en/explore',true)
+        await go(page,'/en/explore?country=BE',true)
         await audit(page)
         await page.getByRole('combobox',{name:'Work arrangement'}).click()
         await expect(page.locator('.track-list')).toBeVisible()

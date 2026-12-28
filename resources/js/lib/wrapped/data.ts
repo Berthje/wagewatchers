@@ -220,6 +220,22 @@ export function formatBand(band: string | null, locale: string) {
     return band.replace(/[0-9,]+/g, n => format.format(Number(n.replaceAll(',', ''))))
 }
 
+/** A common scale requires published medians in the selected country's own
+ * currency. Keep that country first and never substitute a different market. */
+export function countryComparison(countries: Edition['countries'], catalog: Catalog, selected: string) {
+    const currency = catalog.countries[selected]?.currency
+    if (!currency) return []
+    const rows = Object.entries(countries).flatMap(([iso, data]) => {
+        const country = catalog.countries[iso]
+        if (country?.currency !== currency || data.p50 == null || !Number.isFinite(data.p50) || !data.sample) return []
+        return [{iso, name: country.label, median: data.p50, sample: data.sample}]
+    })
+    if (rows.length < 2 || !rows.some(row => row.iso === selected)) return []
+    const top = Math.max(1, ...rows.map(row => row.median))
+    return rows.sort((a, b) => Number(b.iso === selected) - Number(a.iso === selected))
+        .map(row => ({...row, width: 100 * row.median / top}))
+}
+
 export function formatChange(value: number, locale: string, percent = true) {
     return new Intl.NumberFormat(locale, {
         signDisplay: 'exceptZero', style: percent ? 'percent' : 'decimal', maximumFractionDigits: 1,

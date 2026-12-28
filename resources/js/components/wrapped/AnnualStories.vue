@@ -11,19 +11,20 @@ import { unit } from '@/lib/filters'
 import type { Filters, Track } from '@/lib/types'
 import { shortBenefit, useUI } from '@/lib/ui'
 import { curve } from '@/lib/wrapped/curve'
-import { change, formatBand, formatChange, pointChanges, type Edition } from '@/lib/wrapped/data'
+import { change, countryComparison, formatBand, formatChange, pointChanges, type Edition } from '@/lib/wrapped/data'
 
 const p = defineProps<{ report: Edition, busy: boolean, scope: string[] }>()
 const emit = defineEmits<{ update: [fields: Partial<Filters>] }>()
 const { t, catalog, props, money, locale } = useUI(wrapped)
 const f = computed(() => p.report.filters)
-const name = computed(() => catalog.value.countries[f.value.country].label)
+const market = computed(() => catalog.value.countries[f.value.country])
+const name = computed(() => market.value.label)
 const track = computed(() => catalog.value.tracks[f.value.track])
 const measure = computed(() => catalog.value.metrics[f.value.metric])
 const group = computed(() => p.scope.length ? p.scope.join(' · ') : t.value.allRoles)
 const countries = computed(() => Object.fromEntries(Object.entries(catalog.value.countries).map(([code, area]) => [code, area.label])))
 const metrics = computed(() => Object.fromEntries(props.value.trackMetrics[f.value.track].map(code => [code, catalog.value.metrics[code]])))
-const cost = (value: number | null, metric = f.value.metric) => money(value, unit(metric) === 'hour' ? 2 : 0, catalog.value.countries[f.value.country].currency)
+const cost = (value: number | null, metric = f.value.metric) => money(value, unit(metric) === 'hour' ? 2 : 0, market.value.currency)
 const band = (value: string | null) => formatBand(value, locale.value)
 const arrow = (n: number) => n > 0 ? ArrowUpRight : n < 0 ? ArrowDownRight : MoveRight
 const years = computed(() => [
@@ -34,22 +35,32 @@ const top = computed(() => Math.max(1, ...years.value.map(row => row.data.p50 ||
 const icons = { employee: BriefcaseBusiness, freelance_sole_trader: Laptop, freelance_company: Building2, student: NotebookPen, stipend_fellowship: GraduationCap, regulated_fee: Scale }
 const work = computed(() => (Object.keys(icons) as Track[]).flatMap(code => {
     const data = p.report.tracks[code]
-    return data ? [{code, data, label: catalog.value.tracks[code]}] : []
+    return data?.p50 != null ? [{code, data, label: catalog.value.tracks[code]}] : []
 }))
+const peers = computed(() => p.report.available && !p.scope.length
+    ? countryComparison(p.report.countries, catalog.value, f.value.country) : [])
 const extras = computed(() => Object.entries(p.report.countries)
     .filter(([,data]) => Object.keys(data.benefits).length))
 const changes = computed(() => pointChanges(p.report, p.report.previous))
-const pairs = computed(() => (p.report.work_pairs || []).map(c => ({
+const pairs = computed(() => (p.report.work_pairs || []).filter(c => c.onsite.p50 != null && c.remote.p50 != null).map(c => ({
     ...c, delta: change(c.remote.p50, c.onsite.p50),
     name: [catalog.value.families[c.family], catalog.value.experience[c.experience], catalog.value.hours_band[c.hours_band]].join(' · '),
 })))
 const sections = ['experience','age','education'] as const
 const axis = ref<typeof sections[number]>('experience')
-const enabled = computed(() => sections.filter(code => Object.keys(p.report[`by_${code}`]).length))
+const plots = computed(() => ({
+    experience: curve(catalog.value.experience, p.report.by_experience),
+    age: curve(catalog.value.age, p.report.by_age),
+    education: curve(catalog.value.education, p.report.by_education, 'categorical'),
+}))
+const enabled = computed(() => sections.filter(code => plots.value[code].points.length))
 watch(enabled, available => {
     if (available.length && !available.includes(axis.value)) axis.value = available[0]
 }, {immediate: true})
-const plot = computed(() => curve(catalog.value[axis.value], p.report[`by_${axis.value}`]))
+const plot = computed(() => plots.value[axis.value])
+const plotTitle = computed(() => enabled.value.length > 1 ? t.value.different : {
+    experience: t.value.byExperience, age: t.value.byAge, education: t.value.byEducation,
+}[axis.value])
 const quartiles = computed(() => plot.value.points.some(row => row.lower != null && row.upper != null))
 </script>
 
@@ -80,13 +91,18 @@ const quartiles = computed(() => plot.value.points.some(row => row.lower != null
                 </p>
                 <p class="sub">{{ name }} · {{ track }} · {{ group }}</p>
             </div>
-            <div class="years num">
+            <div v-if="years.length > 1" class="years num">
                 <div v-for="({year,data}, i) in years" :key="year" :class="{prior: i > 0}">
                     <div class="between"><strong>{{ year }}</strong><b>{{ cost(data.p50) }}</b></div>
                     <div class="rail" aria-hidden="true"><div :style="{width: 100 * (data.p50 || 0) / top + '%'}"></div></div>
                     <small>{{ band(data.sample) }} {{ t.qualifying }}</small>
                 </div>
                 <p class="sub">{{ report.change_percent === null ? t.first : t.approx }}</p>
+            </div>
+            <div v-else class="sample-size">
+                <b class="num">{{ band(report.sample) }}</b>
+                <p>{{ t.qualifying }} · {{ report.year }}</p>
+                <p class="sub">{{ t.first }}</p>
             </div>
         </section>
         <section v-else class="empty">
@@ -95,7 +111,7 @@ const quartiles = computed(() => plot.value.points.some(row => row.lower != null
             <p class="sub">{{ t.unavailable }}</p>
         </section>
 
-        <section v-if="work.length" class="chapter">
+        <section v-if="work.length > 1" class="chapter">
             <header>
                 <p class="kicker"><i class="flag" :class="'flag-' + f.country" aria-hidden="true"></i> {{ name }} · {{ t.allRoles }}</p>
                 <h3>{{ t.work }}</h3>
@@ -115,6 +131,23 @@ const quartiles = computed(() => plot.value.points.some(row => row.lower != null
                     </div>
                 </div>
             </div>
+        </section>
+        <section v-else-if="peers.length" class="chapter">
+            <header>
+                <p class="kicker">{{ track }} · {{ measure }}</p>
+                <h3>{{ t.byCountry }}</h3>
+                <p class="sub">{{ t.countryBasis.replace('{currency}', market.currency) }}</p>
+            </header>
+            <dl class="country-pay">
+                <div v-for="row in peers" :key="row.iso" class="country-row" :class="{ prior: row.iso !== f.country }">
+                    <dt><i class="flag" :class="'flag-' + row.iso" aria-hidden="true"></i>{{ row.name }}</dt>
+                    <dd class="amount num">
+                        <div class="rail" aria-hidden="true"><div :style="{width: row.width + '%'}"></div></div>
+                        <b><span class="sr-only">{{ t.median }} · </span>{{ cost(row.median) }}</b>
+                    </dd>
+                    <dd class="num"><small>{{ band(row.sample) }} {{ t.qualifying }}</small></dd>
+                </div>
+            </dl>
         </section>
 
         <section v-if="extras.length" class="chapter">
@@ -150,22 +183,22 @@ const quartiles = computed(() => plot.value.points.some(row => row.lower != null
             <div class="plot-title">
                 <header>
                     <p class="kicker">{{ name }} · {{ track }} · {{ group }}</p>
-                    <h3>{{ t.different }}</h3>
+                    <h3>{{ plotTitle }}</h3>
                     <p class="sub">{{ measure }}</p>
                 </header>
-                <div class="segments" role="group" :aria-label="t.different">
+                <div v-if="enabled.length > 1" class="segments" role="group" :aria-label="t.different">
                     <button v-for="code in enabled" :key="code" :aria-pressed="axis === code" @click="axis = code">{{ t[code] }}</button>
                 </div>
             </div>
-            <div class="plot" aria-hidden="true">
+            <div v-if="plot.points.length > 1" class="plot" aria-hidden="true">
                 <div class="key"><span>{{ t.median }}</span><span v-if="quartiles">{{ t.middle }}</span></div>
                 <div class="graph num">
                     <span v-for="i in [0,.5,1]" :key="i" class="line" :style="{bottom: i * 100 + '%'}">
                         <span>{{ cost(i * plot.ceiling) }}</span>
                     </span>
                     <svg viewBox="0 0 100 100" preserveAspectRatio="none">
-                        <path :d="plot.ribbons" class="ribbon" />
-                        <path :d="plot.strokes" class="curve" vector-effect="non-scaling-stroke" />
+                        <path v-if="plot.ribbons" :d="plot.ribbons" class="ribbon" />
+                        <path v-if="plot.strokes" :d="plot.strokes" class="curve" vector-effect="non-scaling-stroke" />
                     </svg>
                     <template v-for="point in plot.points" :key="point.code">
                         <span v-if="point.upper != null && point.lower != null" class="quartile"
@@ -180,7 +213,7 @@ const quartiles = computed(() => plot.value.points.some(row => row.lower != null
                 </div>
             </div>
             <table class="num bands">
-                <caption class="sr-only">{{ name }} · {{ measure }}</caption>
+                <caption class="sr-only">{{ name }} · {{ track }} · {{ measure }} · {{ t[axis] }}</caption>
                 <thead>
                     <tr><th scope="col">{{ t[axis] }}</th><th scope="col">{{ t.median }}</th>
                         <th v-if="quartiles" scope="col">{{ t.middle }}</th><th scope="col">{{ t.qualifying }}</th>
@@ -188,27 +221,31 @@ const quartiles = computed(() => plot.value.points.some(row => row.lower != null
                 </thead>
                 <tbody>
                     <tr v-for="(point,i) in plot.points" :key="point.code">
-                        <th scope="row"><span class="index" aria-hidden="true">{{ i + 1 }}</span>{{ point.label }}</th><td>{{ cost(point.value?.p50 ?? null) }}</td>
-                        <td v-if="quartiles">
-                            <template v-if="point.lower != null && point.upper != null && point.value">
-                                {{ cost(point.value.p25) }} <span>–</span> {{ cost(point.value.p75) }}
-                            </template>
-                            <template v-else>—</template>
-                        </td>
-                        <td>{{ band(point.value?.sample ?? null) }}</td>
+                        <th scope="row"><span v-if="plot.points.length > 1" class="index" aria-hidden="true">{{ i + 1 }}</span>{{ point.label }}</th>
+                        <template v-if="point.value">
+                            <td>{{ cost(point.value.p50) }}</td>
+                            <td v-if="quartiles">
+                                <template v-if="point.lower != null && point.upper != null">
+                                    {{ cost(point.value.p25) }} <span>–</span> {{ cost(point.value.p75) }}
+                                </template>
+                                <template v-else><span aria-hidden="true">—</span><span class="sr-only">{{ t.unpublished }}</span></template>
+                            </td>
+                            <td>{{ band(point.value.sample) }}</td>
+                        </template>
+                        <td v-else :colspan="quartiles ? 3 : 2"><small>{{ t.unpublished }}</small></td>
                     </tr>
                 </tbody>
             </table>
             <p class="sub">{{ t.differences }}</p>
         </section>
 
-        <section v-if="f.track === 'employee' && report.available" class="chapter">
+        <section v-if="f.track === 'employee' && report.available && pairs.length" class="chapter">
             <header>
                 <p class="kicker">{{ name }} · {{ measure }}</p>
                 <h3>{{ t.locationWork }}</h3>
-                <p class="sub">{{ pairs.length ? t.controlled : t.noPairs }}</p>
+                <p class="sub">{{ t.controlled }}</p>
             </header>
-            <table v-if="pairs.length" class="num">
+            <table class="num">
                 <caption class="sr-only">{{ t.median }} · {{ t.qualifying }}</caption>
                 <thead>
                     <tr><th scope="col">{{ t.selected }}</th><th scope="col">{{ catalog.work_mode.onsite }}</th>

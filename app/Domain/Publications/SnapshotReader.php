@@ -105,6 +105,23 @@ final class SnapshotReader
                 }
             }
         }
+        // Changing employment type drops its workweek, payroll status and benefit.
+        // Consult one extra public index only if this changes the canonical facet key.
+        if (! $annual && $selection !== '') {
+            $trackSelection = Selection::key(array_diff_key(Selection::facets($filters),
+                array_flip(['status', 'hours_band', 'weekly_hours', 'telework_days', 'benefit'])));
+            if ($trackSelection !== '' && $trackSelection !== $selection) {
+                $part = SnapshotPages::indexFor($trackSelection);
+                if (isset($data['indexes'][$part])) {
+                    $index = $this->page($id, $part);
+                    if ($index === null) {
+                        return null;
+                    }
+                    $data['track_matches'] = array_intersect($data['scopes'], $index[$trackSelection] ?? []);
+                    $data['track_selection'] = $trackSelection;
+                }
+            }
+        }
         $data['summaries'] = [];
         $data['cells'] = [];
         foreach ($needed as $root) {

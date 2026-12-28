@@ -8,16 +8,17 @@ import { useContribution } from '@/lib/useContribution'
 import { decimal, netReceipt } from '@/lib/entry'
 import PrismShell from '@/components/PrismShell.vue'
 import Sheet from '@/components/Sheet.vue'
-import EntrySummary from '@/components/EntrySummary.vue'
 import PayStep from '@/components/form/PayStep.vue'
 import WorkStep from '@/components/form/WorkStep.vue'
-import Peers from '@/components/form/Peers.vue'
 import RecoveryKey from '@/components/ownership/RecoveryKey.vue'
 import '../../css/share.css'
 
 // The two optional sheets have no initial content. Load their controls only on request.
+const EntrySummary = defineAsyncComponent(() => import('@/components/EntrySummary.vue'))
+const Peers = defineAsyncComponent(() => import('@/components/form/Peers.vue'))
 const Benefits = defineAsyncComponent(() => import('@/components/form/Benefits.vue'))
 const Context = defineAsyncComponent(() => import('@/components/form/Context.vue'))
+const PostControl = defineAsyncComponent(() => import('@/components/posts/PostControl.vue'))
 
 const page = defineProps<{ filters: Filters, compare: boolean, targeted: boolean }>()
 const {
@@ -28,7 +29,7 @@ const {
 } = useContribution(page)
 
 const marketPending = ref(false)
-const prepareLocale = (locale: Locale) => loadProfiles(locale,[input.value,...(saved.value ? [saved.value] : [])])
+const prepareLocale = (locale: Locale) => loadProfiles(locale,[input.value,...(saved.value ? [saved.value] : [])],props.value.catalog.roles)
 const workQuery = computed(() => asQuery({country:input.value.country,track:input.value.track}))
 const steps = computed(() => [t.value.job,t.value.pay,t.value.review])
 const headline = computed(() => [
@@ -175,6 +176,7 @@ const summary = computed(() => {
 
                     <div v-else-if="result" class="stack">
                         <RecoveryKey v-if="secret" :secret :series="result.series_id" @acknowledged="secret = ''" />
+                        <PostControl v-else-if="!props.preview && result.access.mode === 'owner'" :entry="result" />
                         <EntrySummary :entry="result" :allow-export="result.access.mode === 'owner'" />
                         <div v-if="!secret" class="form-actions">
                             <a class="text-action" :href="path('explore') + workQuery">{{ t.explore }}</a>

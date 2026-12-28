@@ -10,7 +10,7 @@ import { Building2, BriefcaseBusiness, Check, ChevronDown, GraduationCap, Laptop
 import type { Labels } from '@/lib/types'
 defineOptions({ inheritAttrs: false })
 const p = defineProps<{
-    options: Labels, label: string, empty?: string, id?: string, disabled?: boolean, compact?: boolean,
+    options: Labels, label: string, empty?: string, placeholder?: string, id?: string, disabled?: boolean, compact?: boolean,
     kind?: 'country' | 'track' | 'period', plain?: boolean, order?: 'ascending' | 'descending'
 }>()
 const value = defineModel<string>()
@@ -33,7 +33,7 @@ const current = computed(() => value.value && Object.hasOwn(p.options, value.val
     <SelectRoot v-else :model-value="current" :disabled @update:model-value="key => value = key === clear || !key ? '' : String(key)">
         <SelectTrigger v-bind="$attrs" :id :aria-label="label" :class="[plain ? 'text-select' : 'select-box', { 'select-compact': compact, 'is-disabled': disabled, 'is-empty': !value }]">
             <slot />
-            <span class="select-caption">{{ current && current !== clear ? options[current] : empty }}</span>
+            <span class="select-caption">{{ current && current !== clear ? options[current] : empty ?? placeholder }}</span>
             <ChevronDown class="select-chevron" :size="compact || plain ? 14 : 17" />
         </SelectTrigger>
         <SelectPortal>

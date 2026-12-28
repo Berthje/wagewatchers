@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { router } from '@inertiajs/vue3'
 import { ArrowRight, CalendarPlus, Check, ChevronRight, CircleHelp, Clock3, KeyRound, LockKeyhole, MonitorSmartphone, Pencil, ShieldCheck, Trash2 } from '@lucide/vue'
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
+import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
 import { ownership } from '@/copy/ownership'
 import { loadProfiles } from '@/lib/directory'
 import { api, describe, Problem } from '@/lib/api'
@@ -18,11 +18,12 @@ import GlassMark from '@/components/ownership/GlassMark.vue'
 import KeyGate from '@/components/ownership/KeyGate.vue'
 import PairDevices from '@/components/ownership/PairDevices.vue'
 import RecoveryKey from '@/components/ownership/RecoveryKey.vue'
+const PostControl = defineAsyncComponent(() => import('@/components/posts/PostControl.vue'))
 
 type Dialog = 'access' | 'restore' | 'verify' | 'receive' | 'approve' | 'lock' | 'append' | AccessAction
 const { t, catalog, props, action, path, locale, month } = useUI(ownership)
 const rows = shallowRef<Entry[]>([])
-const prepareLocale = (lang: Locale) => loadProfiles(lang,rows.value.map(row => row.input))
+const prepareLocale = (lang: Locale) => loadProfiles(lang,rows.value.map(row => row.input),props.value.catalog.roles)
 const selected = ref('')
 const observation = ref('')
 const groups = computed(() => histories(rows.value))
@@ -132,7 +133,7 @@ function update(entries: Entry[], series = selected.value, period = observation.
 async function list(signal: AbortSignal) {
     const result = await api<{entries: Entry[]}>(locale.value, 'entries', 'GET', {}, true, signal)
     if (signal.aborted) throw new DOMException('Aborted', 'AbortError')
-    await loadProfiles(locale.value,result.entries.map(item => item.input))
+    await loadProfiles(locale.value,result.entries.map(item => item.input),props.value.catalog.roles)
     if (signal.aborted) throw new DOMException('Aborted', 'AbortError')
     return result.entries
 }
@@ -436,6 +437,7 @@ onBeforeUnmount(() => {
                         <button type="button" class="btn solid" :disabled="busy" @click="act('correct')"><Pencil :size="16" />{{ t.edit }}</button>
                         <button v-if="activeOwner" type="button" class="btn outline" :disabled="busy" aria-haspopup="dialog" @click="show('append')"><CalendarPlus :size="17" />{{ t.nextPeriod }}</button>
                     </div>
+                    <PostControl v-if="activeOwner && entry === group.latest && !replacement" :entry :disabled="busy" />
                     <EntrySummary :key="entry.observation_id + '-' + entry.revision" :entry :allow-export="activeOwner" />
                     <div v-if="activeOwner" class="delete-link">
                         <button type="button" class="text-action" :disabled="busy" aria-haspopup="dialog" @click="ask(group.periods.length === 1 ? 'deleteHistory' : 'deletePeriod')">
@@ -546,6 +548,7 @@ onBeforeUnmount(() => {
 .timeline button[aria-pressed=true] { background: var(--tint); border-color: var(--handle); color: var(--violet); }
 .timeline button:hover { border-color: var(--active); }
 .change-line { margin: 24px 0 28px; }
+.post-control { margin-bottom: 24px; }
 .delete-link { margin-top: 22px; border-top: 1px solid var(--edge); padding-top: 14px; }
 .delete-link button { color: var(--warning); }
 .target { padding: 16px; background: var(--wash); border-radius: 16px; }

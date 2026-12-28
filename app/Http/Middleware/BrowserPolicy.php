@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Middleware;
 
+use App\Domain\Posts\PostProjection;
 use App\Domain\Publications\ReleaseService;
 use Closure;
 use Illuminate\Http\Request;
@@ -13,7 +14,7 @@ final class BrowserPolicy
 {
     public function handle(Request $request, Closure $next): Response
     {
-        $directory = $request->isMethod('GET') && $request->is('api/vocabulary/*');
+        $directory = $request->isMethod('GET') && $request->is('api/vocabulary/*', 'api/explore/options', 'api/posts', 'api/posts/*');
         if (config('app.preview') && $request->is('api/*') && ! $directory
             && ! $request->is('api/session', 'api/preview', 'api/preferences', 'api/peers')) {
             return self::protect($request, response()->json(['code' => 'read_only_preview'], 403));
@@ -21,7 +22,9 @@ final class BrowserPolicy
 
         $response = $next($request);
         $generation = $request->attributes->get('ww_release');
-        if (is_string($generation) && ! app(ReleaseService::class)->isCurrent($generation)) {
+        $slugs = $request->attributes->get('ww_post_slugs');
+        if ((is_string($generation) && ! app(ReleaseService::class)->isCurrent($generation))
+            || (is_array($slugs) && $slugs !== [] && ! PostProjection::stillPublic($slugs))) {
             // A correction or withdrawal may have committed while SSR was rendering.
             $response = $request->is('api/*') ? response()->json(['code' => 'refresh'], 409)
                 : redirect()->to($request->fullUrl(), 303);
@@ -50,7 +53,7 @@ final class BrowserPolicy
         $headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=()');
         $headers->set('Content-Security-Policy', "default-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'; script-src 'self'$assets; style-src 'self' 'unsafe-inline'$assets; connect-src 'self'$assets$ws; font-src 'self'$assets; img-src 'self' data: blob:; worker-src 'self' blob:");
         if (! $response->isSuccessful() || $request->getQueryString() || config('app.preview') ||
-            $request->is('api/*', 'manage', '*/manage', '*/feedback', '*/share', '*/compare', 'up')) {
+            $request->is('api/*', 'manage', '*/manage', '*/feedback', '*/share', '*/compare', 'posts', '*/posts', '*/posts/*', 'up')) {
             $headers->set('X-Robots-Tag', 'noindex, nofollow');
         }
 

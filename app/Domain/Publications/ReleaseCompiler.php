@@ -12,6 +12,7 @@ final class ReleaseCompiler
 {
     private const array CORE = [
         [], ['family'], ['hours_band'], ['family', 'hours_band'], ['role'], ['role', 'hours_band'],
+        ['weekly_hours'], ['family', 'weekly_hours'], ['role', 'weekly_hours'],
     ];
 
     private array $cells = [];
@@ -30,6 +31,8 @@ final class ReleaseCompiler
 
     private array $benefitRows = [];
 
+    private array $profileRows = [];
+
     /**
      * A sub-selection can only use members admitted to its parent. Retain the
      * value as well as the field because a person can hold multiple degrees.
@@ -39,7 +42,10 @@ final class ReleaseCompiler
 
     private array $narrowed = [];
 
-    public function __construct(private readonly DisclosurePartition $ledger) {}
+    public function __construct(
+        private readonly DisclosurePartition $ledger,
+        private readonly ProtectedMedian $bands = new ProtectedMedian,
+    ) {}
 
     public function compile(PublicationInput $input, ScoredBatch $batch): array
     {
@@ -65,7 +71,7 @@ final class ReleaseCompiler
                 $this->geography($scope);
             }
         }
-        foreach (['experience', 'experience_years', 'sector', 'region', 'family', 'hours_band',
+        foreach (['experience', 'experience_years', 'sector', 'region', 'family', 'hours_band', 'weekly_hours',
             'age', 'age_years', 'education', 'study', 'province'] as $field) {
             foreach ($scopes as $scope) {
                 if ($scope->year === 0 && ! $scope->inclusive) {
@@ -102,7 +108,7 @@ final class ReleaseCompiler
         }
         unset($primary);
         foreach ($scopes as $scope) {
-            foreach (['work_mode', 'seniority', 'age', 'education', 'status', 'company_size', 'experience_years', 'age_years', 'study', 'province', 'city'] as $extra) {
+            foreach (['work_mode', 'seniority', 'age', 'education', 'status', 'company_size', 'experience_years', 'age_years', 'study', 'province', 'city', 'telework_days'] as $extra) {
                 foreach (self::CORE as $base) {
                     $this->group($scope, [...$base, $extra]);
                     if ($extra !== 'experience_years') {
@@ -144,6 +150,11 @@ final class ReleaseCompiler
             if (isset($this->locations[$ordinary])) {
                 $this->locations[$inclusive] = $this->locations[$ordinary];
             }
+        }
+        // Last and deliberately separate. Never reuse these bands in the outlier
+        // toggle, editions, benefit rates, comparisons of two axes or fitting.
+        foreach ($scopes as $scope) {
+            $this->broadComparisons($scope);
         }
         $this->mapCoverage($input);
         $years = array_values(array_unique(array_column($this->editions, 'edition')));
@@ -187,6 +198,71 @@ final class ReleaseCompiler
         }
     }
 
+    private function broadComparisons(PayScope $scope): void
+    {
+        if ($scope->year !== 0 || $scope->inclusive || $scope->track !== 'employee'
+            || ! in_array($scope->metric, ['gross_month', 'gross_year'], true)
+            || ! isset($this->cells[$scope->key][''])) {
+            return;
+        }
+        foreach ($this->profileRows[$scope->key] ?? [] as $key => $rows) {
+            $index = $this->cells[$scope->key][$key];
+            $summary = $this->summaries[$index];
+            $typical = GroupProfile::typical($rows);
+            $ranges = GroupProfile::benefitRanges($rows, $summary['benefits']);
+            if ($typical || $ranges) {
+                // Outlier pages or other filters may reuse the original summary.
+                // Attach detail only to the independently screened headline or single selection.
+                if ($typical) {
+                    $summary['typical'] = $typical;
+                }
+                if ($ranges) {
+                    $summary['benefit_ranges'] = $ranges;
+                }
+                $this->cells[$scope->key][$key] = count($this->summaries);
+                $this->summaries[] = $summary;
+            }
+        }
+        unset($this->profileRows[$scope->key]);
+        foreach (ProtectedMedian::AXES as $axis) {
+            if ($axis === 'benefit') {
+                $positive = [];
+                foreach ($scope->rows as $id => $row) {
+                    foreach ($row->benefits as $code => $answer) {
+                        if ($answer === true) {
+                            $positive[$code][$id] = $row;
+                        }
+                    }
+                }
+                foreach ($positive as $code => $rows) {
+                    $this->tryBand($scope, ['benefit' => $code], $rows);
+                }
+
+                continue;
+            }
+            foreach ($this->split($scope->rows, [$axis]) as [$facets, $rows]) {
+                $this->tryBand($scope, $facets, $rows);
+            }
+        }
+    }
+
+    private function tryBand(PayScope $scope, array $facets, array $rows): void
+    {
+        $key = Selection::key($facets);
+        if (isset($this->cells[$scope->key][$key])) {
+            return;
+        }
+        $band = $this->bands->assess($scope, $facets, $rows);
+        if ($band !== null) {
+            $ranges = GroupProfile::benefitRanges($rows, []);
+            if ($ranges !== []) {
+                $band['benefit_ranges'] = $ranges;
+            }
+            $this->cells[$scope->key][$key] = count($this->summaries);
+            $this->summaries[] = $band;
+        }
+    }
+
     private function group(PayScope $scope, array $fields): void
     {
         foreach ($this->split($this->rootRows[$scope->key] ?? $scope->rows, $fields) as [$facets, $rows]) {
@@ -211,6 +287,13 @@ final class ReleaseCompiler
                 $values[$field] = $row->dimensions[$field];
             }
             if ($degreeFields === []) {
+                // Both disjoint upper brackets support a 501+ comparison. A
+                // reported 501–1,000 interval never becomes a guessed 501–999.
+                if (in_array($values['company_size'] ?? null, ['501_999', '1000_plus'], true)) {
+                    $threshold = $values;
+                    $threshold['company_size'] = '501_plus';
+                    $groups[implode('|', $threshold)][$id] = $row;
+                }
                 $groups[implode('|', $values)][$id] = $row;
 
                 continue;
@@ -279,7 +362,7 @@ final class ReleaseCompiler
             $facets === [] => 'headline',
             count($facets) === 1 && in_array(array_key_first($facets), [
                 'role', 'region', 'experience', 'sector', 'family', 'experience_years',
-                'age', 'age_years', 'education', 'study', 'province',
+                'age', 'age_years', 'education', 'study', 'province', 'weekly_hours', 'status', 'work_mode', 'telework_days', 'company_size', 'seniority',
             ], true) => 'category',
             default => 'full',
         };
@@ -315,6 +398,14 @@ final class ReleaseCompiler
             $this->omitted[$scope->key][$field][$facets[$field]] = $this->narrowed[$index];
         }
         $this->cells[$scope->key][$key] = $index;
+        if ($scope->year === 0 && ! $scope->inclusive && $scope->track === 'employee'
+            && in_array($scope->metric, ['gross_month', 'gross_year'], true)
+            && count($facets) < 2 && count($rows) >= ReleasePolicy::DETAIL) {
+            // A memoised group may have retained only whole classes. Use exactly
+            // the members behind its public number, never the unscreened parent.
+            $this->profileRows[$scope->key][$key] = isset($this->narrowed[$index])
+                ? array_diff_key($rows, $this->narrowed[$index]) : $rows;
+        }
         if ($scope->year !== 0) {
             $this->editions[$scope->editionKey()] = [
                 'country' => $scope->country, 'track' => $scope->track, 'edition' => $scope->year,

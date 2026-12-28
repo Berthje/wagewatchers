@@ -286,9 +286,9 @@ export function useContribution(p: { filters: Filters, compare: boolean }) {
             const nextMonth = intent.mode === 'append' ? props.value.currentMonth : undefined
             // Manage preloads the public catalogue before passing an entry to this page.
             try {
-                if (!catalog.value.packs[previous.country]) {
+                if (!catalog.value.packs[previous.country] || (previous.role && !catalog.value.roles[previous.role])) {
                     busy.value = true
-                    await loadProfiles(locale.value,[previous])
+                    await loadProfiles(locale.value,[previous],props.value.catalog.roles)
                     if (cancelled || stopped.value) return
                 }
                 input.value = reopen(previous,catalog.value,nextMonth)
@@ -316,7 +316,7 @@ export function useContribution(p: { filters: Filters, compare: boolean }) {
         if (!intent && !props.value.preview) {
             try {
                 const r = await api<{input: Input | null}>(locale.value,'draft')
-                if (r.input && catalog.value.countries[r.input.country]) await loadProfiles(locale.value,[r.input])
+                if (r.input && catalog.value.countries[r.input.country]) await loadProfiles(locale.value,[r.input],props.value.catalog.roles)
                 if (r.input && !cancelled && !stopped.value && !dirty.value && catalog.value.packs[r.input.country] &&
                     Object.hasOwn(catalog.value.tracks,r.input.track)) saved.value = copy(r.input)
             } catch { /* An optional draft must never prevent manual entry. */ }

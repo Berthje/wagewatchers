@@ -59,8 +59,8 @@ export function loadDirectory(locale: Locale, code: string) {
     return request
 }
 
-export function loadProfiles(locale: Locale, items: Input[]) {
+export function loadProfiles(locale: Locale, items: Input[], initial?: Catalog['roles']) {
     const codes = new Set(items.map(item => item.country))
-    if (items.some(item => item.role?.startsWith('esco_'))) codes.add('jobs')
+    if (items.some(item => item.role && !initial?.[item.role])) codes.add('jobs')
     return Promise.all(Array.from(codes, code => loadDirectory(locale, code)))
 }

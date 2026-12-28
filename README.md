@@ -1,8 +1,8 @@
 # WageWatchers
 
-[Explore pay](https://wagewatchers.com/en/explore) · [Compare privately](https://wagewatchers.com/en/compare) · [Share a package](https://wagewatchers.com/en/share) · [My entries](https://wagewatchers.com/en/manage)
+[Explore pay](https://wagewatchers.com/en/explore) · [Individual salary posts](https://wagewatchers.com/en/posts) · [Compare privately](https://wagewatchers.com/en/compare) · [Share a package](https://wagewatchers.com/en/share) · [My entries](https://wagewatchers.com/en/manage)
 
-WageWatchers helps people compare pay for similar work in 51 European work countries, including the UK. The interface is available in English, Dutch, French and German. Contributions come directly from people filling in the website. You can check your own package before deciding whether to share it. No account is required.
+WageWatchers helps people compare pay for similar work in 51 countries across Europe, including the UK. The interface is available in English, Dutch, French and German. Contributions come directly from people filling in the website. You can check your own package before deciding whether to share it. No account is required.
 
 ![Prism’s local preview of a Belgian process operator comparison using fictional salaries](docs/prism-preview.png)
 
@@ -15,12 +15,13 @@ WageWatchers helps people compare pay for similar work in 51 European work count
 - **Check the numbers.** Enter salary-only net pay or start from a bank deposit. A €3,100 deposit containing €100 of expenses and a €300 mobility payment gives €2,700 net salary. Leave out amounts received separately. Choosing salary-only pay skips that subtraction.
 - **Value the package.** Record pay in the currency of the work country. Record vested shares, option gains and employer share-purchase contributions separately. Outstanding grants stay outside the annual total.
 - **Explore the list.** Filter and sort groups, open a breakdown and take that group into a private comparison. Controls separate switching the value of a benefit from filtering for people who receive it.
+- **See an individual package.** Open individual salary posts beside the salary list. Filter posts by work country, job, sector, experience, hours or reported benefits, then open a card to see one person’s rounded pay and extras. A separate preview and explicit approval are required before publishing your own card.
 - **Keep control.** Save the private recovery key or pair another device. Correct a mistake, record a pay change or withdraw a contribution. The optional Markdown export lets you review the text before posting it yourself.
 - **Explore a year.** Wrapped appears in the menu from 20 December through 9 January, Brussels time. Each edition compares January through November with the same months a year earlier. Use the globe, search for a place or browse the location table. The two-dimensional version works without WebGL.
 
 ### What appears in public
 
-The explorer publishes rounded group statistics and sample ranges for the last 24 pay months. The minimum for a broad median is 10 eligible series. Detailed roles and quartiles require at least 20, and tails and city-level reporting need 50. Additional disclosure checks can withhold larger groups. New comparisons are scheduled on Mondays. A correction or withdrawal can take affected results offline sooner.
+The explorer publishes rounded group statistics and sample ranges for the last 24 pay months. The minimum for a broad median is 10 eligible series. Detailed roles and quartiles require at least 20, and tails and city-level reporting need 50. Additional disclosure checks can withhold larger groups. Some large groups qualify for a protected median range or a broad share for a benefit. Each percentage counts only the people who answered that question. A profile describes a group, and each of its figures may represent different people. New comparisons are scheduled on Mondays. A correction or withdrawal can take affected results offline sooner.
 
 The private review works even when no comparison is available. The [publication rules](docs/publications.md) describe exclusions, the outlier control, release timing and limitations.
 

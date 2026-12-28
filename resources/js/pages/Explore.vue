@@ -1,18 +1,21 @@
 <script setup lang="ts">
-import { computed, provide, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, provide, ref, watch } from 'vue'
 import { Link, router } from '@inertiajs/vue3'
-import { ArrowDown, ArrowRight, ArrowUpRight, BriefcaseBusiness, CalendarDays, ChevronDown, Clock3, Factory, Info, ListFilter, Plus, SlidersHorizontal, UsersRound, X } from '@lucide/vue'
+import { ArrowDown, ArrowRight, ArrowUpRight, BriefcaseBusiness, CalendarDays, Clock3, Factory, Info, ListFilter, Plus, SlidersHorizontal, UsersRound, X } from '@lucide/vue'
 import { explore } from '@/copy/explore'
 import { useUI, asQuery } from '@/lib/ui'
-import { choices, facets, facetText, unit, updateFilters } from '@/lib/filters'
+import { facets, facetText, unit, updateFilters } from '@/lib/filters'
+import { changeCountry, clearSelection, hasFilters, isCountryDefault, pairedChoices, pairedPatch, pairedValue, publishedFacet, trackChoices, trackPatch, type MarketNotice } from '@/lib/publishedFilters'
 import type { Facet, Filters, Groups, Report, Summary, Track } from '@/lib/types'
 import { profile, percentiles } from '@/lib/distribution'
+import { medianText } from '@/lib/median'
 import { currencyContext, nativeDisplay, rateLabel, type Fixing } from '@/lib/displayCurrency'
 import PrismShell from '@/components/PrismShell.vue'
 import FindOption from '@/components/FindOption.vue'
 import SelectBox from '@/components/SelectBox.vue'
 import FilterSheet from '@/components/FilterSheet.vue'
 import MetricChooser from '@/components/MetricChooser.vue'
+import MedianRange from '@/components/MedianRange.vue'
 import Distribution from '@/components/Distribution.vue'
 import PayRanges from '@/components/PayRanges.vue'
 import PayList from '@/components/PayList.vue'
@@ -40,21 +43,39 @@ const detail = ref<(Summary & { filters: Filters, title: string }) | null>(null)
 const f = computed(() => p.report.filters)
 const pending = ref<Filters | null>(null)
 const selected = computed(() => pending.value || f.value)
+const marketNotice = ref<MarketNotice>(null)
 const country = computed(() => catalog.value.countries[selected.value.country])
 const regionNames = computed(() => Object.fromEntries(Object.entries(country.value.regionAliases || {}).map(([k,aliases]) => [k,{aliases}])))
 const title = computed(() => catalog.value.roles[selected.value.role || '']?.label || catalog.value.families[selected.value.family || ''] || t.value.everyone)
-const titleChoices = computed(() => choices(catalog.value, { ...selected.value, family: undefined }, 'role'))
+const options = computed<Report['options']>(() => p.report.available ? p.report.options : {})
+const roles = computed(() => publishedFacet(catalog.value, { ...f.value, family: undefined }, options.value, 'role'))
+const families = computed(() => publishedFacet(catalog.value, f.value, options.value, 'family'))
+const titleChoices = computed(() => ({
+    ...roles.value, ...Object.fromEntries(Object.entries(families.value).map(([id,label]) => ['family:' + id,label])),
+}))
+const titleDetails = computed(() => Object.fromEntries(Object.keys(families.value).map(id => ['family:' + id,t.value.family])))
+const titleKey = computed(() => selected.value.role || (selected.value.family ? 'family:' + selected.value.family : undefined))
+const regions = computed(() => publishedFacet(catalog.value, f.value, options.value, 'region'))
+const tracks = computed(() => trackChoices(catalog.value, f.value, p.report, t.value.employees))
+const chooseTrack = computed(() => Object.keys(tracks.value).length > (p.report.available ? 1 : 0))
+const sectors = computed(() => publishedFacet(catalog.value, f.value, options.value, 'sector'))
+const hours = computed(() => pairedChoices('hours_band', catalog.value, f.value, options.value))
 const digits = computed(() => unit(f.value.metric) === 'hour' ? 2 : 0)
-const extras = computed(() => facets.filter(key => !['role','region','sector','hours_band'].includes(key) && selected.value[key]))
+const extras = computed(() => facets.filter(key => selected.value[key] &&
+    (!p.report.available || !['role','family','region','sector','hours_band','weekly_hours'].includes(key))))
 const employee = computed(() => f.value.track === 'employee')
-const hasChart = computed(() => Boolean(p.report.available && profile(p.report)))
+const median = computed(() => medianText(p.report,money,digits.value))
+const hasChart = computed(() => Boolean(p.report.available && !p.report.median_band && profile(p.report)))
 const heading = computed(() => {
     const metric = f.value.metric
+    if (p.report.median_band) return t.value.medianRange + ' · ' + catalog.value.metrics[metric]
     if (!employee.value || metric === 'gross_fte_month') return t.value.median + ' · ' + catalog.value.metrics[metric]
-    if (metric.startsWith('tc_')) return t.value.labelTC
+    if (metric.startsWith('tc_')) return ['tc_year','tc_without_mobility_year'].every(k => options.value.metric?.includes(k))
+        ? t.value.labelTC : t.value.median + ' · ' + catalog.value.metrics[metric]
     return metric.startsWith('net') ? t.value.labelNet : t.value.labelGross
 })
 const facetLabel = (k: Facet, filters: Filters) => facetText(catalog.value,filters,k,t.value)
+const currentTitle = computed(() => facets.flatMap(key => f.value[key] ? [facetLabel(key,f.value)] : [])[0] || title.value)
 const alternatives = computed(() => p.report.alternatives.map(filters => ({
     filters, label: [catalog.value.countries[filters.country].label, ...facets.filter(k => filters[k]).map(k => facetLabel(k,filters))].join(' · ')
 })))
@@ -65,7 +86,11 @@ function inspectExperience(key: string, value: Summary) {
 }
 
 let request = 0
-function visit(next: Filters, by?: Facet, resetScroll = false) {
+let checking: AbortController | undefined
+onBeforeUnmount(() => checking?.abort())
+function visit(next: Filters, by?: Facet, resetScroll = false, notice: MarketNotice = null) {
+    checking?.abort()
+    marketNotice.value = notice
     detail.value = null
     const id = ++request
     pending.value = next
@@ -76,16 +101,31 @@ function visit(next: Filters, by?: Facet, resetScroll = false) {
         onFinish() { if (id === request) { loading.value = false; pending.value = null } },
     })
 }
-function update(fields: Partial<Filters>) {
-    const next = updateFilters(selected.value, fields, props.value.trackMetrics)
+async function update(fields: Partial<Filters>) {
+    if (loading.value) return
+    const next = updateFilters(f.value, fields, props.value.trackMetrics)
+    if (next.country !== f.value.country) {
+        loading.value = true
+        pending.value = next
+        marketNotice.value = null
+        const controller = checking = new AbortController()
+        const timeout = setTimeout(() => controller.abort('timeout'), 12000)
+        try {
+            const result = await changeCountry(f.value, next, controller.signal)
+            if (!controller.signal.aborted) visit(result.filters, undefined, false, result.notice)
+        } catch {
+            // A failed availability check is not evidence that a group is absent.
+            if (!controller.signal.aborted || controller.signal.reason === 'timeout') visit(next)
+        } finally { clearTimeout(timeout) }
+        return
+    }
     visit(next)
 }
-function chooseRole(role?: string) {
-    update({ role, family: undefined })
+function chooseRole(id?: string) {
+    void update(id?.startsWith('family:') ? { family: id.slice(7), role: undefined } : { role: id, family: undefined })
 }
 function reset() {
-    const { country, metric, track } = selected.value
-    visit({ country, metric, track, include_outliers: false })
+    visit(clearSelection(selected.value))
 }
 watch(() => p.report, () => { detail.value = null; how.value = false })
 </script>
@@ -96,50 +136,59 @@ watch(() => p.report, () => { detail.value = null; how.value = false })
             <div class="wrap">
                 <div class="hero-heading">
                     <h1>
-                        <FindOption :jobs="selected.country" :model-value="selected.role" :options="titleChoices" :placeholder="selected.family ? title : t.everyone"
+                        <FindOption v-if="Object.keys(titleChoices).length" :disabled="loading" :jobs="selected.country" :model-value="titleKey"
+                            :options="titleChoices" :placeholder="t.everyone" :details="titleDetails" :family-options="families" @family="id => chooseRole('family:' + id)" :empty-message="t.noPublishedMatch"
                             :label="t.role" :aliases="catalog.roles" allow-empty title @update:model-value="chooseRole" />
+                        <span v-else class="break-words min-w-0">{{ title }}</span>
                         <span class="location-phrase"><span class="anchor-word">{{ t.in }}</span>
-                        <FindOption :disabled="loading" :model-value="selected.region" :aliases="regionNames" :options="choices(catalog,selected,'region')" :placeholder="country.label"
-                            :label="t.region" allow-empty title @update:model-value="region => update({region})" /></span>
+                        <FindOption v-if="Object.keys(regions).length" :disabled="loading" :model-value="selected.region" :aliases="regionNames"
+                            :options="regions" :placeholder="country.label" :empty-message="t.noPublishedMatch"
+                            :label="t.region" allow-empty title @update:model-value="region => update({region})" />
+                        <span v-else class="break-words min-w-0">{{ country.regions[selected.region || ''] || country.label }}</span></span>
                     </h1>
                     <div class="country-range">
-                        <SelectBox plain kind="country" :model-value="selected.country" :label="t.country"
+                        <SelectBox plain kind="country" :disabled="loading" :model-value="selected.country" :label="t.country"
                             :options="Object.fromEntries(Object.entries(catalog.countries).map(([k,v]) => [k,v.label]))"
                             @update:model-value="value => update({ country: value })" />
                         <i></i><span><CalendarDays :size="16" />{{ t.last }}</span>
                         <i></i><span v-if="pending && pending.country !== f.country">{{ country.currency }}</span>
-                        <SelectBox v-else-if="Object.keys(currencies).length > 1" v-model="currency" plain :label="t.currency" :options="currencies" />
+                        <SelectBox v-else-if="report.available && Object.keys(currencies).length > 1" v-model="currency" plain :label="t.currency" :options="currencies" />
                         <span v-else>{{ native }}</span>
                     </div>
                 </div>
-                <div class="chip-line">
-                    <SelectBox compact kind="track" :model-value="selected.track" :label="t.track" :options="{...catalog.tracks, employee:t.employees}"
-                        @update:model-value="track => update({track:track as Track})"><BriefcaseBusiness /></SelectBox>
-                    <SelectBox v-if="selected.track === 'employee'" compact :model-value="selected.hours_band" :label="t.hours_band" :options="catalog.hours_band"
-                        :empty="t.allHours" @update:model-value="hours_band => update({hours_band})"><Clock3 /></SelectBox>
-                    <SelectBox compact :model-value="selected.sector" :label="t.sector" :options="catalog.sector" :empty="t.sectors"
+                <div v-if="chooseTrack || report.available || !isCountryDefault(selected)" class="chip-line">
+                    <SelectBox v-if="chooseTrack" compact kind="track" :disabled="loading" :model-value="report.available ? selected.track : undefined"
+                        :label="t.track" :options="tracks" :placeholder="t.chooseTrack"
+                        @update:model-value="track => track && update(trackPatch(track as Track,report))"><BriefcaseBusiness /></SelectBox>
+                    <span v-else-if="report.available || selected.track !== 'employee'" class="workplace text-sm font-semibold">
+                        <BriefcaseBusiness :size="16" />{{ selected.track === 'employee' ? t.employees : catalog.tracks[selected.track] }}
+                    </span>
+                    <SelectBox v-if="Object.keys(hours).length" compact :disabled="loading" :model-value="pairedValue('hours_band',selected)" :label="t.hours_band" :options="hours"
+                        :empty="t.allHours" @update:model-value="id => update(pairedPatch('hours_band',id))"><Clock3 /></SelectBox>
+                    <SelectBox v-if="Object.keys(sectors).length" compact :disabled="loading" :model-value="selected.sector" :label="t.sector" :options="sectors" :empty="t.sectors"
                         @update:model-value="sector => update({sector})"><Factory /></SelectBox>
-                    <button class="select-box select-compact open-filter" type="button" :disabled="loading" aria-haspopup="dialog" @click="filterSheet = true">
+                    <button v-if="report.available || extras.length" class="select-box select-compact open-filter" type="button" :disabled="loading" aria-haspopup="dialog" @click="filterSheet = true">
                         <SlidersHorizontal />{{ t.filters }}<span v-if="extras.length">{{ extras.length }}</span>
                     </button>
-                    <button v-for="key in extras" :key type="button" class="selected-chip" @click="update({ [key]:undefined })">
+                    <button v-for="key in extras" :key type="button" :disabled="loading" class="selected-chip" @click="update({ [key]:undefined })">
                         {{ facetLabel(key, selected) }} <X :size="14" />
                     </button>
-                    <button v-if="selected.include_outliers" type="button" class="selected-chip" @click="update({ include_outliers:false })">
+                    <button v-if="selected.include_outliers" type="button" :disabled="loading" class="selected-chip" @click="update({ include_outliers:false })">
                         {{ t.inclusive }} <X :size="14" />
                     </button>
-                    <a class="jump-list" href="#packages"><ListFilter :size="16" />{{ t.jump }}<ArrowDown :size="14" /></a>
+                    <a v-if="report.available" class="jump-list" href="#packages"><ListFilter :size="16" />{{ t.jump }}<ArrowDown :size="14" /></a>
                 </div>
-                <div aria-live="polite" class="sr-only">{{ loading ? t.updating : heading + ' ' + (report.available ? money(report.p50,digits) : t.protected) }}</div>
+                <p v-if="marketNotice" role="status" class="sub mt-3">{{ t[marketNotice] }}</p>
+                <div aria-live="polite" class="sr-only">{{ loading ? t.updating : heading + ' ' + (report.available ? median : t.protected) }}</div>
                 <div class="pay-hero" :class="{waiting: !report.available}" :aria-busy="loading" :inert="loading">
                     <div v-if="loading" class="amount-loading" aria-hidden="true"><i></i>{{ t.updating }}</div>
                     <section class="earning">
                         <button class="measure-label" type="button" :aria-label="heading + ' · ' + t.numbers" aria-haspopup="dialog" @click="how = true">
                             {{ heading }}<Info :size="16" />
                         </button>
-                        <div v-if="report.available" class="salary-line" :class="{ 'long-number': money(report.p50, digits).length >= 8 }"
-                            :style="{ '--characters': money(report.p50, digits).length }">
-                            <strong>{{ money(report.p50, digits) }}</strong>
+                        <div v-if="report.available" class="salary-line" :class="{ 'long-number': median.length >= 8, 'median-range': report.median_band }"
+                            :style="{ '--characters': median.length }">
+                            <strong>{{ median }}</strong>
                             <span>/ {{ t[unit(f.metric)] }}</span>
                         </div>
                         <div v-if="report.available" class="evidence">
@@ -148,19 +197,25 @@ watch(() => p.report, () => { detail.value = null; how.value = false })
                         </div>
                         <div v-else class="first-group">
                             <h2>{{ t.protected }}</h2>
-                            <p>{{ t.waiting }}</p>
+                            <p>{{ chooseTrack ? t.availableTracks : t.waiting }}</p>
                         </div>
-                        <MetricChooser :filters="selected" @select="metric => update({metric})" />
+                        <MetricChooser :filters="f" :options @select="metric => update({metric})" />
                         <button v-if="display.code !== native" type="button" class="exchange" aria-haspopup="dialog" @click="how = true">
                             {{ t.approx }} · ECB · {{ fixingDate }}<Info :size="14" />
                         </button>
-                        <Link v-if="report.available" class="btn solid large compare-button" :href="path('compare') + asQuery(f)">{{ t.compare }} <ArrowUpRight :size="18" /></Link>
+                        <div v-if="report.available" class="row flex-wrap group-actions">
+                            <Link class="btn solid large compare-button" :href="path('compare') + asQuery(f)">{{ t.compare }} <ArrowUpRight :size="18" /></Link>
+                            <button type="button" class="text-action" aria-haspopup="dialog" @click="detail = { ...report, title: currentTitle }">
+                                {{ t.profileAction }} <ArrowRight :size="16" />
+                            </button>
+                        </div>
                         <div v-else class="first-actions">
                             <Link class="btn solid" :href="path('compare') + asQuery(f)">{{ t.reviewPay }} <ArrowUpRight :size="17" /></Link>
                             <a class="text-action" :href="action('share') + asQuery({country:f.country,track:f.track})"><Plus :size="17" /> {{ t.share }}</a>
                         </div>
                     </section>
-                    <div v-if="hasChart" class="visual">
+                    <MedianRange v-if="report.available && report.median_band" :band="report.median_band" :digits />
+                    <div v-else-if="hasChart" class="visual">
                         <Distribution :data="report" :digits />
                     </div>
                     <div v-else class="unpublished">
@@ -174,7 +229,8 @@ watch(() => p.report, () => { detail.value = null; how.value = false })
                         <div v-if="alternatives.length" class="wider">
                             <button v-for="option in alternatives" :key="option.label" type="button" @click="visit(option.filters)">{{ option.label }} <ArrowRight :size="15" /></button>
                         </div>
-                        <button v-if="!report.available && facets.some(k => f[k])" type="button" class="text-action" @click="reset">{{ t.reset }}</button>
+                        <button v-if="!report.available && !isCountryDefault(f) && !alternatives.some(item => !hasFilters(item.filters))"
+                            type="button" class="text-action" @click="reset">{{ hasFilters(f) ? t.reset : t.resetMeasure }}</button>
                     </div>
                 </div>
             </div>
@@ -183,14 +239,21 @@ watch(() => p.report, () => { detail.value = null; how.value = false })
             <PayRanges v-if="report.available" :report :digits @inspect="inspectExperience" />
             <PayList :report :rows :digits :axes :by :loading @inspect="row => { if (!loading) detail = row }" @axis="key => visit(f, key)" @filters="filterSheet = true" @reset="reset" />
         </div>
-        <FilterSheet v-model:open="filterSheet" :filters="selected" @apply="next => visit(next)" />
-        <PackageDetail v-model:detail="detail" :digits @explore="filters => visit(filters, undefined, true)" />
+        <FilterSheet v-model:open="filterSheet" :filters="f" :report @apply="(next, notice) => visit(next, undefined, false, notice)" />
+        <PackageDetail v-model:detail="detail" :digits :current="f" :period="report.period" @explore="filters => visit(filters, undefined, true)" />
         <Sheet v-model:open="how" :title="t.numbers" :description="catalog.metrics[f.metric]">
             <div class="stack">
-                <p>{{ t.howBody }}</p>
+                <template v-if="report.median_band">
+                    <p>{{ t.medianRangeMeaning }}</p>
+                    <p>{{ t.medianRangeHelp }}</p>
+                </template>
+                <p v-else>{{ t.howBody }}</p>
                 <p v-if="display.code !== native" class="sub">{{ t.conversion }} · ECB {{ fixingDate }} · {{ rateLabel(display,native,locale) }}</p>
                 <p v-if="f.metric.startsWith('net')" class="sub">{{ t.netBody }}</p>
                 <dl>
+                    <div v-if="report.median_band" class="between stat-line flex-wrap">
+                        <dt>{{ t.medianRange }}</dt><dd class="num">{{ median }}</dd>
+                    </div>
                     <template v-for="key in percentiles" :key>
                         <div v-if="report[key] !== null" class="between stat-line">
                             <dt>{{ key.toUpperCase() }} {{ key === 'p50' ? ' · ' + t.median : '' }}</dt>

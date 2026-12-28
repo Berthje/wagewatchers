@@ -26,11 +26,12 @@ final class EntryHistory
             ->join('entry_profiles as p', 'p.revision_id', '=', 'r.id')
             ->join('entry_breakdowns as b', 'b.revision_id', '=', 'r.id')
             ->leftJoin('money_receipts as m', 'm.revision_id', '=', 'r.id')
+            ->leftJoin('employee_telework as w', 'w.revision_id', '=', 'r.id')
             ->where('o.series_id', $seriesId)
             ->orderByDesc('o.effective_month')
             ->get([
                 'o.id as observation_id', 'r.revision', 'r.track', 'r.country', 'r.effective_month',
-                'p.*', 'b.known_tc_year', 'b.gross_cash_year', 'b.revenue_scenario',
+                'p.*', 'w.telework_days', 'b.known_tc_year', 'b.gross_cash_year', 'b.revenue_scenario',
                 'm.basis as net_basis', 'm.amount as net_amount', 'm.net as net_salary',
             ]);
         if ($rows->isEmpty()) {
@@ -60,6 +61,7 @@ final class EntryHistory
                 'country' => $row->country,
                 'track' => $row->track,
                 'effective_month' => substr($row->effective_month, 0, 7),
+                'telework_days' => $row->telework_days,
             ] + Arr::only((array) $row, EntryColumns::PROFILE) + $pay[$id];
 
             if ($courses = $degrees->get($id)) {

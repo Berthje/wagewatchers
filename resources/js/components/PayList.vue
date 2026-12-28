@@ -1,24 +1,29 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { ArrowDown, ArrowUp, ArrowUpDown, ChevronRight, Search, SlidersHorizontal, X } from '@lucide/vue'
+import { ArrowDown, ArrowUp, ArrowUpDown, ChevronRight, PanelsTopLeft, Search, SlidersHorizontal, X } from '@lucide/vue'
 import { asQuery, normalize, shortBenefit, useUI } from '@/lib/ui'
+import { benefitRates } from '@/lib/groupBenefits'
+import { postQuery } from '@/lib/posts'
 import { choices, facets, facetText } from '@/lib/filters'
+import { comparePay, medianDifference, medianText } from '@/lib/median'
 import type { Facet, Filters, Groups, Report, Summary } from '@/lib/types'
 import { explore } from '@/copy/explore'
 import SelectBox from './SelectBox.vue'
 import Sheet from './Sheet.vue'
+import HelpTip from './HelpTip.vue'
 
 const p = defineProps<{ report: Report, rows: Groups, axes: Facet[], by: Facet | null, digits: number, loading: boolean }>()
 const emit = defineEmits<{
     axis: [key?: Facet], filters: [], reset: [],
     inspect: [row: Summary & { filters: Filters, title: string }]
 }>()
-const { catalog, path, money, locale, t } = useUI({
+const { catalog, path, money, locale, t, props } = useUI({
     ...explore,
     heading: ['Salary list', 'Loonlijst', 'Liste des salaires', 'Gehaltsliste'],
+    posts: ['Individual salary posts', 'Individuele loonberichten', 'Salaires individuels', 'Einzelne Gehaltsbeiträge'],
     group: ['Group by', 'Groeperen op', 'Grouper par', 'Gruppieren nach'],
     count: ['Submissions', 'Bijdragen', 'Contributions', 'Einträge'],
-    perk: ['Top benefit', 'Meest gemeld', 'Avantage fréquent', 'Häufigste Leistung'],
+    perk: ['Reported benefit', 'Gemeld voordeel', 'Avantage déclaré', 'Genannte Leistung'],
     search: ['Search this list', 'Zoek in deze lijst', 'Rechercher dans la liste', 'Liste durchsuchen'],
     note: ['Each row groups similar packages. Open one to see the breakdown.', 'Elke rij groepeert vergelijkbare pakketten. Open een rij voor details.', 'Chaque ligne regroupe des rémunérations similaires. Ouvrez-la pour le détail.', 'Jede Zeile fasst ähnliche Pakete zusammen. Öffne eine Zeile für Details.'],
     none: ['No matches in this list', 'Geen resultaten in deze lijst', 'Aucun résultat dans cette liste', 'Keine Treffer in dieser Liste'],
@@ -28,6 +33,7 @@ const { catalog, path, money, locale, t } = useUI({
         'Chaque ligne indiquera la médiane, les 50 % centraux et le nombre de rémunérations du groupe. Les nouvelles comparaisons paraissent le lundi.',
         'Jede Zeile zeigt künftig den Median, die mittleren 50 % und die Anzahl der Pakete in der Gruppe. Neue Vergleiche erscheinen montags.',
     ],
+    singleNote: ['Open the row to see the group profile.', 'Open de rij voor het groepsprofiel.', 'Ouvrez la ligne pour voir le profil du groupe.', 'Öffne die Zeile für das Gruppenprofil.'],
     unavailable: ['No public rows for this grouping yet. Try another grouping or remove a filter.', 'Nog geen rijen voor deze groepering. Kies een andere groep of verwijder een filter.', 'Aucune ligne publiable. Modifiez le regroupement ou retirez un filtre.', 'Keine öffentlichen Zeilen. Ändere die Gruppierung oder entferne einen Filter.'],
     restore: ['Show available groups', 'Toon beschikbare groepen', 'Voir les groupes disponibles', 'Verfügbare Gruppen anzeigen'],
     clear: ['Clear search', 'Zoekopdracht wissen', 'Effacer', 'Suche löschen'],
@@ -35,6 +41,9 @@ const { catalog, path, money, locale, t } = useUI({
     select: ['Select for comparison', 'Selecteren voor vergelijking', 'Sélectionner pour comparer', 'Für Vergleich auswählen'],
     chosen: ['Choose one more row', 'Kies nog een rij', 'Choisissez une autre ligne', 'Weitere Zeile auswählen'],
     difference: ['Difference in medians', 'Verschil in medianen', 'Écart des médianes', 'Differenz der Mediane'],
+    rangeOrder: ['Median ranges sort by their lower limit.', 'Mediaanbereiken worden op de ondergrens gesorteerd.', 'Les intervalles de la médiane se trient par leur borne inférieure.', 'Medianbereiche werden nach ihrer Untergrenze sortiert.'],
+    missing: ['Not published', 'Niet gepubliceerd', 'Non publié', 'Nicht veröffentlicht'],
+    noDifference: ['A median range leaves the exact difference between groups unknown.', 'Bij een mediaanbereik is het exacte verschil tussen groepen onbekend.', 'Un intervalle de la médiane ne permet pas de calculer l’écart exact entre les groupes.', 'Bei einem Medianbereich bleibt der genaue Unterschied zwischen den Gruppen offen.'],
     people: ['The figures describe groups of voluntary contributors.', 'De cijfers beschrijven groepen vrijwillige deelnemers.', 'Les chiffres décrivent des groupes de volontaires.', 'Die Zahlen beziehen sich auf Gruppen freiwilliger Teilnehmer.'],
 })
 type Sort = 'title'|'p50'|'p25'|'sample'
@@ -44,21 +53,33 @@ const descending = ref(false)
 const selected = ref<string[]>([])
 const pair = ref(false)
 const f = computed(() => p.report.filters)
+const postList = computed(() => {
+    const {country,track,family,role,experience,hours_band,sector,benefit} = f.value
+    const allowed = (props.value as typeof props.value & {post_benefits?:string[]}).post_benefits
+    return path('posts') + postQuery({country,track,family,experience,sector,
+        role:role && !role.startsWith('esco_') ? role : undefined,
+        hours_band:track === 'employee' ? hours_band : undefined,
+        benefit:benefit && allowed?.includes(benefit) ? benefit : undefined,
+    })
+})
 const options = computed(() => Object.fromEntries(p.axes.map(key => [key, t.value[key]])))
 const canRegroup = computed(() => !!p.by && p.axes.length > 1 && p.axes.includes(p.by))
 const text = computed(() => p.by ? choices(catalog.value, f.value, p.by) : {selection:
-    catalog.value.roles[f.value.role || '']?.label || catalog.value.families[f.value.family || ''] || t.value.everyone})
+    catalog.value.roles[f.value.role || '']?.label || catalog.value.families[f.value.family || '']
+        || facets.flatMap(key => f.value[key] ? [facetText(catalog.value,f.value,key,t.value)] : [])[0] || t.value.everyone})
 const descriptor = computed(() => [
     catalog.value.countries[f.value.country].label,
     ...facets.filter(facet => f.value[facet]).map(facet => facetText(catalog.value,f.value,facet,t.value)),
     catalog.value.metrics[f.value.metric],
 ].join(' · '))
 const groups = computed(() => Object.entries(p.rows).map(([key,row]) => {
-    const benefit = Object.entries(row.benefits).sort((a,b) => b[1] - a[1])[0]
-    const top = benefit ? shortBenefit(catalog.value.packs[row.filters.country].benefits[benefit[0]].label) + ' · ' + benefit[1] + '%' : null
+    const benefit = benefitRates(row)[0]
+    const top = benefit ? shortBenefit(catalog.value.packs[row.filters.country].benefits[benefit.key].label) + ' · ' + benefit.rate : null
     return { ...row, key, title: text.value[key] || '', top }
 }))
 const hasTop = computed(() => groups.value.some(group => group.top))
+const hasBands = computed(() => groups.value.some(group => group.median_band))
+const hasMiddle = computed(() => groups.value.some(group => group.p25 !== null && group.p75 !== null))
 const canCompare = computed(() => groups.value.length > 1)
 const matched = computed(() => {
     const field = order.value
@@ -67,18 +88,19 @@ const matched = computed(() => {
         const words = [row.title, ...(p.by === 'role' ? catalog.value.roles[row.key].aliases : []) || []].join(' ')
         return normalize(words).includes(normalize(filter.value))
     }).sort((a,b) => {
+        if (field === 'p50' || field === 'p25') return comparePay(a,b,field,descending.value)
         const compare = field === 'title' ? (
-            p.by === 'experience' || p.by === 'age' || p.by === 'age_years' || p.by === 'experience_years' || p.by === 'company_size' ? keys.indexOf(a.key)-keys.indexOf(b.key) :
-            a.title.localeCompare(b.title, locale.value)) : field === 'sample' ?
-            parseInt((a.sample || '0').replace(',','')) - parseInt((b.sample || '0').replace(',','')) :
-            Number(a[field]) - Number(b[field])
+            p.by && ['experience','age','age_years','experience_years','company_size','weekly_hours','telework_days'].includes(p.by)
+                ? keys.indexOf(a.key)-keys.indexOf(b.key) : a.title.localeCompare(b.title, locale.value))
+            : parseInt((a.sample || '0').replace(',','')) - parseInt((b.sample || '0').replace(',',''))
         return (descending.value ? -1 : 1) * compare
     })
 })
 const compared = computed(() => selected.value.map(k => groups.value.find(g => g.key === k)).filter(g => g !== undefined))
+const delta = computed(() => compared.value.length === 2 ? medianDifference(compared.value[0],compared.value[1]) : null)
 const columns = computed(() => ({
-    title: p.by ? t.value[p.by] : t.value.role, p50: t.value.median,
-    ...(p.report.p25 === null ? {} : {p25:t.value.middle}), sample: t.value.count,
+    title: p.by ? t.value[p.by] : t.value.groupSelection, p50: t.value.median,
+    ...(hasMiddle.value ? {p25:t.value.middle} : {}), sample: t.value.count,
 }))
 function sortBy(key: Sort) {
     descending.value = order.value === key ? !descending.value : key !== 'title'
@@ -88,15 +110,24 @@ watch(() => [p.report.release, p.by, JSON.stringify(f.value)], () => {
     filter.value = ''
     selected.value = []
     pair.value = false
+    if (order.value === 'p25' && !hasMiddle.value) sortBy('title')
 })
 </script>
 <template>
     <section id="packages" class="wrap list-wrap" :aria-busy="loading" tabindex="-1">
         <div class="between list-title">
             <h2>{{ t.heading }}</h2>
+            <a class="post-link" :href="postList">
+                <PanelsTopLeft :size="16" />{{ t.posts }}<ChevronRight :size="15" />
+            </a>
             <button type="button" class="btn outline small" aria-haspopup="dialog" @click="emit('filters')"><SlidersHorizontal :size="16" />{{ t.filters }}</button>
         </div>
-        <p v-if="report.available" class="sub">{{ t.note }}</p>
+        <p v-if="report.available" class="sub">
+            {{ canCompare ? t.note : t.singleNote }}
+            <template v-if="hasBands && canCompare">
+                {{ t.rangeOrder }} <HelpTip :label="t.medianRange" :text="t.medianRangeHelp" />
+            </template>
+        </p>
         <div v-if="report.available && (canCompare || canRegroup)" class="list-tools">
             <label v-if="canCompare" class="list-search">
                 <Search :size="18" />
@@ -116,8 +147,9 @@ watch(() => [p.report.release, p.by, JSON.stringify(f.value)], () => {
             <thead>
                 <tr>
                     <th v-if="canCompare" class="check"><span class="sr-only">{{ t.pair }}</span></th>
-                    <th v-for="(label, field) in columns" :key="field" :aria-sort="order === field ? (descending ? 'descending':'ascending') : 'none'" :class="'col-' + field">
-                        <button type="button" @click="sortBy(field)">
+                    <th v-for="(label, field) in columns" :key="field" :aria-sort="!canCompare ? undefined : order === field ? (descending ? 'descending':'ascending') : 'none'" :class="'col-' + field">
+                        <span v-if="!canCompare" class="static-head">{{ label }}</span>
+                        <button v-else type="button" @click="sortBy(field)">
                             {{ label }}<component :is="order === field ? (descending ? ArrowDown : ArrowUp) : ArrowUpDown" :size="14" />
                         </button>
                     </th>
@@ -135,8 +167,15 @@ watch(() => [p.report.release, p.by, JSON.stringify(f.value)], () => {
                             {{ row.title }}<small>{{ row.sample }} {{ t.count.toLowerCase() }}</small>
                         </a>
                     </th>
-                    <td class="col-p50 num"><b>{{ money(row.p50, digits) }}</b><small v-if="row.p25 !== null">{{ money(row.p25, digits) }} – {{ money(row.p75, digits) }}</small></td>
-                    <td v-if="report.p25 !== null" class="col-p25 num">{{ money(row.p25, digits) }} – {{ money(row.p75, digits) }}</td>
+                    <td class="col-p50 num" :class="{ 'median-interval': row.median_band }">
+                        <b>{{ medianText(row,money,digits) }}</b>
+                        <small v-if="row.median_band" class="band-tag">{{ t.medianRange }}</small>
+                        <small v-else-if="row.p25 !== null && row.p75 !== null"><span class="sr-only">{{ t.middle }} </span>{{ money(row.p25, digits) }} – {{ money(row.p75, digits) }}</small>
+                    </td>
+                    <td v-if="hasMiddle" class="col-p25 num">
+                        <template v-if="row.p25 !== null && row.p75 !== null">{{ money(row.p25, digits) }} – {{ money(row.p75, digits) }}</template>
+                        <template v-else><span aria-hidden="true" class="muted">—</span><span class="sr-only">{{ t.missing }}</span></template>
+                    </td>
                     <td class="col-sample num">{{ row.sample }}</td>
                     <td v-if="hasTop" class="col-top">{{ row.top || '—' }}</td>
                     <td class="tail"><ChevronRight :size="17" /></td>
@@ -157,11 +196,15 @@ watch(() => [p.report.release, p.by, JSON.stringify(f.value)], () => {
         <div v-if="compared.length === 2" class="stack">
             <section v-for="g in compared" :key="g.key">
                 <h3>{{ g.title }}</h3>
-                <div class="between stat-line mt-4"><span>{{ t.median }}</span><b class="num">{{ money(g.p50, digits) }}</b></div>
-                <div class="between stat-line"><span>{{ t.middle }}</span><b class="num">{{ money(g.p25, digits) }} – {{ money(g.p75, digits) }}</b></div>
+                <div class="between stat-line mt-4 flex-wrap"><span>{{ g.median_band ? t.medianRange : t.median }}</span><b class="num">{{ medianText(g,money,digits) }}</b></div>
+                <div v-if="g.p25 !== null && g.p75 !== null" class="between stat-line flex-wrap"><span>{{ t.middle }}</span><b class="num">{{ money(g.p25, digits) }} – {{ money(g.p75, digits) }}</b></div>
                 <div class="between stat-line"><span>{{ t.count }}</span><b class="num">{{ g.sample }}</b></div>
             </section>
-            <div class="between stat-line"><span>{{ t.difference }}</span><b>{{ money(Math.abs(Number(compared[0].p50)-Number(compared[1].p50)),digits) }}</b></div>
+            <div v-if="delta !== null" class="between stat-line flex-wrap"><span>{{ t.difference }}</span><b>{{ money(delta,digits) }}</b></div>
+            <template v-else>
+                <p>{{ t.noDifference }}</p>
+                <p class="sub">{{ t.medianRangeHelp }}</p>
+            </template>
             <p class="sub">{{ t.people }}</p>
         </div>
     </Sheet>
@@ -171,6 +214,9 @@ watch(() => [p.report.release, p.by, JSON.stringify(f.value)], () => {
 .list-wrap { margin-block: 42px 65px; padding-top: 30px; border-top: 1px solid var(--edge); }
 .list-wrap:focus { outline: none; }
 .list-title h2 { font-size: 28px; }
+.list-title { flex-wrap: wrap; }
+.post-link { display: inline-flex; gap: 7px; align-items: center; margin-right: auto; padding: 8px 11px 8px 14px; color: var(--violet); background: var(--tint); font-size: 13px; font-weight: 690; border-radius: 22px; }
+.post-link:hover { box-shadow: inset 0 0 0 1px var(--active); }
 .list-wrap > p { font-size: 15px; margin-top: 4px; }
 .list-tools { margin: 24px 0 15px; display: flex; justify-content: space-between; gap: 12px 20px; align-items: center; flex-wrap: wrap; }
 .list-tools > span { font-size: 14px; color: var(--muted); font-weight: 580; }
@@ -182,7 +228,8 @@ watch(() => [p.report.release, p.by, JSON.stringify(f.value)], () => {
 table { width: 100%; text-align: left; font-size: 15px; }
 thead { position: sticky; top: -1px; background: var(--wash); z-index: 1; box-shadow: 0 1px var(--edge); font-size: 13px; font-weight: 620; }
 thead th { border-top: 1px solid var(--edge); color: var(--muted); font-weight: inherit; }
-thead button { display: flex; align-items: center; gap: 7px; min-height: 47px; font-weight: 655; }
+thead .static-head, thead button { display: flex; align-items: center; gap: 7px; min-height: 47px; font-weight: 655; }
+thead .col-title button { text-align: left; overflow-wrap: anywhere; }
 thead button:hover, thead th[aria-sort=ascending] button, thead th[aria-sort=descending] button, tbody a:hover { color: var(--violet); }
 td, th { padding: 0 11px; }
 td { color: var(--copy); }
@@ -197,6 +244,10 @@ tbody a::after { content: ''; position: absolute; inset: 0; left: 45px; }
 .check input:disabled { opacity: .4; }
 .tail { text-align: right; color: var(--muted); width: 32px; }
 .col-p25, .col-sample, .col-p50 { white-space: nowrap; }
+.col-p50.median-interval, td.col-p25 { white-space: normal; overflow-wrap: anywhere; text-wrap: balance; }
+.median-interval b { display: block; }
+.band-tag { display: block; color: var(--violet); font-weight: 625; }
+.stat-line .num { overflow-wrap: anywhere; }
 td.col-top { font-size: 14px; }
 small { display: none; color: var(--muted); font-size: 12px; font-weight: 535; margin-top: 4px; }
 .method { font-size: 13px; margin-top: 18px; }
@@ -206,6 +257,8 @@ small { display: none; color: var(--muted); font-size: 12px; font-weight: 535; m
 .comparison-line { margin-bottom: 16px; }
 @media (max-width: 1030px) { .col-top { display: none; } }
 @media (max-width: 790px) {
+    .list-title { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 10px; }
+    .post-link { grid-column: 1 / -1; grid-row: 2; margin-bottom: 5px; }
     .col-sample { display: none; }
     a small { display: block; }
     .list-wrap { margin-block: 23px 48px; padding-top: 24px; }
@@ -230,5 +283,6 @@ small { display: none; color: var(--muted); font-size: 12px; font-weight: 535; m
     td,th { padding-inline: 4px; }
     .col-p50 small { font-size: 11px; max-width: 46vw; margin-left: auto; white-space: normal; text-wrap: balance; }
     .col-p50 b { font-size: clamp(12px, 3.6vw, 14px); }
+    .col-p50.median-interval b { max-width: 44vw; margin-left: auto; }
 }
 </style>

@@ -8,6 +8,7 @@ use App\Domain\Entries\Catalog\Choices;
 use App\Domain\Entries\Catalog\Locations;
 use App\Domain\Entries\Catalog\PersonalProfile;
 use App\Domain\Entries\Catalog\Roles;
+use App\Domain\Entries\Catalog\RoleTitles;
 use App\Domain\Entries\Packs\MarketPack;
 
 final class Catalog
@@ -86,13 +87,29 @@ final class Catalog
         ];
     }
 
+    /** No private vocabulary or follow-up request per post, including on mixed-country pages. */
+    public static function posts(array $posts, array $filters = [], array $available = []): array
+    {
+        $all = self::options();
+        $roles = array_filter([...array_column($posts, 'role'), ...($available['role'] ?? [])]);
+        $options = self::client($filters, ['options' => ['role' => $roles]]);
+        $countries = array_column($posts, 'country');
+        if (isset($filters['country'])) {
+            $countries[] = $filters['country'];
+        }
+        $options['packs'] = array_intersect_key($all['packs'], array_fill_keys($countries, true));
+
+        return $options;
+    }
+
     /** Send just the labels required for the initial HTML, including deep links and published rows. */
     public static function client(array $filters = [], array $report = [], array $rows = []): array
     {
         $options = self::options();
         $iso = $filters['country'] ?? 'BE';
-        $roles = Roles::ALL;
-        $cities = [];
+        $roles = array_diff_key(Roles::ALL, RoleTitles::ADDITIONAL)
+            + array_fill_keys($report['options']['role'] ?? [], true);
+        $cities = [$iso => array_fill_keys($report['options']['city'] ?? [], true)];
         foreach ([$filters, ...($report['alternatives'] ?? []), ...array_column($rows, 'filters')] as $entry) {
             $roles[$entry['role'] ?? ''] = true;
             if (isset($entry['city'])) {
@@ -105,6 +122,13 @@ final class Catalog
             }
         }
         $options['roles'] = array_intersect_key($options['roles'], $roles);
+        // Keep full search terms for visible role comparisons. Contributions
+        // fetch the complete public directory, independent of the typed title.
+        foreach (array_intersect_key(RoleTitles::ACCEPTED, $options['roles']) as $key => $terms) {
+            if (! in_array($key, $report['options']['role'] ?? [], true)) {
+                $options['roles'][$key]['aliases'] = array_values(array_diff($options['roles'][$key]['aliases'], $terms));
+            }
+        }
         foreach ($options['countries'] as $key => $country) {
             $selectedCities = empty($cities[$key]) ? [] : array_intersect_key(Locations::cities($key), $cities[$key]);
             if ($key !== $iso) {

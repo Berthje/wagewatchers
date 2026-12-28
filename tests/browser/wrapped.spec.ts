@@ -94,6 +94,37 @@ test('changing country replaces the active place and clears the pay map for an u
     await noOverflow(page)
 })
 
+test('a sparse edition compares released peers and only plots the span of published experience groups', async ({page}) => {
+    await go(page, '/en/explore', true)
+    const link = page.locator('nav.tabs a[href*="/wrapped/"]')
+    await page.route(demo + await link.getAttribute('href'), async route => {
+        const response = await route.fetch()
+        const json = await response.json()
+        const report = json.props.report
+        const be = report.countries.BE
+        report.tracks = {employee:{...be,metric:'gross_year',previous:null,change_percent:null}}
+        report.countries.GB = {...be,p50:97000}
+        report.by_experience = {'0_2':be,'3_5':be,'11_14':be,'15_19':be}
+        report.by_education = report.by_age = {}
+        report.work_pairs = []
+        report.previous = report.change_percent = null
+        await route.fulfill({response,json})
+    })
+    await link.click()
+    await expect(page.locator('.country-pay dt')).toHaveText(['Belgium','Netherlands'])
+    await expect(page.locator('.country-pay')).not.toContainText('£')
+    await expect(page.locator('.sample-size')).toBeVisible()
+    await expect(page.locator('.stories .arrangements, .plot-title button')).toHaveCount(0)
+    await expect(page.getByRole('heading',{name:'Pay by experience'})).toBeVisible()
+    await expect(page.locator('.plot .dot')).toHaveCount(4)
+    await expect(page.locator('.bands tbody tr')).toHaveCount(5)
+    await expect(page.locator('.bands tbody tr').nth(2)).toContainText('Not published')
+    await expect(page.locator('.stories .chapter table:not(.bands):not(details table)')).toHaveCount(0)
+    await noOverflow(page)
+    await page.setViewportSize({width:320,height:780})
+    await noOverflow(page)
+})
+
 test.describe('touch exploration', () => {
     test.use({hasTouch:true,viewport:{width:390,height:850},reducedMotion:'reduce'})
     test('a tap selects the city and the map gives back page scrolling on exit', async ({page}) => {

@@ -14,7 +14,7 @@ export type Benefit = { label: string, category: string, tracks: Track[], fields
 export type Pack = {
     currency: string, version: string, scale: number, status: Labels, period: 'month' | 'year', hint: string, from: string, legal_forms: Record<string, Labels>, benefits: Record<string, Benefit>
 }
-export type Facet = 'family' | 'role' | 'experience' | 'hours_band' | 'region' | 'age' | 'education' | 'seniority' | 'sector' | 'status' | 'work_mode' | 'company_size' | 'benefit' | 'age_years' | 'experience_years' | 'province' | 'city' | 'study'
+export type Facet = 'family' | 'role' | 'experience' | 'hours_band' | 'weekly_hours' | 'region' | 'age' | 'education' | 'seniority' | 'sector' | 'status' | 'work_mode' | 'telework_days' | 'company_size' | 'benefit' | 'age_years' | 'experience_years' | 'province' | 'city' | 'study'
 export type Catalog = {
     countries: Record<string, Country>, tracks: Record<Track, string>, packs: Record<string, Pack>,
     roles: Record<string, Option & { family: string }>, families: Labels, metrics: Labels, warnings: Labels,
@@ -24,11 +24,15 @@ export type Filters = {
     country: string, track: Track, metric: string, include_outliers: boolean,
 } & Partial<Record<Facet, string>>
 export type Summary = {
+    median_band?: [number, number],
+    benefit_ranges?: Record<string, [number, number]>,
+    typical?: Partial<Record<'experience'|'weekly_hours'|'age'|'telework_days', string>>,
     sample: string | null, p10: number | null, p25: number | null, p50: number | null,
     p75: number | null, p90: number | null, benefits: Record<string, number>, benefit_samples: Labels,
 }
 export type Report = Summary & {
     available: boolean, filters: Filters, release: string | null, period: { from: string, to: string } | null,
+    track_metrics?: Partial<Record<Track, string>>,
     by_experience: Record<string, Summary>, options: Partial<Record<keyof Filters, (string | boolean)[]>>, alternatives: Filters[],
 }
 export type Groups = Record<string, Summary & { filters: Filters }>
@@ -46,7 +50,7 @@ export type Input = {
     'gross' | 'net_basis' | 'net_amount' | 'included_expenses' | 'included_mobility' | 'included_other' |
     'rate' | 'rate_unit' | 'turnover' | 'award' | 'basis' | 'weekly_hours' | 'full_time_hours' |
     'hours_per_day' | 'billable_days' | 'leave_days' | 'adv_days' | 'commute_km' | 'commute_minutes' |
-    'agreement' | 'pay_scale' | 'working_days' | 'remote_days' | 'director_gross_month' | 'work_life', string>> &
+    'agreement' | 'pay_scale' | 'working_days' | 'remote_days' | 'telework_days' | 'director_gross_month' | 'work_life', string>> &
     { package_complete?: boolean, additional_degrees?: Degree[], [k: string]: Value | Record<string, BenefitAnswer> | Degree[] | undefined }
 export type Preview = {
     input: Input, warnings: string[], metrics: Labels,

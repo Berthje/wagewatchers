@@ -4,6 +4,7 @@ import { ArrowDownRight, ArrowUpRight, ChevronDown, RefreshCw, ShieldCheck } fro
 import { api, describe } from '@/lib/api'
 import { useUI } from '@/lib/ui'
 import { comparisonFor, position } from '@/lib/entry'
+import { compareToBand, medianText } from '@/lib/median'
 import { facets, facetText, unit } from '@/lib/filters'
 import type { Filters, Preview, Report } from '@/lib/types'
 import { explore } from '@/copy/explore'
@@ -15,6 +16,9 @@ const { t, money, locale, catalog } = useUI({
     vs: ['Your comparison', 'Jouw vergelijking', 'Votre comparaison', 'Dein Vergleich'],
     yours: ['Your pay', 'Jouw bedrag', 'Votre montant', 'Dein Betrag'],
     diff: ['from the median', 'van de mediaan', 'par rapport à la médiane', 'vom Median'],
+    belowMedianRange: ['Your pay is below the median range.', 'Je loon ligt onder het mediaanbereik.', 'Votre salaire se situe en dessous de l’intervalle de la médiane.', 'Dein Gehalt liegt unter dem Medianbereich.'],
+    aboveMedianRange: ['Your pay is above the median range.', 'Je loon ligt boven het mediaanbereik.', 'Votre salaire se situe au-dessus de l’intervalle de la médiane.', 'Dein Gehalt liegt über dem Medianbereich.'],
+    withinMedianRange: ['Your pay is within the median range.', 'Je loon valt binnen het mediaanbereik.', 'Votre salaire se situe dans l’intervalle de la médiane.', 'Dein Gehalt liegt im Medianbereich.'],
     range: ['Your band', 'Jouw groep', 'Votre tranche', 'Dein Bereich'],
     available: ['Pay measures with figures you supplied', 'Maatstaven met jouw gegevens', 'Indicateurs renseignés', 'Angaben mit deinen Werten'],
     approx: ['Position uses rounded percentiles. No precise rank is inferred.', 'Positie op basis van afgeronde percentielen, zonder exacte rang.', 'Position selon les percentiles arrondis, sans rang exact.', 'Position anhand gerundeter Perzentile ohne genaue Platzierung.'],
@@ -36,14 +40,17 @@ const benchmark = computed(() => p.base && p.base.country === p.preview.input.co
 const sameAsMine = computed(() => facets.every(k => personal.value[k] === scope.value[k]))
 const metrics = computed(() => Object.fromEntries(Object.keys(p.preview.metrics).map(k => [k,catalog.value.metrics[k]])))
 const mine = computed(() => Number(p.preview.metrics[scope.value.metric]))
-const others = computed(() => report.value?.p50 || 0)
-const difference = computed(() => mine.value - others.value)
-const diffPercent = computed(() => new Intl.NumberFormat(locale.value,{style:'percent',maximumFractionDigits:1,signDisplay:'exceptZero'})
-    .format(difference.value / others.value))
-const available = computed(() => Boolean(report.value?.available && others.value && mine.value))
+const available = computed(() => Boolean(report.value?.available && Number.isFinite(mine.value)
+    && (report.value.median_band || report.value.p50 !== null)))
+const difference = computed(() => {
+    const r = report.value
+    if (!r || !available.value || r.median_band || r.p50 === null || r.p50 <= 0) return null
+    const ratio = (mine.value - r.p50) / r.p50
+    return { ratio, percent: new Intl.NumberFormat(locale.value,{style:'percent',maximumFractionDigits:1,signDisplay:'exceptZero'}).format(ratio) }
+})
 const interval = computed(() => {
     const r = report.value
-    if (!r || r.p25 === null || r.p50 === null || r.p75 === null || r.p25 >= r.p75) return null
+    if (!r || r.median_band || r.p25 === null || r.p50 === null || r.p75 === null || r.p25 >= r.p75) return null
     const min = Math.min(r.p10 ?? r.p25, mine.value)
     const max = Math.max(r.p90 ?? r.p75, mine.value)
     const x = (n: number) => 4 + 92 * (n - min) / (max - min)
@@ -92,23 +99,28 @@ onBeforeUnmount(() => ctrl?.abort())
         <div v-else-if="report" class="result" aria-live="polite">
             <div class="compares">
                 <div><small><i v-if="interval && available" class="you" aria-hidden="true"></i>{{ t.yours }}</small><strong class="num">{{ money(mine,2) }}</strong></div>
-                <div v-if="available"><small><i v-if="interval" class="group" aria-hidden="true"></i>{{ t.median }}</small><strong class="num">{{ money(report.p50,digits) }}</strong></div>
+                <div v-if="available" :class="{ 'median-interval': report.median_band }">
+                    <small><i v-if="interval" class="group" aria-hidden="true"></i>{{ report.median_band ? t.medianRange : t.median }}</small>
+                    <strong class="num">{{ medianText(report,money,digits) }}</strong>
+                </div>
             </div>
             <template v-if="available">
-                <p class="difference">
-                    <component v-if="Math.abs(difference / others) >= .0005" :is="difference > 0 ? ArrowUpRight : ArrowDownRight" :size="16" />
-                    {{ diffPercent }} {{ t.diff }}
+                <p v-if="report.median_band" class="difference">{{ t[compareToBand(mine,report.median_band)] }}</p>
+                <p v-else-if="difference" class="difference">
+                    <component v-if="Math.abs(difference.ratio) >= .0005" :is="difference.ratio > 0 ? ArrowUpRight : ArrowDownRight" :size="16" />
+                    {{ difference.percent }} {{ t.diff }}
                 </p>
                 <div v-if="interval" class="pay-scale" aria-hidden="true">
                     <i class="middle" :style="{left:interval.start+'%',width:interval.width+'%'}"></i>
                     <i class="group" :style="{left:interval.median+'%'}"></i>
                     <i class="you" :style="{left:interval.mine+'%'}"></i>
                 </div>
-                <div class="between"><span>{{ t.range }}</span><b class="num">{{ position(mine,report) }}</b></div>
-                <div v-if="report.p25 !== null" class="between"><span><i v-if="interval" class="middle" aria-hidden="true"></i>{{ t.middle }}</span><b class="num">{{ money(report.p25,digits) }} – {{ money(report.p75,digits) }}</b></div>
+                <p v-if="report.median_band">{{ t.medianRangeHelp }}</p>
+                <div v-else class="between"><span>{{ t.range }}</span><b class="num">{{ position(mine,report) }}</b></div>
+                <div v-if="report.p25 !== null && report.p75 !== null" class="between"><span><i v-if="interval" class="middle" aria-hidden="true"></i>{{ t.middle }}</span><b class="num">{{ money(report.p25,digits) }} – {{ money(report.p75,digits) }}</b></div>
                 <details class="evidence-copy">
                     <summary><span>{{ report.sample }} {{ t.packages }}<template v-if="scope.include_outliers"> · {{ t.inclusive }}</template></span><ChevronDown :size="15" /></summary>
-                    <p><template v-if="!scope.include_outliers">{{ t.normal }} · </template>{{ t.approx }}</p>
+                    <p><template v-if="!scope.include_outliers">{{ t.normal }} · </template>{{ report.median_band ? t.medianRangeMeaning : t.approx }}</p>
                 </details>
             </template>
             <template v-else>
@@ -139,9 +151,10 @@ onBeforeUnmount(() => ctrl?.abort())
 .metric { font-size: 14px; }
 .result { display: grid; gap: 12px; }
 .compares { display: flex; flex-wrap: wrap; gap: 12px 33px; padding-top: 4px; }
-.compares > div { display: grid; gap: 4px; }
+.compares > div { display: grid; gap: 4px; min-width: 0; max-width: 100%; }
 .compares strong { font-size: clamp(24px, 2.2vw, 33px); font-weight: 750; line-height: 1.15; letter-spacing: -.052em; overflow-wrap: anywhere; }
 .compares small { font-size: 13px; font-weight: 620; color: var(--muted); }
+.compares .median-interval strong { text-wrap: balance; font-size: clamp(20px,2vw,29px); }
 .peers .difference { color: var(--violet); display:flex; align-items: center; gap: 5px; font-weight: 705; font-size: 15px; }
 .compares small, .between span { display: inline-flex; align-items:center; gap:7px; }
 .pay-scale { background: light-dark(#dce0f7,#41405f); height:6px; border-radius:12px; position:relative; margin:9px 0 12px; }

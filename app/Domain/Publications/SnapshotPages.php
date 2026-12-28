@@ -31,6 +31,11 @@ final class SnapshotPages
             // Summary indices are unique across scopes. Aliases of the
             // identical inclusive view can reuse the same immutable page.
             $part = 'scope:'.$cells[array_key_first($cells)];
+            // Only reuse a page for genuinely identical cell maps. Ordinary
+            // comparisons can carry protected bands absent in the outlier view.
+            if (isset($this->pages[$part]) && $this->pages[$part]['cells'] !== $cells) {
+                $part .= ':'.count($this->manifest['scopes']);
+            }
             $this->manifest['scopes'][$scope] = $part;
             if (isset($this->pages[$part])) {
                 continue;

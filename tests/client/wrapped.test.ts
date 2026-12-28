@@ -6,7 +6,7 @@ import { wrapped } from '../../resources/js/copy/wrapped'
 import { centres } from '../../resources/js/lib/wrapped/centres'
 import { curve } from '../../resources/js/lib/wrapped/curve'
 import {
-    annotations, change, cleanScope, defaultHub, detailArea, editionLink, featuredMarks, formatBand, formatChange, hubView, localHubs,
+    annotations, change, cleanScope, countryComparison, defaultHub, detailArea, editionLink, featuredMarks, formatBand, formatChange, hubView, localHubs,
     mapScope, markHeight, maximum, nearest, overviewView, pointChanges, visibleMarks, type Place,
 } from '../../resources/js/lib/wrapped/data'
 import { decodeLand } from '../../resources/js/lib/wrapped/land'
@@ -248,6 +248,28 @@ describe('public encodings', () => {
         expect(out.strokes.match(/M/g)).toHaveLength(2)
         expect(out.ribbons.match(/M/g)).toHaveLength(1)
         expect(curve({},{}).strokes).toBe('')
+    })
+
+    it('trims unreleased ends, preserves interior gaps and keeps categorical medians unconnected', () => {
+        const labels = {a:'A',b:'B',c:'C',d:'D',e:'E',f:'F',g:'G'}
+        const groups = {b:sample,c:{...sample,p50:null},d:sample,e:sample}
+        const plot = curve(labels,groups)
+        expect(plot.points.map(row => row.code)).toEqual(['b','c','d','e'])
+        expect(plot.points[1].value).toBeUndefined()
+        expect(plot.strokes.match(/M/g)).toHaveLength(1)
+        expect(plot.ribbons.match(/M/g)).toHaveLength(1)
+        expect(curve(labels,groups,'categorical')).toMatchObject({strokes:'',ribbons:''})
+        expect(curve(labels,{c:sample}).points).toHaveLength(1)
+        expect(curve(labels,{}).points).toEqual([])
+    })
+
+    it('only compares released country medians on the selected native currency scale', () => {
+        const countries = {BE:sample,GB:{...sample,p50:99000},NL:{...sample,p50:56000}}
+        const rows = countryComparison(countries,catalog,'NL')
+        expect(rows.map(row => [row.iso,row.median,row.width])).toEqual([['NL',56000,100],['BE',42000,75]])
+        expect(countryComparison(countries,catalog,'GB')).toEqual([])
+        expect(countryComparison({...countries,BE:{...sample,p50:null}},catalog,'BE')).toEqual([])
+        expect(countryComparison({...countries,NL:{...sample,sample:null}},catalog,'BE')).toEqual([])
     })
 
     it('requires an approved change denominator, with separate percentage-point and percent displays', () => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { changeMarket, comparisonFor, copy, decimal, initial, netReceipt, position, prepare } from '@/lib/entry'
+import { changeMarket, comparisonFor, copy, decimal, initial, netReceipt, position, prepare, reopen, setHomeDays } from '@/lib/entry'
 import { markdown } from '@/lib/markdown'
 import type { Catalog, Entry, Filters, Input, Preview } from '@/lib/types'
 const filters: Filters = { country: 'BE', track: 'employee', metric: 'gross_month', include_outliers: false }
@@ -60,6 +60,25 @@ it('clears incompatible fields on country or arrangement changes', () => {
     for(const key of ['turnover','rate','rate_unit','region']) expect(student).not.toHaveProperty(key)
     expect(deposit.benefits.voucher.amount).toBe('160,30')
 })
+it('keeps the home schedule private until opted in and preserves an explicit zero', () => {
+    const data = copy({...deposit, working_days:'4', remote_days:'2.25'})
+    expect(prepare(data,catalog).data).not.toHaveProperty('telework_days')
+    setHomeDays(data,'2,5',true)
+    expect(prepare(data,catalog).data).toMatchObject({remote_days:'2.5',telework_days:'2.5'})
+    setHomeDays(data,'0',false)
+    expect(prepare(data,catalog).data).toMatchObject({working_days:'4',remote_days:'0'})
+    expect(data).not.toHaveProperty('telework_days')
+    delete data.working_days
+    setHomeDays(data,'0',true)
+    expect(prepare(data,catalog).data).toMatchObject({telework_days:'0'})
+    expect(data).not.toHaveProperty('remote_days')
+    expect(reopen(data,catalog).telework_days).toBe('0')
+    expect(reopen(data,catalog,'2026-10')).not.toHaveProperty('telework_days')
+    expect(changeMarket(data,'BE','student')).not.toHaveProperty('telework_days')
+    expect(changeMarket(data,'NL','employee')).not.toHaveProperty('telework_days')
+    setHomeDays(data,'',true)
+    expect(prepare(data,catalog).data).not.toHaveProperty('telework_days')
+})
 it('keeps reference-only attributes out of the private form', () => {
     const target = { ...filters, role:'operator', region:'flanders', experience:'3_5', age:'25_34', education:'master',
         sector:'manufacturing', work_mode:'office', status:'white_collar', company_size:'large', benefit:'car' }
@@ -82,13 +101,15 @@ it('shows only released ranks and keeps track-specific comparison metrics', () =
 it('exports an opt-in, rounded and allowlisted Markdown summary', () => {
     const entry = {
         input: {...deposit, age:'adult',education:'graduate',city:'PrivateCity',company_name:'PrivateEmployer',notes:'PrivateNotes',
-            agreement:'PrivateAgreement',raw_title:'PrivateTitle',pay_scale:'PrivateScale',director_gross_month:'8921'},
+            agreement:'PrivateAgreement',raw_title:'PrivateTitle',pay_scale:'PrivateScale',director_gross_month:'8921',
+            working_days:'5', remote_days:'2.75', telework_days:'2.75'},
         metrics: { gross_month:'4111', net_month:'2700' }, receipt:{basis:'deposit',deductions:{included_expenses:'100',included_mobility:'300'}},
         series_id:'PrivateId', recovery_key:'PrivateKey',
     } as unknown as Entry
     for(const locale of ['nl','en'] as const) {
         const body = markdown(entry, catalog, locale,false)
-        expect(body).not.toMatch(/Private|4111|8921|25–34|Higher education|3[.,]?100/)
+        expect(body).not.toMatch(/Private|4111|8921|25–34|Higher education|3[.,]?100|2[.,]75/)
+        expect(markdown(entry, catalog, locale,true)).not.toMatch(/2[.,]75/)
         expect(body).toMatch(/2[.,]?700/)
         expect(body).toContain('Voucher')
         expect(markdown(entry, catalog, locale,true)).toContain('25–34')

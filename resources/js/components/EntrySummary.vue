@@ -130,7 +130,10 @@ const paidBenefits = computed(() => Object.keys(d.value.benefits || {}).filter(k
                 <div v-if="d.leave_days"><dt>{{ t.vacation }}</dt><dd>{{ +d.leave_days }}</dd></div>
                 <div v-if="d.adv_days"><dt>{{ ['BE','NL'].includes(d.country) ? 'ADV / RTT' : t.compensatory }}</dt><dd>{{ +d.adv_days }}</dd></div>
                 <div v-if="d.working_days"><dt>{{ t.working_days }}</dt><dd>{{ +d.working_days }}</dd></div>
-                <div v-if="d.remote_days !== undefined"><dt>{{ t.remote_days }}</dt><dd>{{ Number(d.remote_days) }}</dd></div>
+                <div v-if="d.telework_days !== undefined">
+                    <dt>{{ t.homeDays }} · {{ t.compared }}</dt><dd>{{ Number(d.telework_days).toLocaleString(locale) }}</dd>
+                </div>
+                <div v-else-if="d.remote_days !== undefined"><dt>{{ t.remote_days }} · {{ t.private }}</dt><dd>{{ Number(d.remote_days).toLocaleString(locale) }}</dd></div>
                 <div v-if="d.work_life"><dt>{{ t.work_life }}</dt><dd>{{ d.work_life }} / 5</dd></div>
                 <div v-if="d.director_gross_month !== undefined"><dt>{{ t.directorPay }}</dt><dd>{{ money(d.director_gross_month,2) }}</dd></div>
                 <div v-if="d.agreement"><dt>{{ t.agreement }}</dt><dd>{{ d.agreement }}</dd></div>

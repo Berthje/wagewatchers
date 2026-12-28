@@ -30,12 +30,14 @@ export function rateLabel(active: Display, native: string, locale: string) {
 }
 
 // Use a single rounding step. The stored amounts and rankings always stay in the local currency.
-export function displayValue(value: number | string, rate: string, precision: number, divisor = '1') {
+export function displayValue(value: number | string, rate: string, precision: number, divisor = '1', edge?: 'lower'|'upper') {
     const raw = String(value)
     if (!/^\d+(\.\d+)?$/.test(divisor) || Number(divisor) <= 0 || !/^-?\d+(\.\d+)?$/.test(raw) || !/^\d+(\.\d+)?$/.test(rate) || ![0,1,2].includes(precision)) return NaN
     const scale = (decimal: string) => BigInt(decimal.split('.')[1]?.length ?? 0)
     const denominator = 10n ** (scale(raw) + scale(rate)) * BigInt(divisor.replace('.',''))
     const units = BigInt(raw.replace(/[-.]/g,'')) * BigInt(rate.replace('.','')) * 10n ** (BigInt(precision) + scale(divisor))
-    const rounded = (units + denominator / 2n) / denominator
+    // Round converted endpoints outwards so the shown interval still covers the full range.
+    const bump = !edge ? denominator / 2n : (edge === 'upper') !== raw.startsWith('-') ? denominator - 1n : 0n
+    const rounded = (units + bump) / denominator
     return (raw.startsWith('-') ? -1 : 1) * Number(rounded) / 10 ** precision
 }

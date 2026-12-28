@@ -3,17 +3,22 @@ import { computed, nextTick, ref, useId, watch } from 'vue'
 import { Check, ChevronDown, Plus, Search } from '@lucide/vue'
 import { PopoverRoot, PopoverTrigger, PopoverPortal, PopoverContent } from 'reka-ui'
 import { normalize, useUI } from '@/lib/ui'
+import { titleFamilies } from '@/lib/publishedFilters'
 import { loadDirectory, termsFor } from '@/lib/directory'
 import type { Labels } from '@/lib/types'
 defineOptions({ inheritAttrs: false })
 const p = defineProps<{
     options: Labels, aliases?: Record<string, { aliases?: string[] }>, label: string, placeholder: string,
     allowEmpty?: boolean, allowOther?: boolean, title?: boolean, invalid?: boolean, disabled?: boolean,
-    country?: boolean, jobs?: string, plain?: boolean, compact?: boolean, caption?: string, details?: Labels,
+    country?: boolean, jobs?: string, plain?: boolean, compact?: boolean, caption?: string, details?: Labels, emptyMessage?: string, familyOptions?: Labels,
 }>()
-const emit = defineEmits<{ other: [title: string] }>()
+const emit = defineEmits<{ other: [title: string], family: [id: string] }>()
 const value = defineModel<string>()
 const { t, locale, catalog } = useUI({
+    wider: ['No separate result for this title. You can compare the wider job family.',
+        'Geen apart resultaat voor deze functie. Je kunt wel de hele functiegroep vergelijken.',
+        'Aucun résultat distinct pour ce métier. Vous pouvez comparer la famille de métiers.',
+        'Für diesen Beruf gibt es keinen eigenen Vergleich. Du kannst die Berufsgruppe vergleichen.'],
     no: ['No match. Try another spelling.', 'Geen resultaat. Probeer een andere spelling.', 'Aucun résultat. Essayez une autre orthographe.', 'Kein Treffer. Probiere eine andere Schreibweise.'],
     other: ['Use my own title', 'Eigen functietitel gebruiken', 'Saisir mon intitulé', 'Eigene Bezeichnung verwenden'],
     loading: ['Loading titles…', 'Functies laden…', 'Chargement des métiers…', 'Berufe werden geladen…'],
@@ -59,6 +64,13 @@ const matches = computed(() => {
     }
     return result.sort((a,b) => a.score - b.score)
 })
+const familyFor = computed(() => titleFamilies(catalog.value.roles))
+const wider = computed(() => !waiting.value && !retry.value && p.familyOptions && term.value
+    && !matches.value.length ? familyFor.value(term.value,p.familyOptions) : null)
+function pickFamily(id: string) {
+    emit('family', id)
+    open.value = false
+}
 const options = computed(() => {
     const result: [string,string][] = matches.value.slice(0,limit.value).map(({k,label}) => [k,label])
     if (!term.value && value.value && value.value !== 'other' && p.options[value.value] && !result.some(([k]) => k === value.value)) {
@@ -161,13 +173,19 @@ function choose(index: number) {
                 </div>
                 <p v-if="waiting" role="status" class="p-3 text-sm">{{ t.loading }}</p>
                 <button v-else-if="retry" type="button" class="text-action p-3" @click="requestTitles">{{ t.retry }}</button>
-                <p v-else-if="!options.length" role="status" class="p-3 text-sm">{{ t.no }}</p>
+                <div v-else-if="wider" class="wider">
+                    <p role="status">{{ t.wider }}</p>
+                    <button class="text-action" type="button" @click="pickFamily(wider)">{{ familyOptions?.[wider] }}</button>
+                </div>
+                <p v-else-if="!options.length" role="status" class="p-3 text-sm">{{ emptyMessage || t.no }}</p>
             </PopoverContent>
         </PopoverPortal>
     </PopoverRoot>
 </template>
 <style>
 .flyout.find { z-index: 88; max-width: min(410px, 100vw - 28px); max-height: min(68dvh,var(--reka-popover-content-available-height)); }
+.flyout.find .wider { padding: 8px 13px 10px; font-size: 14px; max-width: 290px; color: var(--copy); line-height: 1.55; }
+.flyout.find .wider button { padding-block: 9px; font-size: 15px; }
 .find-label { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .find-label small { display: block; color: var(--muted); font-weight: 510; margin-top: 2px; }
 .option-list [role=option] { min-height: 42px; }

@@ -37,10 +37,10 @@ export function useUI<T extends Phrases>(copy: T, display = inject<ComputedRef<D
     const t = computed(() => localize(copy, locale.value))
     const path = (pageName: string) => '/' + locale.value + '/' + pageName
     const action = (pageName: string) => page.props.primary + path(pageName)
-    const money = (amount: number | string | null | undefined, digits = 0, currency?: string) => {
+    const money = (amount: number | string | null | undefined, digits = 0, currency?: string, edge?: 'lower'|'upper') => {
         const fx = display?.value
         if (currency || !fx || (fx.rate === '1' && !fx.divisor) || amount == null || amount === '') return formatMoney(amount, locale.value, digits, currency || fx?.code)
-        return formatMoney(displayValue(amount, fx.rate, digits, fx.divisor), locale.value, digits, fx.code)
+        return formatMoney(displayValue(amount, fx.rate, digits, fx.divisor, edge), locale.value, digits, fx.code)
     }
     const month = (value: string) => new Intl.DateTimeFormat(locales[locale.value], {
         month: 'short', year: 'numeric', timeZone: 'UTC',

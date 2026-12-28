@@ -70,7 +70,7 @@ final class Comparison
             };
             if (! isset($options[$value]) || in_array($value, ['country_only', 'withheld', 'national'], true)
                 || ($value === 'other' && in_array($key, ['role', 'family'], true))
-                || ($track !== 'employee' && in_array($key, ['hours_band', 'status'], true))
+                || ($track !== 'employee' && in_array($key, ['hours_band', 'weekly_hours', 'telework_days', 'status'], true))
                 || ($key === 'benefit' && ! in_array($track, $options[$value]['tracks'], true))) {
                 throw new BadRequestHttpException;
             }
@@ -89,11 +89,15 @@ final class Comparison
         return array_values(array_diff(
             ReleasePolicy::FACETS, ['benefit'], array_keys($filters),
             isset($filters['role']) ? ['family'] : [],
+            isset($filters['hours_band']) ? ['weekly_hours'] : [],
+            isset($filters['weekly_hours']) ? ['hours_band'] : [],
+            isset($filters['work_mode']) ? ['telework_days'] : [],
+            isset($filters['telework_days']) ? ['work_mode'] : [],
             isset($filters['city']) ? ['region', 'province'] : [],
             isset($filters['province']) ? ['region'] : [],
             isset($filters['age_years']) ? ['age'] : [],
             isset($filters['experience_years']) ? ['experience'] : [],
-            $filters['track'] === 'employee' ? [] : ['hours_band', 'status']
+            $filters['track'] === 'employee' ? [] : ['hours_band', 'weekly_hours', 'telework_days', 'status']
         ));
     }
 

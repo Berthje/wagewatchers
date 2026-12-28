@@ -34,6 +34,23 @@ The encrypted `ww_submit` cookie is a ten-minute pre-submit session. A UUID alon
 
 The private key is a bearer credential. A printout should contain only the official origin and code. Use a URL fragment only on a neutral client-side landing page that clears it immediately and waits for explicit user action. A conventional same-origin form may also POST `key` and Laravel's `_token` to `/api/restore`. Success redirects to `/manage` without any sensitive parameters. The API rejects URL query arguments.
 
+## Voluntary salary posts
+
+The regular salary list and its profiles are aggregate comparisons. A new initial website submission after the feature launches can also enrol its current history for a separate, revocable public post. The trigger starts with an empty eligibility table. Imported observations, demos and existing histories never acquire a post through an edit. Submission consent by itself never publishes a card.
+
+| Owner route under `/api/entries/{series}` | Requirement and result |
+| --- | --- |
+| `GET /post` | Owner access returns eligibility, current observation and revision, and the active public link if any. |
+| `POST /post/preview` | A fresh grant, `observation_id` and `expected_revision` return the rounded card and a single-use preview token valid for five minutes. |
+| `POST /post` | Supply the same identifiers, `preview_token`, and strict booleans `confirm`, `adult` and `consent`. The proof binds the grant, history generation, revision, notice and exact card. |
+| `POST /post/withdraw` | Send `confirm` and the current `slug` with fresh owner access. This deletes the public link and invalidates pending previews while keeping the salary history. |
+
+A correction, append, date change, period removal, history deletion or withdrawal of the underlying consent removes the public post. Reposting requires a fresh review and generates a new random link. A restored database clears posts and advances pending consent generations before serving traffic. Update the notice and retire affected consents before changing the semantics of the public projection.
+
+`GET /api/posts` serves pages of up to 20 currently approved cards in random slug order. The cursor is the final visible slug if another eligible card exists. Filters use country, work track, broad family, curated title, sector, experience bracket, hours band and a named public benefit in a selected country. `GET /api/posts/{slug}` reads a single card. HTML and JSON use private no-store headers and request no indexing. The browser refreshes returned history pages. The server verifies the public projection and its index against the review and rechecks the contributing links after rendering.
+
+Only the previewed rounded pay, selected categories, public benefit labels and coarse annual value bands are eligible. Employer, exact title, private text, location below country, age, exact experience, education, dates and ownership material stay out. Total package requires at least two positively priced components. A link can still be copied or recognised by someone familiar with the contributor. Withdrawal cannot recall external copies.
+
 ## Connect another browser
 
 Use a two-minute invitation. The QR, if used, contains only the invitation code. Both browsers must compare the displayed phrase and approve. A fresh owner can authorise an ordinary session, an owner outside the proof window can grant 15 minutes of temporary access. Neither transfer gives fresh proof or reveals the recovery key.

@@ -70,7 +70,8 @@ final class Selection
     public static function compatible(array $filters, array $catalog): bool
     {
         $area = $catalog['countries'][$filters['country']] ?? null;
-        if ($area === null) {
+        if ($area === null || isset($filters['hours_band'], $filters['weekly_hours']) || isset($filters['work_mode'], $filters['telework_days'])
+            || ($filters['track'] !== 'employee' && (isset($filters['hours_band']) || isset($filters['weekly_hours']) || isset($filters['telework_days']) || isset($filters['status'])))) {
             return false;
         }
         foreach (['age' => PersonalProfile::AGES, 'experience' => PersonalProfile::EXPERIENCE] as $facet => $ranges) {
@@ -94,9 +95,34 @@ final class Selection
                 || ($catalog['roles'][$filters['role']]['family'] ?? null) === $filters['family']);
     }
 
+    /** Mirror one Explore menu action. A change replaces the dependent fields in the same click. */
+    public static function replace(array $filters, string $field, string $value): array
+    {
+        if (in_array($field, ['track', 'region', 'province'], true) && ($filters[$field] ?? null) === $value) {
+            return $filters;
+        }
+        $remove = match ($field) {
+            'role' => ['family'], 'family' => ['role'],
+            'weekly_hours' => ['hours_band'], 'hours_band' => ['weekly_hours'],
+            'telework_days' => ['work_mode'], 'work_mode' => ['telework_days'],
+            'age' => ['age_years'], 'age_years' => ['age'],
+            'experience' => ['experience_years'], 'experience_years' => ['experience'],
+            'region' => ['province', 'city'], 'province' => ['city'],
+            'track' => ['status', 'hours_band', 'weekly_hours', 'telework_days', 'benefit'],
+            default => [],
+        };
+        $next = [$field => $value] + array_diff_key($filters, array_flip($remove));
+        if ($field === 'track' && ! in_array($next['metric'], ReleasePolicy::METRICS[$value], true)) {
+            $next['metric'] = ReleasePolicy::METRICS[$value][0];
+        }
+
+        return $next;
+    }
+
     public static function choices(string $country, array $catalog): array
     {
         return [
+            ...array_intersect_key($catalog, array_flip(ReleasePolicy::FACETS)),
             'country' => $catalog['countries'],
             'track' => $catalog['tracks'],
             'metric' => $catalog['metrics'],
@@ -107,7 +133,6 @@ final class Selection
             'status' => $catalog['packs'][$country]['status'] ?? [],
             'city' => [],
             'province' => $catalog['countries'][$country]['provinces'] ?? [],
-            ...array_intersect_key($catalog, array_flip(ReleasePolicy::FACETS)),
         ];
     }
 

@@ -10,6 +10,7 @@ use App\Domain\Entries\Models\Observation;
 use App\Domain\Entries\Models\PrivateContext;
 use App\Domain\Entries\Models\PrivateDetails;
 use App\Domain\Entries\Packs\MarketPack;
+use App\Domain\Entries\Validation\EntryErrors;
 use Brick\Math\BigDecimal;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
@@ -60,6 +61,13 @@ final class EntryWriter
         DB::table($pay)->insert([
             'revision_id' => $id, 'track' => $input['track'],
         ] + Arr::only($input, EntryColumns::PAY[$pay]));
+
+        if (isset($input['telework_days'])) {
+            if ($observation->source !== 'website') {
+                EntryErrors::fail('telework_days', 'unknown');
+            }
+            DB::table('employee_telework')->insert(['revision_id' => $id, 'telework_days' => $input['telework_days']]);
+        }
 
         if (isset($result['receipt'])) {
             $this->receipt($id, $result['receipt']);

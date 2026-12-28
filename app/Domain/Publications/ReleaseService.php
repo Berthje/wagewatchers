@@ -48,7 +48,7 @@ final class ReleaseService
                 throw new RuntimeException('A preview requires an isolated, demo-only database.');
             }
 
-            return [$initial, $asOf, $store->history(), (new FactReader($asOf, $source))->load()];
+            return [$initial, $asOf, $store->history(), $store->protectedRanges(), (new FactReader($asOf, $source))->load()];
         };
         // The schedule runs outside an existing transaction. Keep a single
         // PostgreSQL snapshot for its inputs, then release it before fitting.
@@ -60,15 +60,15 @@ final class ReleaseService
         if ($batch === null) {
             return null;
         }
-        [$initial, $asOf, $ledger, $input] = $batch;
+        [$initial, $asOf, $ledger, $bands, $input] = $batch;
         $scores = new ScoredBatch($input, $id, $initial->last_id);
-        $compiler = new ReleaseCompiler($ledger);
+        $compiler = new ReleaseCompiler($ledger, $bands);
         $projection = $compiler->compile($input, $scores);
         $editions = $compiler->editions();
         unset($compiler);
         $pages = $projection['cells'] === [] ? null : new SnapshotPages($projection);
         unset($projection);
-        $store->install($initial, $id, $source, $asOf, $pages, $editions, $scores, $ledger);
+        $store->install($initial, $id, $source, $asOf, $pages, $editions, $scores, $ledger, $bands);
         if ($pages !== null && DB::transactionLevel() === 0) {
             $this->reader->warm($id, $pages);
         }
@@ -112,7 +112,7 @@ final class ReleaseService
                         }
                     }
                     if ($rows === []) {
-                        $rows = ['selection' => array_intersect_key($report, Statistics::EMPTY)
+                        $rows = ['selection' => array_intersect_key($report, Statistics::EMPTY + ['median_band' => true, 'typical' => true, 'benefit_ranges' => true])
                             + ['filters' => $exact, 'release' => $report['release']]];
                     }
                 }

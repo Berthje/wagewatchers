@@ -85,6 +85,17 @@ final class EntryValidator
         $fields->integer('commute_minutes', 1440);
         $this->privateContext($fields, $track);
 
+        // Only a separately supplied answer can enter comparisons. A private
+        // schedule or work-mode label never supplies a default.
+        if ($track === 'employee' && $gaps === null) {
+            $telework = $fields->quantity('telework_days', 7);
+            if ($telework !== null && $fields->get('remote_days') !== null && $telework !== $fields->get('remote_days')) {
+                $fields->error('telework_days', 'telework_mismatch');
+            }
+        } elseif ($fields->take('telework_days') !== null) {
+            $fields->error('telework_days', 'unknown');
+        }
+
         match ($track) {
             'employee' => $this->employee($fields, $catalog, $gaps),
             'freelance_sole_trader', 'freelance_company' => $this->business($fields, $catalog, $pack, $track),

@@ -1,6 +1,6 @@
 import type { Catalog, Facet, Filters, Labels, Track } from './types'
 
-export const facets: Facet[] = ['role', 'family', 'region', 'province', 'city', 'hours_band', 'experience', 'experience_years', 'age', 'age_years', 'education', 'study', 'seniority', 'sector', 'status', 'work_mode', 'company_size', 'benefit']
+export const facets: Facet[] = ['role', 'family', 'region', 'province', 'city', 'hours_band', 'weekly_hours', 'experience', 'experience_years', 'age', 'age_years', 'education', 'study', 'seniority', 'sector', 'status', 'work_mode', 'telework_days', 'company_size', 'benefit']
 export const grouping = facets.filter((key) => key !== 'benefit')
 
 export function choices(catalog: Catalog, f: Filters, key: Facet): Labels {
@@ -20,7 +20,9 @@ export function choices(catalog: Catalog, f: Filters, key: Facet): Labels {
         case 'benefit': return Object.fromEntries(Object.entries(pack?.benefits || {})
             .filter(([, v]) => v.tracks.includes(track)).map(([k, v]) => [k, v.label]))
         case 'status': return track === 'employee' ? pack?.status || {} : {}
-        case 'hours_band': return track === 'employee' ? catalog.hours_band : {}
+        case 'telework_days':
+        case 'weekly_hours':
+        case 'hours_band': return track === 'employee' ? catalog[key] : {}
         default: return catalog[key]
     }
 }
@@ -48,6 +50,8 @@ export function updateFilters(filters: Filters, patch: Partial<Filters>, metrics
     if (patch.track && filters.track !== patch.track) {
         delete next.status
         delete next.hours_band
+        delete next.weekly_hours
+        delete next.telework_days
         delete next.benefit
         if (!metrics[patch.track].includes(next.metric)) next.metric = metrics[patch.track][0]
     }
@@ -56,6 +60,10 @@ export function updateFilters(filters: Filters, patch: Partial<Filters>, metrics
         delete next.province
     }
     if ('province' in patch && patch.province !== filters.province) delete next.city
+    if (patch.hours_band) delete next.weekly_hours
+    if (patch.weekly_hours) delete next.hours_band
+    if (patch.work_mode) delete next.telework_days
+    if (patch.telework_days) delete next.work_mode
     if (patch.experience) delete next.experience_years
     if (patch.experience_years) delete next.experience
     if (patch.age) delete next.age_years

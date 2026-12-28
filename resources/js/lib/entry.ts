@@ -5,11 +5,21 @@ export const deductions = ['included_expenses', 'included_mobility', 'included_o
 const quantities = [
     'gross','weekly_hours','full_time_hours','net_amount', ...deductions, 'rate','turnover','hours_per_day',
     'billable_days','award','leave_days','adv_days','commute_km','commute_minutes',
-    'working_days','remote_days','director_gross_month','work_life','experience_years','age_years',
+    'working_days','remote_days','telework_days','director_gross_month','work_life','experience_years','age_years',
 ]
 const trackSpecific = ['rate','rate_unit','basis','award','hours_per_day','billable_days','turnover','legal_form',
     'gross','period','weekly_hours','full_time_hours','net_amount','net_basis',...deductions,'package_complete','status',
-    'agreement','pay_scale','director_gross_month']
+    'agreement','pay_scale','telework_days','director_gross_month']
+
+/** One input, two independent destinations. Only an explicit opt-in adds comparison data. */
+export function setHomeDays(input: Input, raw: string | number | undefined, optIn: boolean) {
+    const days = String(raw ?? '').trim()
+    const shared = input.track === 'employee' && optIn
+    if (shared && days !== '') input.telework_days = days
+    else delete input.telework_days
+    if (days !== '' && (!shared || String(input.working_days ?? '').trim() !== '')) input.remote_days = days
+    else delete input.remote_days
+}
 
 /** A single thousands separator can mean a decimal. Never guess which unit someone intended. */
 export function decimal(raw?: string | number, currency = 'EUR'): string | null {
@@ -79,6 +89,7 @@ export function reopen(input: Input, catalog: Catalog, nextMonth?: string): Inpu
     if (!data.basis && defaults.basis) data.basis = defaults.basis
     if (!nextMonth) return data
     delete data.package_complete
+    delete data.telework_days
     if (nextMonth.slice(0,4) !== data.effective_month.slice(0,4)) {
         // A fresh period must not imply a second vesting, bonus or benefit allocation.
         const definitions = catalog.packs[data.country].benefits
@@ -97,7 +108,7 @@ export function reopen(input: Input, catalog: Catalog, nextMonth?: string): Inpu
 export function changeMarket(old: Input, country: string, track: Track, period = 'month'): Input {
     const data = copy(old)
     if (data.country !== country) {
-        for (const k of ['region','province','city','status','legal_form','package_complete','adv_days','agreement','pay_scale',
+        for (const k of ['region','province','city','status','legal_form','package_complete','adv_days','agreement','pay_scale','telework_days',
             'rate','award','turnover','gross','net_basis','net_amount','director_gross_month',...deductions]) delete data[k]
         data.benefits = {}
         data.country = country

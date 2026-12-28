@@ -4,6 +4,8 @@
 
 The [Wrapped page](wrapped.md) opens for one edition from 20 December at 00:00 through 9 January inclusive in `Europe/Brussels`. Every other edition returns 404. `ReleasePolicy::publicEdition()` returns the visible year or null. `ReleasePolicy::latestEdition()` keeps identifying the most recent eligible January–November distribution all year for internal calculations. The public HTTP filters reject `year`. `Comparison::publicReport()` removes `years` and `options.year` from responses and restricts previous-year detail to the values used in matched comparisons. Prior-year track rows carry only the median and its sample band. The selected prior summary also supplies benefit rates and response bands present in both years.
 
+The [individual post list](ownership.md#voluntary-salary-posts) has a separate consent and read path. Its cards never supply values or filter options to the comparison publisher.
+
 ## Internal read contract
 
 Call `app(App\Domain\Publications\ReleaseService::class)->explore($filters)` or `->wrapped($year, $filters)`. Both return PHP arrays. Pass only comparison filters, excluding UI parameters such as locale, search text, sort and zoom. Reads use immutable published data. A preview, submitted amount or identity has no place in a public query.
@@ -17,6 +19,8 @@ The default filters are `country=BE`, `track=employee`, `metric=gross_month` and
 | `year` | Optional four-digit edition year. Omit for trailing 24 months. |
 | `family`, `role`, `experience`, `hours_band`, `region`, `age`, `education`, `seniority`, `sector`, `status`, `work_mode`, `company_size` | Optional single catalogue codes. A role implies its family. Omit unselected dimensions. Only approved combinations return data. |
 | `experience_years`, `age_years` | Exact values such as `y25` and `y47`. A filter matches only an explicit numeric answer. Range-only answers remain valid for broader comparisons. |
+| `weekly_hours` | Employee contractual hours per week. Bands have boundaries at 30, 35, 38 and 40. An hours band based on full-time status is a separate choice. |
+| `telework_days` | Optional reported days at home per week including fractional intervals. Separate from the work arrangement. |
 | `study`, `education` | A level and subject must match the same qualification. Repeated matches in a package count once. |
 | `province`, `city` | District or town within its parent region. Contradictions are invalid. |
 | `benefit` | Optional single pack code, meaning confirmed present. This filters membership. Select `tc_year` or `tc_without_mobility_year` to change the valuation on a common sample. |
@@ -24,25 +28,29 @@ The default filters are `country=BE`, `track=employee`, `metric=gross_month` and
 Use the following TypeScript shapes for the JSON projection. Empty PHP maps may serialise as `[]`. Treat them as empty dictionaries or iterate with `Object.entries`. All amounts use the work country’s currency and the selected metric’s pay period. Each optional pay percentile is either a number or null. Sample bands use an en dash.
 
 ```ts
-type Sample = '10–19' | '20–49' | '50–99' | '100–249' | '250–499' | '500–999' | '1,000–2,499' | '2,500–4,999' | '5,000+'
+type Sample = '50+' | '10–19' | '20–49' | '50–99' | '100–249' | '250–499' | '500–999' | '1,000–2,499' | '2,500–4,999' | '5,000+'
 type Filters = {
   country: string, track: string, metric: string, include_outliers: boolean,
   year?: number, family?: string, role?: string, experience?: string, hours_band?: string,
   region?: string, province?: string, city?: string, age?: string, education?: string, study?: string,
   age_years?: string, experience_years?: string, seniority?: string, sector?: string,
-  status?: string, work_mode?: string, company_size?: string, benefit?: string
+  status?: string, work_mode?: string, company_size?: string, benefit?: string,
+  telework_days?: string, weekly_hours?: string
 }
 type Summary = {
   sample: Sample | null, p10: number | null, p25: number | null, p50: number | null,
   p75: number | null, p90: number | null,
-  benefits: Record<string, number>, benefit_samples: Record<string, Sample>
+  benefits: Record<string, number>, benefit_samples: Record<string, Sample>,
+  median_band?: [number, number],
+  benefit_ranges?: Record<string, [number, number]>,
+  typical?: Partial<Record<'experience' | 'weekly_hours' | 'age' | 'telework_days', string>>
 }
 type Exploration = Summary & {
   available: boolean, filters: Filters, release: string | null,
   period: { from: string, to: string } | null,
   by_experience: Record<string, Summary>,
   options: Partial<Record<keyof Filters, (string | number | boolean)[]>>,
-  alternatives: Filters[]
+  alternatives: Filters[], track_metrics: Partial<Record<string,string>>
 }
 type Wrapped = Exploration & {
   year: number, years: number[], previous: Summary | null, change_percent: number | null,
@@ -58,8 +66,10 @@ type Browse = Record<string, Summary & { filters: Filters, release: string }>
 
 - `period.from` and `period.to` are inclusive `YYYY-MM` strings. `release` is an opaque identifier for consistent rendering and cache invalidation. Do not retain responses in a browser or CDN cache.
 - `options` lists approved one-key changes to this exact selection. Empty or absent lists carry no count information. `alternatives` holds up to three complete, approved, wider filter sets. Describe the change explicitly and let the visitor opt in.
-- `by_experience` gives the approved experience cuts under these choices. If experience is selected, it can contain only that experience. Use rows with `p25 !== null` for detailed grouped packages. A median-only cell has no benefit detail. The salary list offers a grouping only when at least one approved row has a published middle range. An old link to a missing grouping keeps its filters and offers to return to the available groups. Rows link back to the same selection plus that experience code.
-- Call `->browse($filters, $by = 'role')` to get `Browse` for one unused categorical filter. Choose from `role`, `family`, `region`, `experience`, `sector`, `hours_band`, `work_mode`, `seniority`, `age`, `status`, `education` or `company_size`. Each row is a detailed approved child of that selection. Follow its `filters` for a link or drawer. Display only rows whose `release` matches the headline. Choosing an already selected facet, or family when a role is selected, yields no rows.
+- `by_experience` gives approved experience cuts under these choices. Hide a redundant single row when the selected filter already specifies experience.
+- `listing()` chooses groupings with at least one approved child offering a middle range or a protected median interval. `browse()` accepts unused categorical filters other than `benefit`. A selection without children still opens its own group profile. Preserve a requested unavailable grouping until the visitor chooses to return to the available groups.
+- `GET /api/explore/options` supplies the current public menu and `track_metrics`. A work track may have results only for an hourly rate. The website selects a supported unit and shows it explicitly. A country remains selectable even before its first publication. A wider job-family suggestion requires a matching title and a separate action. No typed query is transmitted.
+- Weekly hours, employment status, days at home and work mode use distinct fields. Size `501_plus` covers the reported 501–1,000 interval and both 501–999 and 1,000+ responses. It overlaps `1000_plus`. Do not sum group sizes.
 - `benefits` gives adoption in percentage points from 0 to 100. `benefit_samples` describes the known yes/no denominator for each published rate. Missing codes mean unavailable. Never coerce these to zero.
 - For Wrapped, `countries` and `locations` cover approved countries for the same edition, track, metric, outlier choice and otherwise unfiltered scope. The headline, breakdowns, `previous` and `submission_band` are for the selected country. `submission_band` counts first manual contributions in that period for the country and track, independent of pay eligibility. `sample` counts eligible series for this pay measure. City and regional rows must never be added together. Use the catalogue for translated labels. `change_percent` is an approximate percentage from comparable, rounded published medians. `years` lists approved editions for these exact choices.
 - `map_submission_band` is independently approved from the union of first contributors across countries with published national values for this edition, measure, track and outlier policy. It is never reconstructed from bands. If unavailable, `submission_band` must be labelled with its specific country. For first contributions, `observations.is_initial` preserves the distinction between an original entry and a later update even if the original observation is removed.
@@ -71,7 +81,7 @@ type Browse = Record<string, Summary & { filters: Filters, release: string }>
 
 Run `php artisan wagewatchers:publish` to build an explicit batch. The scheduler calls this command at the annual opening and on Mondays at 02:15 UTC. [Operations](operations.md) describes the missed-opening check. `ReleaseService::publish()` returns the new private batch UUID even when the data support no public cells. Public readers have no route to fetch a batch by UUID. The only public generation is the current approved one.
 
-The standard builder reads `publication_inputs`. This view accepts current manual website observations and current revisions from completed, reconciled, explicitly admitted manual migrations. Provenance stays internal. Unreviewed material, suppressed rows and demo data stay outside. Only a separate owner role can admit a reviewed run. Public queries share one pipeline and expose no individual entries. A separate local preview may use `php artisan wagewatchers:publish --demo` only with `app.preview` enabled, a local or testing environment, database `ww_demo` and no observations from any other source. Its readers accept demo generations only.
+The standard builder reads `publication_inputs`. This view accepts current manual website observations and current revisions from completed, reconciled, explicitly admitted manual migrations. Provenance stays internal. Unreviewed material, suppressed rows and demo data stay outside. Only a separate owner role can admit a reviewed run. Aggregate queries share one pipeline and expose no individual entries. A separate local preview may use `php artisan wagewatchers:publish --demo` only with `app.preview` enabled, a local or testing environment, database `ww_demo` and no observations from any other source. Its readers accept demo generations only.
 
 The builder establishes a read-only PostgreSQL snapshot for the input stage and uses the primary connection. All calculations run against those fixed inputs. For each country, track, metric and window, it selects the latest eligible observation per series before applying profile filters. This keeps a raise from appearing alongside an earlier salary or being counted once in each of two experience groups. A series measures one continuing submission history. It cannot prove a person's identity. These are voluntary community submissions.
 
@@ -98,13 +108,23 @@ Each measure has its own private score. Both annual package valuations require c
 
 Use the same sorted amount vector for all percentiles. The position is `(n − 1) × p` on zero-based indices, linearly interpolated in decimal arithmetic. Round half up once to 50 monthly, 500 annually, 10 per day or case, and 0.50 hourly, multiplied by the work currency’s denomination step from `MarketPack::scale()`. Require three occupied pay bins, each five display increments wide, with no bin containing more than 80% of the series. A region and a city are separate recomputations. The map uses the eligible cities in a region or one broader regional value when no city qualifies.
 
-Benefit adoption is confirmed yes divided by confirmed yes plus confirmed no. Require 20 known answers and at least ten on each side, then round to five percentage points. Check skipped answers as a separate residual. No missing answer counts as no.
+For point estimates, benefit adoption is confirmed yes divided by confirmed yes plus confirmed no. Require 20 known answers and at least ten on each side, then round to five percentage points. Check skipped answers as a separate residual. No missing answer counts as no.
 
-The builder first tries ordinary headlines, then optional outlier views, rolling role groups and the annual map. Rolling experience ranges and exact years follow, then sector, region, family, hours, age, qualifications and province. Combined filters have lower priority. Every surface shares a running partition of series by membership in all accepted cells, including prior releases. A new cut must leave every nonempty intersection and residual with at least ten members. The builder checks changed revision subsets, outlier differences, unknown benefits and unpriced packages in this same partition. A large cohort can therefore be unavailable. One new, corrected or deleted contribution can hold back a previously available cell until a safe batch exists. Unsupported intersections remain absent.
+The builder first tries ordinary headlines, then optional outlier views, rolling role groups and the annual map. Rolling experience ranges and exact years follow, then sector, region, family, hours, age, qualifications and province. Combined filters have lower priority. Every point estimate shares a running partition of series by membership in all accepted cells, including prior releases. A new cut must leave every nonempty intersection and residual with at least ten members. The builder checks changed revision subsets, outlier differences, unknown benefits and unpriced packages in this same partition. A large cohort can therefore be unavailable. One new, corrected or deleted contribution can hold back a previously available cell until a safe batch exists. Unsupported intersections remain absent.
 
-For an ordinary employee gross monthly or yearly result, the builder tries the complete group first. If admitting that group would expose a small difference, it can retain whole safe intersections, without selecting by pay amount. A headline needs at least 100 series and 95% coverage after that step. A breakdown needs at least 20 and 60% coverage. This applies only to a single role, family, region, province, sector, age, experience, education level or field of study. Age and experience can be exact or a range. The restricted set must pass disclosure, diversity and detail thresholds again. The builder recomputes its own quantiles and sample band. A narrower breakdown respects exclusions from its parent values. For example, an exact age respects the corresponding range. A person omitted from one degree group can still contribute to another degree they hold. Totals can therefore differ from sums across groups. Inclusive, net, FTE, total package and other work tracks never use this fallback.
+For an ordinary employee gross monthly or yearly result, the builder tries the complete group first. If admitting that group would expose a small difference, it can retain whole safe intersections, without selecting by pay amount. A headline needs at least 100 series and 95% coverage after that step. A breakdown needs at least 20 and 60% coverage. Single attributes may qualify for this step, including weekly hours, days at home, company size, seniority, employment status and work mode. The full list is in `ReleaseCompiler`. Age and experience can be exact or a range. The restricted set must pass disclosure, diversity and detail thresholds again. The builder recomputes its own quantiles and sample band. A narrower breakdown respects exclusions from its parent values. For example, an exact age respects the corresponding range. A person omitted from one degree group can still contribute to another degree they hold. Totals can therefore differ from sums across groups. Inclusive, net, FTE, total package and other work tracks never use this fallback.
 
 The ledger retains class sizes and links current series to their class and one-way revision identifiers. It contains no pay or profile values. Deleting a series cascades away its link. An old class size still protects the residual after erasure, then disappears when its last live member is gone. Keep this ledger and the current private score table restricted to the publisher. Treat thresholds as conservative release rules. They provide no guarantee against outside knowledge or coordinated false submissions.
+
+### Protected intervals and group profiles
+
+The following checks run after the point-estimate partition. They use employee gross salary in its native currency, monthly or annual, in the ordinary rolling view. They never unlock a second attribute, an outlier view, an annual story or an exact rate. The publication omits unsupported properties.
+
+- A comparison for a single attribute may receive `median_band` when the regular point result is unavailable. The screened cohort needs at least 59 members, no residual of one through nine people at the country or checked immediate parent, and pay diversity even after nine substitutions. The two middle order statistics, extended nine places to either side, must fit a rounded interval with width at most half the median. An approved interval has a `50+` label and null percentiles. Conversion rounds its two ends outwards. Never use the midpoint, calculate a rank, invent a distribution, or compute an exact difference against it.
+- A private table records the most recently accepted bounds and 64 revision bucket totals per selection. Retain the band while it remains valid. Otherwise suppress it until the changes in those totals establish at least ten additions or at least ten losses since the last accepted snapshot. Bucket collisions can delay a replacement. Preserve this history on upgrades.
+- `benefit_ranges` covers confirmed yes divided by all known boolean answers for that benefit. For each missing rate require at least 59 answers, including at least 19 yes and 19 no. The fractions for nine fewer and nine more yes answers must both fit the same fixed quarter of the scale. The displayed intervals have inclusive lower bounds and an exclusive upper boundary, except at 100%. A protected rate has no exact published denominator. A blank is excluded. Countries and single-attribute groups qualify, including groups with a protected pay interval.
+- `typical` contains separate median brackets for complete attributes of the admitted point-estimate group. At least 29 members must remain before the nine-change test. Allow a bracket only when both median positions remain inside it after moving nine ranks either way. One missing answer omits that field. Different brackets can describe different people.
+- These tests apply to the already admitted and screened series. A future release can change membership, scores or availability. They do not imply differential privacy, protection from all outside knowledge, or that the published bounds will never change.
 
 ## Atomicity, caching and delivery
 

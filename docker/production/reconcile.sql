@@ -22,6 +22,15 @@ END $$;
 UPDATE publication_state SET active_id = NULL, refresh_cutoff = NULL, epoch = epoch + 1 WHERE id = 1;
 DELETE FROM publication_snapshots;
 DELETE FROM publication_scores;
+-- Individual posts have separate, revocable consent. A withdrawal after
+-- this backup must never be undone by replay. Reposting needs fresh review.
+DO $$
+BEGIN
+    IF to_regclass('package_posts') IS NOT NULL THEN
+        DELETE FROM package_posts;
+        UPDATE package_post_eligibility SET generation = generation + 1;
+    END IF;
+END $$;
 DELETE FROM entry_grants;
 DELETE FROM remembered_devices;
 DELETE FROM device_pairings;

@@ -19,6 +19,14 @@ final readonly class PublishedView
     public function explore(array $filters): array
     {
         $summary = $this->lookup($filters);
+        $tracks = [];
+        $options = $this->options($filters);
+        if (! isset($filters['year']) && $this->id !== null) {
+            $tracks = $this->trackMetrics($filters);
+            if ($tracks !== []) {
+                $options['track'] = array_keys($tracks);
+            }
+        }
 
         return ($summary ?? Statistics::EMPTY) + [
             'available' => $summary !== null,
@@ -26,12 +34,13 @@ final readonly class PublishedView
             'release' => $this->id,
             'period' => $this->period($filters),
             'by_experience' => $summary ? $this->breakdown($filters, 'experience') : [],
-            'options' => $this->options($filters),
+            'options' => $options,
+            'track_metrics' => $tracks,
             'alternatives' => $summary === null ? $this->alternatives($filters) : [],
         ];
     }
 
-    /** The filters can offer median-only comparisons. Table rows also need a public middle range. */
+    /** Table rows show a public middle range or a separately certified median interval. */
     public function groupable(array $report, array $axes): array
     {
         if (! $report['available']) {
@@ -42,7 +51,9 @@ final readonly class PublishedView
 
         return array_values(array_filter($axes, function (string $axis) use ($report, $filters): bool {
             foreach ($report['options'][$axis] ?? [] as $value) {
-                if (isset($this->lookup($filters + [$axis => $value])['p25'])) {
+                $child = $filters + [$axis => $value];
+                $summary = Selection::compatible($child, Catalog::options()) ? $this->lookup($child) : null;
+                if (isset($summary['p25']) || isset($summary['median_band'])) {
                     return true;
                 }
             }
@@ -68,7 +79,7 @@ final readonly class PublishedView
                 continue;
             }
             $summary = $this->lookup($child);
-            if ($summary !== null && $summary['p25'] !== null) {
+            if (isset($summary['p25']) || isset($summary['median_band'])) {
                 $groups[$value] = $summary + ['filters' => $child, 'release' => $this->id];
             }
         }
@@ -197,6 +208,10 @@ final readonly class PublishedView
             return true;
         }
 
+        if (isset($this->data['track_matches'][$scope]) && Selection::key(Selection::facets($filters)) === $this->data['track_selection']) {
+            return true;
+        }
+
         return $this->lookup($filters) !== null;
     }
 
@@ -241,6 +256,24 @@ final readonly class PublishedView
         return $choices;
     }
 
+    /** The default rate may be absent, for example when all contractors report an hourly rate. */
+    private function trackMetrics(array $filters): array
+    {
+        $tracks = [];
+        foreach (ReleasePolicy::METRICS as $track => $metrics) {
+            $candidate = Selection::replace($filters, 'track', $track);
+            foreach (array_unique([$candidate['metric'], ...$metrics]) as $metric) {
+                $candidate['metric'] = $metric;
+                if ($this->approved($candidate)) {
+                    $tracks[$track] = $metric;
+                    break;
+                }
+            }
+        }
+
+        return $tracks;
+    }
+
     private function options(array $filters): array
     {
         if ($this->id === null) {
@@ -251,7 +284,7 @@ final readonly class PublishedView
         $choices = $this->availableChoices($filters, $catalog);
         foreach ($choices as $field => $values) {
             foreach (array_keys($values) as $value) {
-                $candidate = [$field => $value] + $filters;
+                $candidate = isset($filters['year']) ? [$field => $value] + $filters : Selection::replace($filters, $field, $value);
                 if (Selection::compatible($candidate, $catalog) && $this->approved($candidate)) {
                     $options[$field][] = $value;
                 }

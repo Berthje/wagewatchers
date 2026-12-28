@@ -8,6 +8,7 @@ use App\Domain\Ownership\EntryController;
 use App\Domain\Ownership\PairingController;
 use App\Domain\Ownership\PrivateRequest;
 use App\Domain\Ownership\SessionController;
+use App\Domain\Posts\OwnerPostController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(PrivateRequest::class)->group(function () {
@@ -19,6 +20,10 @@ Route::middleware(PrivateRequest::class)->group(function () {
     Route::get('entries', [EntryController::class, 'index'])->block();
     Route::post('entries', [EntryController::class, 'store'])->block();
     Route::prefix('entries/{series}')->group(function () {
+        Route::get('post', [OwnerPostController::class, 'status'])->block();
+        Route::post('post/preview', [OwnerPostController::class, 'preview'])->block();
+        Route::post('post', [OwnerPostController::class, 'publish'])->block();
+        Route::post('post/withdraw', [OwnerPostController::class, 'withdraw'])->block();
         Route::post('ack', [EntryController::class, 'acknowledge'])->block();
         Route::post('periods', [EntryController::class, 'append'])->block();
         Route::post('remember', [SessionController::class, 'remember'])->block();

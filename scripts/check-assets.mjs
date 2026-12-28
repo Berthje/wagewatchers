@@ -26,7 +26,7 @@ function collect(entry, seen = new Set()) {
     return {scripts,styles,seen}
 }
 const webgl = 'resources/js/lib/wrapped/webgl.ts'
-for(const name of ['Explore', 'Share', 'Manage', 'Feedback', 'Method', 'Donate', 'Wrapped']) {
+for(const name of ['Explore', 'Share', 'Manage', 'Posts', 'Post', 'Feedback', 'Method', 'Donate', 'Wrapped']) {
     const chunks = collect(`resources/js/pages/${name}.vue`)
     if (!chunks.seen.has('resources/js/app.ts')) {
         const base = collect('resources/js/app.ts',chunks.seen)

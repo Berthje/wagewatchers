@@ -40,6 +40,11 @@ final class PublicationStore
         });
     }
 
+    public function protectedRanges(): ProtectedMedian
+    {
+        return new ProtectedMedian(DB::table('publication_bands')->useWritePdo()->get()->keyBy('selection')->all());
+    }
+
     public function history(): DisclosurePartition
     {
         $sizes = DB::table('publication_classes')->useWritePdo()->pluck('size', 'id')->all();
@@ -66,8 +71,9 @@ final class PublicationStore
         array $editions,
         ScoredBatch $scores,
         DisclosurePartition $ledger,
+        ProtectedMedian $bands,
     ): void {
-        DB::transaction(function () use ($initial, $id, $source, $asOf, $projection, $editions, $scores, $ledger) {
+        DB::transaction(function () use ($initial, $id, $source, $asOf, $projection, $editions, $scores, $ledger, $bands) {
             $acquired = DB::selectOne('SELECT pg_try_advisory_xact_lock(20261228, 300) AS acquired', [], false);
             if (! $acquired->acquired || $this->state()->epoch !== $initial->epoch) {
                 throw new RuntimeException('The publication changed during the build. Start a new batch.');
@@ -86,6 +92,9 @@ final class PublicationStore
                 DB::table('publication_editions')->insertOrIgnore($edition + ['first_batch' => $id]);
             }
 
+            foreach (array_chunk($bands->updates(), 250) as $chunk) {
+                DB::table('publication_bands')->upsert($chunk, ['selection'], ['lower_amount', 'upper_amount', 'buckets']);
+            }
             DB::table('publication_scores')->delete();
             $this->insert('publication_scores', $scores->auditRows());
             DB::table('publication_members')->delete();
