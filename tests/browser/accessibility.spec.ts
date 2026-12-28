@@ -19,7 +19,7 @@ for (const mode of ['light','dark'] as const) {
         await page.emulateMedia({colorScheme:mode, reducedMotion:'reduce'})
         if(mode==='dark') await page.setViewportSize({width:390,height:844})
         await go(page,'/en/explore')
-        await expect(page.locator('.past')).toBeVisible()
+        await expect(page.locator('.first-group h2')).toHaveText('No public comparison yet')
         await audit(page)
         await go(page,'/en/explore',true)
         await audit(page)

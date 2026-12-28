@@ -1,23 +1,22 @@
 import { test, expect, go, demo, noOverflow, select } from './setup'
 
-test('earlier activity stays separate from every pay, sample and comparison', async ({page}) => {
+test('protected groups keep the private review and contribution links available', async ({page}) => {
     await go(page,'/en/explore')
-    await expect(page.locator('.past-total strong')).toHaveText('1,500+')
-    await expect(page.locator('.past time')).toHaveCount(4)
-    await expect(page.locator('.past')).not.toContainText('€')
+    await expect(page.locator('.first-group h2')).toHaveText('No public comparison yet')
+    await expect(page.locator('.unpublished h2')).toHaveText('Why is this group hidden?')
     await expect(page.locator('.salary-line, .dist, .list-search, #packages tbody tr')).toHaveCount(0)
     await expect(page.locator('.first-actions a').first()).toHaveAttribute('href',/compare/)
     await select(page,'Country of work','Netherlands')
     await expect(page).toHaveURL(/country=NL/)
-    await expect(page.locator('.past-total strong')).toHaveText('1,500+')
+    await expect(page.locator('.first-group h2')).toHaveText('No public comparison yet')
     await expect(page.locator('.first-actions a').last()).toHaveAttribute('href',/share\?country=NL/)
     await page.locator('.first-actions a').last().click()
     await expect(page.getByRole('combobox',{name:'Country of work'})).toContainText('Netherlands')
     await go(page,'/en/explore?experience=0_2')
-    await expect(page.locator('.past')).toHaveCount(0)
     await expect(page.locator('.first-group h2')).toHaveText('No public comparison yet')
     await go(page,'/en/explore',true)
-    await expect(page.locator('.past')).toHaveCount(0)
+    await expect(page.locator('.salary-line strong')).toHaveText('€3,750')
+    await expect(page.locator('#packages tbody tr')).toHaveCount(4)
 })
 
 test('SSR exposes a safe, usable salary table and canonical report without JavaScript', async ({ browser }) => {

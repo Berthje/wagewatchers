@@ -14,14 +14,13 @@ import SelectBox from '@/components/SelectBox.vue'
 import FilterSheet from '@/components/FilterSheet.vue'
 import MetricChooser from '@/components/MetricChooser.vue'
 import Distribution from '@/components/Distribution.vue'
-import CommunityHistory from '@/components/CommunityHistory.vue'
 import PayRanges from '@/components/PayRanges.vue'
 import PayList from '@/components/PayList.vue'
 import PackageDetail from '@/components/PackageDetail.vue'
 import Sheet from '@/components/Sheet.vue'
 import '@/../css/explore.css'
 
-const p = defineProps<{ report: Report, rows: Groups, axes: Facet[], by: Facet | null, fx: Fixing, past: {month:string, minimum:number}[] }>()
+const p = defineProps<{ report: Report, rows: Groups, axes: Facet[], by: Facet | null, fx: Fixing }>()
 const currency = ref('EUR')
 const display = computed(() => selectDisplay(p.fx, currency.value))
 provide(currencyContext, display)
@@ -59,7 +58,6 @@ function inspectExperience(key: string, value: Summary) {
 }
 
 let request = 0
-const launch = computed(() => !p.report.available && !alternatives.value.length && !facets.some(k => f.value[k]) && p.past.length)
 function visit(next: Filters, by?: Facet, resetScroll = false) {
     detail.value = null
     const id = ++request
@@ -142,7 +140,7 @@ watch(() => p.report.release, () => { detail.value = null })
                             <span>{{ report.sample }} {{ employee ? t.sample : t.packages }}</span>
                         </div>
                         <div v-else class="first-group">
-                            <h2>{{ launch ? t.startPay : t.protected }}</h2>
+                            <h2>{{ t.protected }}</h2>
                             <p>{{ t.waiting }}</p>
                         </div>
                         <MetricChooser :filters="selected" @select="metric => update({metric})" />
@@ -155,8 +153,7 @@ watch(() => p.report.release, () => { detail.value = null })
                             <a class="text-action" :href="action('share') + asQuery({country:f.country,track:f.track})"><Plus :size="17" /> {{ t.share }}</a>
                         </div>
                     </section>
-                    <CommunityHistory v-if="launch" :milestones="past" />
-                    <div v-else-if="hasChart" class="visual">
+                    <div v-if="hasChart" class="visual">
                         <Distribution :data="report" :digits />
                     </div>
                     <div v-else class="unpublished">

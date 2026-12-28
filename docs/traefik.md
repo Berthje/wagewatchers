@@ -66,9 +66,3 @@ The pause applies to external non-read HTTP requests. It does not stop publisher
 ## After a proxy replacement
 
 If the shared proxy is recreated, recheck its exact address before reopening traffic. An address mismatch fails closed with 403. Confirm address ownership, replace only `WW_PROXY_IP`, revalidate the stack, recreate the edge and repeat both external host checks. Do not trust an entire shared subnet to work around an address change.
-
-## Optional participation history
-
-Leave `WW_PAST_MILESTONES` empty unless the operator has reviewed a cumulative, platform-wide series of earlier contributions for public use. Supply three to six increasing quarter months and lower bounds, separated by commas. A fictional example is `2025-03=100,2025-06=300,2025-12=700`. Round down to hundreds and omit any smaller increments. No identifying details, salaries, group filters or source connection belong in this setting.
-
-The explorer displays this history separately when a broad selection has no comparison. The value never contributes to a median, a group size or a Wrapped location. Invalid series are ignored. Recreate PHP services to pick up environment changes.

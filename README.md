@@ -20,7 +20,7 @@ WageWatchers helps people compare pay for similar work in Belgium and the Nether
 
 The explorer publishes rounded group statistics and sample ranges. The minimum for a broad median is 10 eligible series. Detailed roles and quartiles require at least 20, and tails and city-level reporting need 50. Additional disclosure checks can withhold larger groups. New comparisons are scheduled on Mondays. A correction or withdrawal can take affected results offline sooner.
 
-The private review works even when no comparison is available. Earlier participation milestones can be displayed separately. Historical entries with uncertain pay periods or definitions stay outside the comparison data. The [publication rules](docs/publications.md) describe exclusions, the outlier control, release timing and limitations.
+The private review works even when no comparison is available. The [publication rules](docs/publications.md) describe exclusions, the outlier control, release timing and limitations.
 
 ## Run locally
 

@@ -67,7 +67,6 @@ export const explore = {
     median: ['Median', 'Mediaan', 'Médiane', 'Median'],
     middle: ['Middle 50%', 'Middelste 50%', '50 % centraux', 'Mittlere 50 %'],
     protected: ['No public comparison yet', 'Nog geen openbare vergelijking', 'Comparaison indisponible', 'Noch kein öffentlicher Vergleich'],
-    startPay: ['What’s in your pay?', 'Wat zit er in je loon?', 'Que comprend votre rémunération ?', 'Was steckt in deinem Gehalt?'],
     waiting: [
         'Review your own pay privately, without an account. We’ll show a comparison once enough people in this group have shared.',
         'We hebben meer vergelijkbare bijdragen nodig voor deze groep. Je kunt je eigen loon al privé bekijken, zonder account.',
