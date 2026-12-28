@@ -95,7 +95,7 @@ const focusHub = (id: string, scroll = false) => {
         </div>
 
         <div class="world">
-            <div ref="stage" class="stage" :class="{ unmeasured: !measured }">
+            <div ref="stage" class="stage" :class="{ unmeasured: !measured }" @keydown.esc="touch = false">
                 <div class="surface" aria-hidden="true" :style="measured ? { width: globe.radius * 2 + 'px' } : {}">
                     <img v-if="!ready" src="/wrapped/europe-v1.svg" alt="" width="1000" height="1000" />
                 </div>

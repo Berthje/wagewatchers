@@ -10,7 +10,7 @@ import {
     markHeight, maximum, nearest, pointChanges, visibleMarks, type Place,
 } from '../../resources/js/lib/wrapped/data'
 import { decodeLand } from '../../resources/js/lib/wrapped/land'
-import { between, BENELUX, camera, EUROPE, longitude, pan, project, sphere } from '../../resources/js/lib/wrapped/projection'
+import { between, BENELUX, camera, EUROPE, globeBox, longitude, pan, pinch, project, sphere } from '../../resources/js/lib/wrapped/projection'
 import { LandCloud } from '../../resources/js/lib/wrapped/renderer'
 
 const sample: Summary = {
@@ -63,6 +63,32 @@ describe('projection and local geography', () => {
         expect(benelux.map(m => m.height)).toEqual(europe.map(m => m.height))
         expect(Math.abs(benelux[0].x - benelux[1].x)).toBeGreaterThan(Math.abs(europe[0].x - europe[1].x))
         expect(visibleMarks(hubs, {...EUROPE, lon: 179}, size, heights)).toEqual([])
+    })
+    it('keeps the pinched city at the moving midpoint even on a narrow phone', () => {
+        for (const screen of [{width:320,height:302}, {width:390,height:330}, size]) {
+            const box = globeBox(screen)
+            for (const hub of hubs) {
+                const site = sphere(...hub.coords)
+                const start = project(site, camera(EUROPE))
+                const from = { x: box.x + box.radius * start.x, y: box.y + box.radius * start.y }
+                const to = { x: from.x + 17, y: from.y + 21 }
+                const changed = pinch(EUROPE, screen, from, to, 3.5)
+                const finish = project(site, camera(changed))
+                expect(box.x + box.radius * finish.x).toBeCloseTo(to.x, 6)
+                expect(box.y + box.radius * finish.y).toBeCloseTo(to.y, 6)
+                const reset = pinch(changed, screen, to, from, 1/3.5)
+                expect(reset.lon).toBeCloseTo(EUROPE.lon, 6)
+                expect(reset.lat).toBeCloseTo(EUROPE.lat, 6)
+            }
+        }
+    })
+    it('handles a gesture outside the disc and caps both directions', () => {
+        for (const [factor, limit] of [[1000, 6], [0, .32]]) {
+            const v = pinch(EUROPE, size, {x: 0, y: 0}, {x: 2000, y: -70}, factor)
+            expect(v.zoom).toBe(limit)
+            expect(Math.abs(v.lat)).toBeLessThanOrEqual(82)
+            expect(Math.abs(v.lon)).toBeLessThanOrEqual(180)
+        }
     })
     it('keeps the mobile overview sparse while the location list stays complete', () => {
         const mobile = {width: 480,height:350}

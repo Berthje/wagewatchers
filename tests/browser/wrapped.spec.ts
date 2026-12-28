@@ -69,6 +69,49 @@ test('the edition still works when interactive geography is unavailable', async 
     await expect(page.locator('.readout .basis')).toContainText('Median annual gross')
 })
 
+test.describe('touch exploration', () => {
+    test.use({hasTouch:true,viewport:{width:390,height:850},reducedMotion:'reduce'})
+    test('a tap selects the city and the map gives back page scrolling on exit', async ({page}) => {
+        await edition(page)
+        const hit = page.locator('.hit')
+        await expect(hit).toHaveCSS('touch-action','pan-y')
+        await page.locator('.hub').filter({hasText:'Amsterdam'}).tap()
+        await expect(page.locator('.readout .city')).toHaveText('Amsterdam')
+        await page.locator('.interact').tap()
+        await expect(hit).toHaveCSS('touch-action','none')
+        await page.locator('.interact').tap()
+        await expect(hit).toHaveCSS('touch-action','pan-y')
+        await noOverflow(page)
+    })
+    test('two fingers zoom into Brussels without moving its base off screen', async ({page,browserName}) => {
+        test.skip(browserName !== 'chromium', 'Native multi-touch input requires a Chromium DevTools session.')
+        await edition(page)
+        await page.locator('.interact').tap()
+        const session = await page.context().newCDPSession(page)
+        const marks = page.locator('svg.marks > g > g')
+        const base = () => marks.first().locator('circle').first().evaluate(n => {
+            const b = n.getBoundingClientRect()
+            return {x: b.left + b.width/2, y: b.top + b.height/2}
+        })
+        const {x,y} = await base()
+        for (let r=32; r<=112; r+=8) {
+            await session.send('Input.dispatchTouchEvent',{
+                type:r===32 ? 'touchStart' : 'touchMove',
+                touchPoints:[{x:x-r,y,id:1},{x:x+r,y,id:2}],
+            })
+        }
+        await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})
+        await session.detach()
+        await expect.poll(() => marks.count()).toBeGreaterThan(2)
+        expect(await marks.count()).toBeLessThanOrEqual(5)
+        const after = await base()
+        expect(Math.hypot(after.x-x,after.y-y)).toBeLessThan(2)
+        await expect(page.locator('.readout .city')).toHaveText('Brussels')
+        await expect(page.getByRole('button',{name:'Benelux'})).toHaveAttribute('aria-pressed','true')
+        await clearLabels(page)
+    })
+})
+
 test('an edition can change work track and year without leaking filters in its share link', async ({page}) => {
     await page.addInitScript(() => Object.defineProperty(navigator,'share',{value:undefined}))
     const path = await edition(page)

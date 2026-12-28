@@ -1,5 +1,6 @@
 export type View = { lat: number, lon: number, zoom: number }
 export type Size = { width: number, height: number }
+export type Point = { x: number, y: number }
 export type Point3 = readonly [number, number, number]
 export type Surface = { x: number, y: number, facing: number, scale: number }
 export const RAD = Math.PI / 180
@@ -50,6 +51,29 @@ export function pan(view: View, dx: number, dy: number, size: Size): View {
         lon: longitude(view.lon - dx * degree / Math.max(.25, Math.cos(view.lat * RAD))),
         lat: clamp(view.lat + dy * degree, -82, 82), zoom: view.zoom,
     }
+}
+
+// Intersect the screen ray with the near side of the sphere. An anchor
+// outside the visible disc tracks its nearest stable point inside the limb.
+function cameraPoint(p: Point, size: Size, lens: Camera): Point3 {
+    const box = globeBox(size)
+    const dx = p.x - box.x, dy = box.y - p.y
+    const radius = Math.max(box.radius, Math.hypot(dx, dy) / .99)
+    const x = dx / radius, y = dy / radius
+    const depth = lens.focal / (lens.distance + Math.sqrt(1 - x*x - y*y))
+    return [x * depth, y * depth, lens.distance - lens.focal * depth]
+}
+
+/** Reposition the camera so the geographic anchor follows the fingers' midpoint. */
+export function pinch(view: View, size: Size, from: Point, to: Point, factor: number): View {
+    const zoom = clamp(view.zoom * factor, MIN_ZOOM, MAX_ZOOM)
+    const lens = camera(view)
+    const [e, n, z] = cameraPoint(from, size, lens)
+    const world = (i: number) => lens.east[i] * e + lens.north[i] * n + lens.front[i] * z
+    const [east, north, front] = cameraPoint(to, size, camera({...view, zoom}))
+    const lat = clamp(Math.asin(clamp(world(1) / Math.hypot(north, front), -1, 1)) - Math.atan2(north, front), -82*RAD, 82*RAD)
+    const lon = Math.atan2(world(0), world(2)) - Math.atan2(east, front * Math.cos(lat) - north * Math.sin(lat))
+    return {lat: lat / RAD, lon: longitude(lon / RAD), zoom}
 }
 
 export function between(a: View, b: View, progress: number): View {

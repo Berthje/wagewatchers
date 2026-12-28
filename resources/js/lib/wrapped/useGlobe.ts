@@ -1,6 +1,6 @@
 import { computed, onMounted, onBeforeUnmount, ref, shallowRef, watch, type ComputedRef, type Ref } from 'vue'
 import { annotations, defaultHub, featuredMarks, markHeight, maximum, nearest, visibleMarks, type Frame, type Hub, type Mode } from './data'
-import { between, clamp, EUROPE, BENELUX, longitude, MAX_ZOOM, MIN_ZOOM, pan, type View } from './projection'
+import { between, clamp, EUROPE, BENELUX, longitude, MAX_ZOOM, MIN_ZOOM, pan, pinch, type Point, type View } from './projection'
 import { canvasLand, fetchLand, type LandCloud, type Renderer } from './renderer'
 
 export function useGlobe(hubs: ComputedRef<Hub[]>, country: ComputedRef<string>, mode: Ref<Mode>) {
@@ -32,7 +32,8 @@ export function useGlobe(hubs: ComputedRef<Hub[]>, country: ComputedRef<string>,
     let preference: MediaQueryList | undefined
     let flight: { from: View, to: View, start: number } | undefined
     let growing: { from: Record<string, number>, to: Record<string, number>, start: number } | undefined
-    const pointers = new Map<number, {x: number, y: number}>()
+    const pointers = new Map<number, Point>()
+    let gesture: {view: View, centre: Point, distance: number, anchor: Point, target?: string} | undefined
     let moved = false
 
     function still() {
@@ -300,17 +301,29 @@ export function useGlobe(hubs: ComputedRef<Hub[]>, country: ComputedRef<string>,
         return {x: event.clientX - box.left, y: event.clientY - box.top}
     }
     function down(event: PointerEvent) {
-        if (!ready.value || event.button !== 0 || (event.pointerType !== 'mouse' && !touch.value)) return
+        if (!ready.value || event.button !== 0 || pointers.size >= 2 || (event.pointerType !== 'mouse' && !touch.value)) return
         still()
         if (pointers.size === 0) moved = false
         const target = event.currentTarget as HTMLElement
         target.setPointerCapture(event.pointerId)
         pointers.set(event.pointerId, at(event))
         grabbed.value = true
+        if (pointers.size === 2) {
+            const {centre, distance} = pair()
+            // Stems have a fixed screen height. A pinch on the tip should
+            // keep its geographic foot in view as the level of detail changes.
+            const mark = nearest(frame.value.marks, centre.x, centre.y, 18)
+            const anchor = mark ? {x: mark.foot, y: mark.y} : centre
+            gesture = {view: view.value, centre, distance, anchor, target: mark?.id}
+            moved = true
+        }
     }
-    function span() {
+    function pair() {
         const [a,b] = Array.from(pointers.values())
-        return a && b ? Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)) : 0
+        return {
+            centre: {x: (a.x + b.x)/2, y: (a.y + b.y)/2},
+            distance: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)),
+        }
     }
     function move(event: PointerEvent) {
         const p = at(event)
@@ -319,11 +332,18 @@ export function useGlobe(hubs: ComputedRef<Hub[]>, country: ComputedRef<string>,
             if (event.pointerType === 'mouse') hover.value = nearest(frame.value.marks, p.x, p.y)?.id || ''
             return
         }
-        const previousSpan = span()
-        if (previousSpan) {
+        if (gesture) {
             pointers.set(event.pointerId, p)
-            view.value = {...view.value, zoom: clamp(view.value.zoom * span() / previousSpan, MIN_ZOOM, MAX_ZOOM)}
-            moved = true
+            const {centre, distance} = pair()
+            const {anchor, target} = gesture
+            const next = {
+                x: anchor.x + centre.x - gesture.centre.x,
+                y: anchor.y + centre.y - gesture.centre.y,
+            }
+            if (target) selected.value = target
+            view.value = pinch(gesture.view, size.value, anchor, next, distance / gesture.distance)
+            const {lat, lon, zoom} = view.value
+            area.value = zoom >= 1.65 && Math.abs(lat - BENELUX.lat) < 9 && Math.abs(lon - BENELUX.lon) < 12 ? 'benelux' : 'europe'
         } else {
             const dx = p.x - prior.x, dy = p.y - prior.y
             if (!moved && Math.abs(dx) + Math.abs(dy) < 3) return
@@ -334,6 +354,7 @@ export function useGlobe(hubs: ComputedRef<Hub[]>, country: ComputedRef<string>,
     }
     function up(event: PointerEvent) {
         const wasDown = pointers.delete(event.pointerId)
+        if (wasDown) gesture = undefined
         grabbed.value = pointers.size > 0
         const tap = !touch.value && event.pointerType !== 'mouse'
         if (((wasDown && !moved) || tap) && event.type === 'pointerup') {
@@ -342,6 +363,12 @@ export function useGlobe(hubs: ComputedRef<Hub[]>, country: ComputedRef<string>,
         }
     }
 
+    watch(touch, on => {
+        if (on) return
+        gesture = undefined
+        pointers.clear()
+        grabbed.value = false
+    })
     watch(frame, schedule, {flush: 'post'})
     watch(mode, () => {
         if (reduced.value || !visible.value || !ready.value) { levels.value = heights(); return }
