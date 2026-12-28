@@ -15,7 +15,7 @@ import Peers from '@/components/form/Peers.vue'
 import RecoveryKey from '@/components/ownership/RecoveryKey.vue'
 import '../../css/share.css'
 
-const page = defineProps<{ filters: Filters, compare: boolean }>()
+const page = defineProps<{ filters: Filters, compare: boolean, targeted: boolean }>()
 const {
     t, props, path, action, catalog, money, month, input, preview, result, secret, edit, correcting, step, offer,
     busy, adult, consent, warningsConfirmed, error, errors, trap, interrupted, stopped, sheet, sheetInput, saved,
@@ -28,7 +28,8 @@ const headline = computed(() => [
     t.value.workHeadline, t.value.payHeadline, offer.value ? t.value.finish : t.value.ready, t.value.complete,
 ][step.value])
 const actionName = computed(() => interrupted.value ? t.value.retry : correcting.value ? t.value.correct : edit.value ? t.value.append : t.value.share)
-const job = computed(() => catalog.value.roles[input.value.role || '']?.label)
+const job = computed(() => input.value.role === 'other' && input.value.raw_title?.trim()
+    ? input.value.raw_title.trim() : catalog.value.roles[input.value.role || '']?.label)
 const region = computed(() => {
     const places = catalog.value.countries[input.value.country]
     return [places.regions[input.value.region || ''],places.label].filter(Boolean).join(' · ')
@@ -78,7 +79,7 @@ const summary = computed(() => {
                             <CircleCheck v-if="step === 3" :size="26" />{{ headline }}
                         </h2>
                         <p v-if="edit && step < 3" class="sub">{{ correcting ? t.replace : t.timeline }}</p>
-                        <p v-else-if="step === 0" class="sub">{{ compare && (filters.role || filters.region || filters.sector) ? t.prefill : t.promise }}</p>
+                        <p v-else-if="step === 0" class="sub">{{ targeted && (filters.role || filters.region || filters.experience) ? t.prefill : t.promise }}</p>
                         <p v-else-if="step === 1" class="sub">{{ t.explain }}</p>
                         <p v-else-if="step === 3" class="sub">{{ t.completeCopy }}</p>
                         <div v-if="step === 0 && saved && !autosave" class="resume">
@@ -170,7 +171,7 @@ const summary = computed(() => {
                     </div>
                 </div>
                 <aside v-if="step !== 3" class="form-aside">
-                    <Peers v-if="step === 2 && preview" :preview :base="compare ? filters : null" />
+                    <Peers v-if="step === 2 && preview" :preview :base="targeted ? filters : null" />
                     <div v-else class="glass-summary">
                         <img src="/prism.webp" width="57" height="42" alt="" />
                         <h3>{{ job || catalog.tracks[input.track] }}</h3>

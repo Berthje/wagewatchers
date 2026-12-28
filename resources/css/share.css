@@ -53,6 +53,7 @@
 .resume { display: flex; justify-content: space-between; flex-wrap: wrap; align-items: center; background: var(--tint); padding: 9px 16px; border-radius: 15px; gap: 9px; margin-top: 17px; }
 .resume .text-action:last-child { color: var(--muted); font-size: 13px; }
 .job-review { border-bottom: 1px solid var(--edge); padding-bottom: 20px; display: flex; justify-content: space-between; align-items: start; gap: 10px; }
+.job-review > div { min-width: 0; overflow-wrap: anywhere; }
 .job-review h3 { font-size: 19px; margin-bottom: 5px; }
 .job-review p { font-size: 14px; color: var(--muted); line-height: 1.7; }
 .review-lines > summary { display: flex; justify-content: space-between; align-items: center; margin-bottom: 9px; font-weight: 690; font-size: 17px; }

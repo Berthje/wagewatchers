@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
-import { ArrowDownRight, ArrowUpRight, RefreshCw, ShieldCheck } from '@lucide/vue'
+import { ArrowDownRight, ArrowUpRight, ChevronDown, RefreshCw, ShieldCheck } from '@lucide/vue'
 import { api, describe } from '@/lib/api'
 import { useUI } from '@/lib/ui'
 import { comparisonFor, position } from '@/lib/entry'
@@ -10,7 +10,7 @@ import { explore } from '@/copy/explore'
 import SelectBox from '../SelectBox.vue'
 
 const p = defineProps<{ preview: Preview, base: Filters | null }>()
-const { t, money, locale, catalog, props } = useUI({
+const { t, money, locale, catalog } = useUI({
     ...explore,
     vs: ['Your comparison', 'Jouw vergelijking', 'Votre comparaison', 'Dein Vergleich'],
     yours: ['Your pay', 'Jouw bedrag', 'Votre montant', 'Dein Betrag'],
@@ -19,13 +19,20 @@ const { t, money, locale, catalog, props } = useUI({
     available: ['Pay measures with figures you supplied', 'Maatstaven met jouw gegevens', 'Indicateurs renseignés', 'Angaben mit deinen Werten'],
     approx: ['Position uses rounded percentiles. No precise rank is inferred.', 'Positie op basis van afgeronde percentielen, zonder exacte rang.', 'Position selon les percentiles arrondis, sans rang exact.', 'Position anhand gerundeter Perzentile ohne genaue Platzierung.'],
     first: ['Try the whole country', 'Bekijk het hele land', 'Essayer tout le pays', 'Ganzes Land ansehen'],
-    privateOnly: ['Private comparison', 'Privévergelijking', 'Comparaison privée', 'Privater Vergleich'],
     try: ['Retry', 'Opnieuw', 'Réessayer', 'Erneut versuchen'],
     mismatch: ['Selected benchmark. Your answers may differ from this group.', 'Gekozen referentie. Je antwoorden kunnen afwijken van deze groep.', 'Référence choisie. Vos réponses peuvent différer de ce groupe.', 'Ausgewählte Referenz. Deine Angaben können abweichen.'],
     back: ['Original group', 'Oorspronkelijke groep', 'Groupe initial', 'Ursprüngliche Gruppe'],
+    personal: ['Use my work and experience', 'Gebruik mijn werk en ervaring', 'Utiliser mon métier et mon expérience', 'Meine Tätigkeit und Erfahrung verwenden'],
 })
 const report = ref<Report>()
 const scope = ref<Filters>(comparisonFor(p.preview,p.base))
+const personal = computed(() => ({
+    ...comparisonFor(p.preview,null),
+    metric: scope.value.metric,
+    include_outliers: scope.value.include_outliers,
+}))
+const benchmark = computed(() => p.base && p.base.country === p.preview.input.country && p.base.track === p.preview.input.track)
+const sameAsMine = computed(() => facets.every(k => personal.value[k] === scope.value[k]))
 const metrics = computed(() => Object.fromEntries(Object.keys(p.preview.metrics).map(k => [k,catalog.value.metrics[k]])))
 const mine = computed(() => Number(p.preview.metrics[scope.value.metric]))
 const others = computed(() => report.value?.p50 || 0)
@@ -33,6 +40,14 @@ const difference = computed(() => mine.value - others.value)
 const diffPercent = computed(() => new Intl.NumberFormat(locale.value,{style:'percent',maximumFractionDigits:1,signDisplay:'exceptZero'})
     .format(difference.value / others.value))
 const available = computed(() => Boolean(report.value?.available && others.value && mine.value))
+const interval = computed(() => {
+    const r = report.value
+    if (!r || r.p25 === null || r.p50 === null || r.p75 === null || r.p25 >= r.p75) return null
+    const min = Math.min(r.p10 ?? r.p25, mine.value)
+    const max = Math.max(r.p90 ?? r.p75, mine.value)
+    const x = (n: number) => 4 + 92 * (n - min) / (max - min)
+    return {start:x(r.p25), width:x(r.p75)-x(r.p25), median:x(r.p50), mine:x(mine.value)}
+})
 const digits = computed(() => unit(scope.value.metric) === 'hour' ? 2 : 0)
 const hasFacets = computed(() => facets.some(k => scope.value[k]))
 const label = (f: Filters) => [catalog.value.countries[f.country].label,catalog.value.tracks[f.track],
@@ -64,7 +79,7 @@ onBeforeUnmount(() => ctrl?.abort())
 <template>
     <section class="peers" :aria-busy="loading">
         <h3 class="row"><ShieldCheck :size="18" />{{ t.vs }}</h3>
-        <p>{{ label(scope) }}</p>
+        <p class="scope">{{ label(scope) }}</p>
         <SelectBox v-if="Object.keys(metrics).length > 1" :model-value="scope.metric" :options="metrics" :label="t.available"
             @update:model-value="key => key && refresh({...scope,metric:key},custom)" />
         <b v-else class="metric">{{ catalog.metrics[scope.metric] }}</b>
@@ -75,18 +90,25 @@ onBeforeUnmount(() => ctrl?.abort())
         </div>
         <div v-else-if="report" class="result" aria-live="polite">
             <div class="compares">
-                <div><small>{{ t.yours }}</small><strong class="num">{{ money(mine,2) }}</strong></div>
-                <div><small>{{ t.median }}</small><strong class="num">{{ money(report.p50,digits) }}</strong></div>
+                <div><small><i v-if="interval && available" class="you" aria-hidden="true"></i>{{ t.yours }}</small><strong class="num">{{ money(mine,2) }}</strong></div>
+                <div><small><i v-if="interval && available" class="group" aria-hidden="true"></i>{{ t.median }}</small><strong class="num">{{ money(report.p50,digits) }}</strong></div>
             </div>
             <template v-if="available">
                 <p class="difference">
-                    <component v-if="difference !== 0" :is="difference > 0 ? ArrowUpRight : ArrowDownRight" :size="16" />
+                    <component v-if="Math.abs(difference / others) >= .0005" :is="difference > 0 ? ArrowUpRight : ArrowDownRight" :size="16" />
                     {{ diffPercent }} {{ t.diff }}
                 </p>
+                <div v-if="interval" class="pay-scale" aria-hidden="true">
+                    <i class="middle" :style="{left:interval.start+'%',width:interval.width+'%'}"></i>
+                    <i class="group" :style="{left:interval.median+'%'}"></i>
+                    <i class="you" :style="{left:interval.mine+'%'}"></i>
+                </div>
                 <div class="between"><span>{{ t.range }}</span><b class="num">{{ position(mine,report) }}</b></div>
-                <div v-if="report.p25 !== null" class="between"><span>{{ t.middle }}</span><b class="num">{{ money(report.p25,digits) }} – {{ money(report.p75,digits) }}</b></div>
-                <p class="evidence-copy">{{ report.sample }} {{ t.packages }} · {{ scope.include_outliers ? t.inclusive : t.normal }}</p>
-                <p>{{ t.approx }}</p>
+                <div v-if="report.p25 !== null" class="between"><span><i v-if="interval" class="middle" aria-hidden="true"></i>{{ t.middle }}</span><b class="num">{{ money(report.p25,digits) }} – {{ money(report.p75,digits) }}</b></div>
+                <details class="evidence-copy">
+                    <summary><span>{{ report.sample }} {{ t.packages }}<template v-if="scope.include_outliers"> · {{ t.inclusive }}</template></span><ChevronDown :size="15" /></summary>
+                    <p><template v-if="!scope.include_outliers">{{ t.normal }} · </template>{{ t.approx }}</p>
+                </details>
             </template>
             <template v-else>
                 <p>{{ t.protected }}. {{ t.private }}</p>
@@ -99,8 +121,10 @@ onBeforeUnmount(() => ctrl?.abort())
                     country:scope.country, track: scope.track, metric: scope.metric, include_outliers: scope.include_outliers,
                 },true)">{{ t.first }}<ArrowUpRight /></button>
             </template>
-            <p v-if="custom || base">{{ t.mismatch }}</p>
-            <p v-if="props.preview" class="sample-caption">{{ t.privateOnly }} · {{ t.sample }}</p>
+            <p v-if="(custom || benchmark) && !sameAsMine">{{ t.mismatch }}</p>
+            <button v-if="benchmark && !custom && !sameAsMine" class="text-action" type="button" @click="refresh(personal,true)">
+                {{ t.personal }}<ArrowUpRight :size="16" />
+            </button>
             <button v-if="custom" class="text-action" type="button" @click="original">{{ t.back }}</button>
         </div>
     </section>
@@ -109,16 +133,30 @@ onBeforeUnmount(() => ctrl?.abort())
 .peers { display: grid; gap: 14px; padding: 23px; border-radius: 22px; background: var(--air); border: 1px solid var(--edge); }
 .peers h3 svg { color: var(--violet); }
 .peers p { font-size: 13px; font-weight: 565; color: var(--muted); line-height: 1.65; }
+.peers .scope { text-wrap: balance; }
 .peers .select-box { font-size: 14px; height: 43px; }
 .metric { font-size: 14px; }
 .result { display: grid; gap: 12px; }
-.compares { display: flex; flex-wrap: wrap; gap: 12px 33px; }
+.compares { display: flex; flex-wrap: wrap; gap: 12px 33px; padding-top: 4px; }
 .compares > div { display: grid; gap: 4px; }
 .compares strong { font-size: clamp(24px, 2.2vw, 33px); font-weight: 750; line-height: 1.15; letter-spacing: -.052em; overflow-wrap: anywhere; }
 .compares small { font-size: 13px; font-weight: 620; color: var(--muted); }
-.peers .difference { color: var(--violet); display:flex; align-items: center; gap: 5px; font-weight: 705; font-size: 15px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+.peers .difference { color: var(--violet); display:flex; align-items: center; gap: 5px; font-weight: 705; font-size: 15px; }
+.compares small, .between span { display: inline-flex; align-items:center; gap:7px; }
+.pay-scale { background: light-dark(#dce0f7,#41405f); height:6px; border-radius:12px; position:relative; margin:9px 0 12px; }
+.pay-scale i { position:absolute; top:50%; transform:translate(-50%,-50%); }
+.group { height:13px; width:3px; border-radius:5px; background:var(--ink); }
+.pay-scale .group { height:22px; }
+.you { width:9px; height:9px; border-radius:50%; background:var(--violet); }
+.pay-scale .you { width:15px; height:15px; box-shadow:0 0 0 3px var(--surface),0 0 0 6px #726cf422; }
+.middle { display:inline-block; background:light-dark(#a6a0fa,#8174c9); border-radius:6px; width:17px; height:7px; }
+.pay-scale .middle { transform:translateY(-50%); height:10px; }
 .between { font-size: 14px; flex-wrap: wrap; gap: 5px; }
 .try-group { border-radius: 12px; font-size: 13.5px; padding: 9px 13px; background: var(--surface); display: flex; align-items: center; justify-content: space-between; gap: 8px; text-align: left; font-weight: 620; color: var(--violet); }
-.peers .evidence-copy { margin-top: 5px; }
+.evidence-copy { border-top:1px solid var(--line); margin-top:3px; }
+.evidence-copy summary { list-style:none; display:flex; align-items:center; gap:10px; justify-content:space-between; color:var(--muted); font-size:13px; padding:13px 0 3px; font-weight:620; }
+.evidence-copy summary::-webkit-details-marker { display:none; }
+.evidence-copy[open] svg { transform:rotate(180deg); }
+.evidence-copy p { margin-top:8px; }
 @media (max-width: 430px) { .peers { padding: 17px; } .compares { column-gap: 22px; } }
 </style>

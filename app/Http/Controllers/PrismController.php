@@ -51,6 +51,7 @@ final class PrismController
     {
         return $this->page('Share', [
             'compare' => $request->is('*/compare'),
+            'targeted' => $request->is('*/compare') && $request->query() !== [],
             'filters' => Comparison::filters($request->query()),
         ]);
     }

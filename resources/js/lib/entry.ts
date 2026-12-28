@@ -42,8 +42,10 @@ export function initial(filters: Filters, currentMonth: string, comparison: bool
     const data: Input = { country, track, effective_month: currentMonth, benefits: {} }
     applyBasis(data)
     if (comparison) {
-        for (const key of facets) {
-            if (key !== 'benefit' && key !== 'hours_band' && key !== 'family' && filters[key]) data[key] = filters[key]
+        // The reference group can be more specific than the contributor's answers.
+        // Only carry visible, easily checked fields into the first step.
+        for (const key of ['role', 'region', 'experience'] as const) {
+            if (filters[key]) data[key] = filters[key]
         }
         if (filters.track.startsWith('freelance') && filters.metric === 'hour_rate') data.rate_unit = 'hour'
         if (filters.track === 'regulated_fee') data.rate_unit = unit(filters.metric)

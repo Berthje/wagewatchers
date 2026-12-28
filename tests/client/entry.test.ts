@@ -60,6 +60,15 @@ it('clears incompatible fields on country or arrangement changes', () => {
     for(const key of ['turnover','rate','rate_unit','region']) expect(student).not.toHaveProperty(key)
     expect(deposit.benefits.voucher.amount).toBe('160,30')
 })
+it('keeps reference-only attributes out of the private form', () => {
+    const target = { ...filters, role:'operator', region:'flanders', experience:'3_5', age:'25_34', education:'master',
+        sector:'manufacturing', work_mode:'office', status:'white_collar', company_size:'large', benefit:'car' }
+    const form = initial(target,'2026-03',true)
+    expect(form).toMatchObject({role:'operator',region:'flanders',experience:'3_5', benefits:{}})
+    for (const key of ['age','education','sector','work_mode','status','company_size','benefit']) {
+        expect(form).not.toHaveProperty(key)
+    }
+})
 it('shows only released ranks and keeps track-specific comparison metrics', () => {
     const grades = { p10:null, p25:2100, p50:3000, p75:3000, p90:null }
     expect(position(3000,grades)).toBe('P50 – P75')

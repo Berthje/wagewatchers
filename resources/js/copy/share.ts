@@ -11,7 +11,7 @@ export const shareCopy = {
     workHeadline: ['Where do you work?', 'Waar werk je?', 'Où travaillez-vous ?', 'Wo arbeitest du?'],
     payHeadline: ['How are you paid?', 'Hoe word je betaald?', 'Comment êtes-vous payé ?', 'Wie wirst du bezahlt?'],
     finish: ['Review your package', 'Controleer je pakket', 'Vérifiez votre rémunération', 'Prüfe dein Paket'],
-    ready: ['Your private comparison', 'Je privévergelijking', 'Votre comparaison privée', 'Dein privater Vergleich'],
+    ready: ['Your package', 'Je loonpakket', 'Votre rémunération', 'Dein Vergütungspaket'],
     next: ['Continue', 'Verder', 'Continuer', 'Weiter'],
     back: ['Back', 'Terug', 'Retour', 'Zurück'],
     check: ['See my comparison', 'Toon vergelijking', 'Voir ma comparaison', 'Vergleich anzeigen'],
