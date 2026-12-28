@@ -103,6 +103,7 @@ return [
     'ownership_previous_keys' => json_decode((string) env('OWNERSHIP_PREVIOUS_KEYS', '{}'), true) ?: [],
     'ownership_key_version' => (int) env('OWNERSHIP_KEY_VERSION', 1),
     'triage_operators' => json_decode((string) env('WW_TRIAGE_OPERATORS', '{}'), true) ?: [],
+    'primary_url' => env('WW_PRIMARY_URL', 'http://127.0.0.1:8174'),
     'preview' => env('APP_ENV') === 'local' && env('DB_DATABASE') === 'ww_demo' && (bool) env('WW_PREVIEW', false),
 
     'previous_keys' => [

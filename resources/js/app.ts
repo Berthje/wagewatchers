@@ -2,6 +2,9 @@ import '../css/app.css'
 import { createInertiaApp } from '@inertiajs/vue3'
 import { createApp, createSSRApp, h } from 'vue'
 import { resolve, title } from './inertia'
+import { captureOwnerFragment } from './lib/ownerEdit'
+
+captureOwnerFragment()
 
 void createInertiaApp({
     resolve,

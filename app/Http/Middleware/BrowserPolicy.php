@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Middleware;
 
+use App\Domain\Publications\ReleaseService;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -12,11 +13,22 @@ final class BrowserPolicy
 {
     public function handle(Request $request, Closure $next): Response
     {
-        if (config('app.preview') && $request->is('api/*') && ! $request->is('api/session', 'api/preview', 'api/preferences')) {
+        if (config('app.preview') && $request->is('api/*') && ! $request->is('api/session', 'api/preview', 'api/preferences', 'api/peers')) {
             return self::protect($request, response()->json(['code' => 'read_only_preview'], 403));
         }
 
-        return self::protect($request, $next($request));
+        $response = $next($request);
+        $generation = $request->attributes->get('ww_release');
+        if (is_string($generation) && ! app(ReleaseService::class)->isCurrent($generation)) {
+            // A correction or withdrawal may have committed while SSR was rendering.
+            $response = $request->is('api/*') ? response()->json(['code' => 'refresh'], 409)
+                : redirect()->to($request->fullUrl(), 303);
+            if ($request->hasHeader('X-Inertia')) {
+                $response = response('', 409, ['X-Inertia-Location' => $request->getRequestUri()]);
+            }
+        }
+
+        return self::protect($request, $response);
     }
 
     public static function protect(Request $request, Response $response): Response

@@ -1,13 +1,175 @@
 <script setup lang="ts">
-import { Head } from '@inertiajs/vue3'
+import { computed, ref, watch } from 'vue'
+import { Link, router } from '@inertiajs/vue3'
+import { ArrowDown, ArrowRight, ArrowUpRight, BriefcaseBusiness, CalendarDays, ChevronDown, Clock3, Factory, Info, ListFilter, Plus, SlidersHorizontal, UsersRound, X } from '@lucide/vue'
+import { explore } from '@/copy/explore'
+import { useUI, asQuery } from '@/lib/ui'
+import { choices, facets, unit, updateFilters } from '@/lib/filters'
+import type { Facet, Filters, Groups, Report, Summary, Track } from '@/lib/types'
+import { profile, percentiles } from '@/lib/distribution'
+import PrismShell from '@/components/PrismShell.vue'
+import FindOption from '@/components/FindOption.vue'
+import SelectBox from '@/components/SelectBox.vue'
+import FilterSheet from '@/components/FilterSheet.vue'
+import MetricChooser from '@/components/MetricChooser.vue'
+import Distribution from '@/components/Distribution.vue'
+import PayRanges from '@/components/PayRanges.vue'
+import PayList from '@/components/PayList.vue'
+import PackageDetail from '@/components/PackageDetail.vue'
+import Sheet from '@/components/Sheet.vue'
+import '@/../css/explore.css'
+
+const p = defineProps<{ report: Report, rows: Groups, axes: Facet[], by: Facet | null }>()
+const { t, path, action, catalog, props, money, month } = useUI(explore)
+const filterSheet = ref(false)
+const how = ref(false)
+const loading = ref(false)
+const detail = ref<(Summary & { filters: Filters, title: string }) | null>(null)
+const f = computed(() => p.report.filters)
+const pending = ref<Filters | null>(null)
+const selected = computed(() => pending.value || f.value)
+const country = computed(() => catalog.value.countries[selected.value.country])
+const title = computed(() => catalog.value.roles[selected.value.role || '']?.label || catalog.value.families[selected.value.family || ''] || t.value.everyone)
+const titleChoices = computed(() => choices(catalog.value, { ...selected.value, family: undefined }, 'role'))
+const digits = computed(() => unit(f.value.metric) === 'hour' ? 2 : 0)
+const extras = computed(() => facets.filter(key => !['role','region','sector','hours_band'].includes(key) && selected.value[key]))
+const employee = computed(() => f.value.track === 'employee')
+const hasChart = computed(() => Boolean(p.report.available && profile(p.report)))
+const heading = computed(() => {
+    const metric = f.value.metric
+    if (!employee.value || metric === 'gross_fte_month') return t.value.median + ' · ' + catalog.value.metrics[metric]
+    if (metric.startsWith('tc_')) return t.value.labelTC
+    return metric.startsWith('net') ? t.value.labelNet : t.value.labelGross
+})
+const facetLabel = (k: Facet, filters: Filters) => choices(catalog.value,filters,k)[filters[k] || '']
+const alternatives = computed(() => p.report.alternatives.map(filters => ({
+    filters, label: [catalog.value.countries[filters.country].label, ...facets.filter(k => filters[k]).map(k => facetLabel(k,filters))].join(' · ')
+})))
+function inspectExperience(key: string, value: Summary) {
+    detail.value = { ...value, filters: { ...f.value, experience: key }, title: catalog.value.experience[key] }
+}
+
+let request = 0
+function visit(next: Filters, by?: Facet, resetScroll = false) {
+    detail.value = null
+    const id = ++request
+    pending.value = next
+    loading.value = true
+    router.get(path('explore') + asQuery({ ...next, by }), {}, {
+        preserveScroll: !resetScroll, preserveState: true,
+        only: ['report', 'by', 'rows', 'axes'],
+        onFinish() { if (id === request) { loading.value = false; pending.value = null } },
+    })
+}
+function update(fields: Partial<Filters>) {
+    const next = updateFilters(selected.value, fields, props.value.trackMetrics)
+    const by = p.by && !next[p.by] && !(next.role && p.by === 'family') && !(next.track !== 'employee' && (p.by === 'status' || p.by === 'hours_band')) ? p.by : undefined
+    visit(next, by)
+}
+function chooseRole(role?: string) {
+    update({ role, family: undefined })
+}
+function reset() {
+    const { country, metric, track } = selected.value
+    visit({ country, metric, track, include_outliers: false })
+}
+watch(() => p.report.release, () => { detail.value = null })
 </script>
 
 <template>
-    <Head title="Explore pay" />
-    <main class="mx-auto max-w-6xl py-10">
-        <h1 class="flex items-center gap-3 text-3xl font-bold tracking-tight">
-            <img src="/prism.webp" width="49" height="36" alt=""> WageWatchers
-        </h1>
-        <p class="mt-5">Compare anonymous salaries by role, location and working hours.</p>
-    </main>
+    <PrismShell active="explore" :title="t.title">
+        <div class="explore-hero">
+            <div class="wrap">
+                <div class="hero-heading">
+                    <h1>
+                        <FindOption :model-value="selected.role" :options="titleChoices" :placeholder="selected.family ? title : t.everyone"
+                            :label="t.role" :aliases="catalog.roles" allow-empty title @update:model-value="chooseRole" />
+                        <span class="location-phrase"><span class="anchor-word">{{ t.in }}</span>
+                        <FindOption :model-value="selected.region" :options="choices(catalog,selected,'region')" :placeholder="country.label"
+                            :label="t.region" allow-empty title @update:model-value="region => update({region})" /></span>
+                    </h1>
+                    <div class="country-range">
+                        <SelectBox plain kind="country" :model-value="selected.country" :label="t.country"
+                            :options="Object.fromEntries(Object.entries(catalog.countries).map(([k,v]) => [k,v.label]))"
+                            @update:model-value="value => update({ country: value })" />
+                        <i></i><span><CalendarDays :size="16" />{{ t.last }}</span>
+                    </div>
+                </div>
+                <div class="chip-line">
+                    <SelectBox compact kind="track" :model-value="selected.track" :label="t.track" :options="{...catalog.tracks, employee:t.employees}"
+                        @update:model-value="track => update({track:track as Track})"><BriefcaseBusiness /></SelectBox>
+                    <SelectBox v-if="selected.track === 'employee'" compact :model-value="selected.hours_band" :label="t.hours_band" :options="catalog.hours_band"
+                        :empty="t.allHours" @update:model-value="hours_band => update({hours_band})"><Clock3 /></SelectBox>
+                    <SelectBox compact :model-value="selected.sector" :label="t.sector" :options="catalog.sector" :empty="t.sectors"
+                        @update:model-value="sector => update({sector})"><Factory /></SelectBox>
+                    <button class="select-box select-compact open-filter" type="button" @click="filterSheet = true">
+                        <SlidersHorizontal />{{ t.filters }}<span v-if="extras.length">{{ extras.length }}</span>
+                    </button>
+                    <button v-for="key in extras" :key type="button" class="selected-chip" @click="update({ [key]:undefined })">
+                        {{ facetLabel(key, selected) }} <X :size="14" />
+                    </button>
+                    <button v-if="selected.include_outliers" type="button" class="selected-chip" @click="update({ include_outliers:false })">
+                        {{ t.inclusive }} <X :size="14" />
+                    </button>
+                    <a class="jump-list" href="#packages"><ListFilter :size="16" />{{ t.jump }}<ArrowDown :size="14" /></a>
+                </div>
+                <div aria-live="polite" class="sr-only">{{ loading ? t.updating : heading + ' ' + money(report.p50,digits) }}</div>
+                <div class="pay-hero" :aria-busy="loading">
+                    <section class="earning">
+                        <button class="measure-label" type="button" :aria-label="heading + ' · ' + t.numbers" @click="how = true">
+                            {{ heading }}<Info :size="16" />
+                        </button>
+                        <div class="salary-line" :class="{ 'long-number': money(report.p50, digits).length >= 8 }">
+                            <strong>{{ money(report.p50, digits) }}</strong>
+                            <span>/ {{ t[unit(f.metric)] }}</span>
+                        </div>
+                        <div class="evidence">
+                            <UsersRound :size="18" />
+                            <span v-if="report.available">{{ report.sample }} {{ employee ? t.sample : t.packages }}</span>
+                            <span v-else>{{ t.protected }}</span>
+                        </div>
+                        <MetricChooser :filters="selected" @select="metric => update({metric})" />
+                        <Link class="btn solid large compare-button" :href="path('compare') + asQuery(f)">{{ t.compare }} <ArrowUpRight :size="18" /></Link>
+                    </section>
+                    <div v-if="hasChart" class="visual">
+                        <Distribution :data="report" :digits />
+                    </div>
+                    <div v-else class="unpublished">
+                        <span class="haze-mark" aria-hidden="true"><i v-for="n in 9" :key="n" :style="{ height: (100-Math.abs(5-n)*16)+'%' }"></i></span>
+                        <h2>{{ report.available ? t.limited : t.protected }}</h2>
+                        <p v-if="!report.available">{{ t.private }}</p>
+                        <div v-if="!report.available" class="row flex-wrap">
+                            <a class="btn primary" :href="action('share')"><Plus :size="17" /> {{ t.share }}</a>
+                            <button v-if="facets.some(k => f[k])" type="button" class="text-action" @click="reset">{{ t.reset }}</button>
+                        </div>
+                        <div v-if="alternatives.length" class="wider">
+                            <h3>{{ t.wider }}</h3>
+                            <button v-for="option in alternatives" :key="option.label" type="button" @click="visit(option.filters)">{{ option.label }} <ArrowRight :size="15" /></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <PayRanges v-if="report.available" :report :digits @inspect="inspectExperience" />
+        <PayList :report :rows :digits :axes :by :loading @inspect="row => detail = row" @axis="key => visit(f, key)" @filters="filterSheet = true" @reset="reset" />
+        <FilterSheet v-model:open="filterSheet" :filters="selected" @apply="next => visit(next)" />
+        <PackageDetail v-model:detail="detail" :digits @explore="filters => visit(filters, undefined, true)" />
+        <Sheet v-model:open="how" :title="t.numbers" :description="catalog.metrics[f.metric]">
+            <div class="stack">
+                <p>{{ t.howBody }}</p>
+                <p v-if="f.metric.startsWith('net')" class="sub">{{ t.netBody }}</p>
+                <dl>
+                    <template v-for="key in percentiles" :key>
+                        <div v-if="report[key] !== null" class="between stat-line">
+                            <dt>{{ key.toUpperCase() }} {{ key === 'p50' ? ' · ' + t.median : '' }}</dt>
+                            <dd class="num">{{ money(report[key], digits) }}</dd>
+                        </div>
+                    </template>
+                </dl>
+                <p class="sub">{{ f.include_outliers ? t.inclusive : t.normal }}</p>
+                <p v-if="report.period" class="sub">{{ month(report.period.from) }} – {{ month(report.period.to) }}</p>
+                <Link :href="path('method')" class="text-action justify-self-start">{{ t.how }} <ArrowRight /></Link>
+            </div>
+        </Sheet>
+    </PrismShell>
 </template>

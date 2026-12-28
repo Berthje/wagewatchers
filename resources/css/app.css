@@ -1,5 +1,8 @@
 @import 'tailwindcss' source(none);
 @import '@fontsource-variable/plus-jakarta-sans/index.css';
+@import './shell.css';
+@import './controls.css';
+@import './select.css';
 @source '../js';
 @source '../views';
 
@@ -10,16 +13,64 @@
 }
 
 :root {
-    color-scheme: light;
+    color-scheme: light dark;
+    --paper: light-dark(#fff, #121223);
+    --surface: light-dark(#fff, #201f37);
+    --wash: light-dark(#f7f8fe, #18182d);
+    --tint: light-dark(#f0eeff, #302b56);
+    --edge: light-dark(#e6e8f4, #33334d);
+    --line: light-dark(#d7daed, #4a4967);
+    --ink: light-dark(#171732, #f3f3ff);
+    --copy: light-dark(#40425f, #dad9f5);
+    --muted: light-dark(#5c607c, #b4b6d2);
+    --quiet: light-dark(#696b88, #a4a4c4);
+    --violet: light-dark(#5642df, #b4abff);
+    --active: light-dark(#604bfa, #9887ff);
+    --handle: light-dark(#d9d4ff, #514a80);
+    --warning: light-dark(#a12f44, #ff9aaf);
+    --gold: light-dark(#88460d, #ffbc7f);
+    --green: light-dark(#026758, #83dfcf);
+    --depth: 0 16px 52px -10px #14113729, 0 2px 6px #2117600a;
+    --gutter: clamp(20px, 5vw, 72px);
+    --air: radial-gradient(ellipse at 91% 76%, light-dark(#f2e7ff, #372455) 0, transparent 37%),
+        radial-gradient(ellipse at 54% 76%, light-dark(#e0e6ff, #27285b) 0, transparent 56%),
+        radial-gradient(ellipse at 5% 90%, light-dark(#edf6ff, #172644) 0, transparent 55%),
+        linear-gradient(124deg, light-dark(#fafbff, #17172a) 4%, light-dark(#f3f2ff, #1d1b3c) 93%);
+    color: var(--ink);
+    background-color: var(--paper);
     font-family: var(--font-sans);
-    color: var(--color-ink);
-    background-color: white;
+    font-weight: 525;
+    letter-spacing: -.015em;
     -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    scroll-padding-block: 18px;
 }
-
+:root[data-appearance=light] { color-scheme: light; }
+:root[data-appearance=dark] { color-scheme: dark; }
+body { margin: 0; min-width: 290px; }
 button, select, summary { cursor: pointer; }
-button:disabled { cursor: not-allowed; }
-:focus-visible { outline: 3px solid var(--color-prism); outline-offset: 4px; }
+button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
+button:disabled, .is-disabled { cursor: not-allowed; opacity: .63; }
+button, a { transition: color .16s, background-color .16s, border-color .16s, box-shadow .16s, transform .16s; }
+svg { flex-shrink: 0; }
+.lucide { stroke-width: 1.8; }
+:focus-visible { outline: 3px solid var(--active); outline-offset: 3px; }
+main:focus, h2[tabindex="-1"]:focus { outline: none; }
+::selection { color: #14142a; background: #d6ceff; }
+h1, h2, h3 { text-wrap: balance; line-height: 1.22; color: var(--ink); }
+h1 { font-weight: 750; font-size: clamp(32px, 3.2vw, 45px); letter-spacing: -.053em; }
+h2 { font-size: clamp(21px, 1.9vw, 24px); letter-spacing: -.043em; font-weight: 735; }
+h3 { font-size: 18px; letter-spacing: -.032em; font-weight: 710; }
+p { text-wrap: pretty; }
+strong, b { font-weight: 725; }
+.money, .number, .num { font-variant-numeric: tabular-nums; }
+.muted { color: var(--muted); }
+.sub { font-size: 14px; color: var(--muted); line-height: 1.62; }
+.overline { text-transform: uppercase; letter-spacing: .12em; font-size: 11px; color: var(--violet); font-weight: 790; }
+.row { display: flex; align-items: center; gap: 10px; }
+.between { display: flex; align-items: center; gap: 14px; justify-content: space-between; }
+.stack { display: grid; align-content: start; gap: 20px; }
+@media (max-width: 640px) { :root { --gutter: 19px; } }
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; scroll-behavior: auto !important; transition: none !important; }
 }

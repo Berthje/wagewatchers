@@ -6,6 +6,7 @@
     <meta name="referrer" content="no-referrer">
     <meta name="color-scheme" content="light dark">
     <link rel="icon" type="image/webp" href="/prism.webp">
+    <script src="/appearance.js"></script>
     @vite('resources/js/app.ts')
     @inertiaHead
 </head>

@@ -14,6 +14,8 @@ final class HandleInertiaRequests extends Middleware
         return [
             'locale' => app()->getLocale(),
             'preview' => (bool) config('app.preview'),
+            'site' => rtrim((string) config('app.url'), '/'),
+            'primary' => config('app.preview') ? config('app.primary_url') : '',
             'currentMonth' => now('Europe/Brussels')->format('Y-m'),
         ];
     }

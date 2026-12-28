@@ -38,6 +38,7 @@ services:
     environment:
       APP_URL: http://127.0.0.1:${WW_DEMO_PORT:-8175}
       WW_PREVIEW: 'true'
+      WW_PRIMARY_URL: http://127.0.0.1:${WW_PORT:-8174}
       DB_DATABASE: ww_demo
       CACHE_PREFIX: ww_demo_
       REDIS_PREFIX: ww_demo_
@@ -54,6 +55,28 @@ services:
       - ./public:/var/www/html/public:ro
     depends_on:
       - demo-php
+  e2e-php:
+    <<: *app
+    profiles: [e2e]
+    environment:
+      APP_URL: http://127.0.0.1:8176
+      DB_DATABASE: ww_e2e
+      WW_E2E: 'true'
+      CACHE_PREFIX: ww_e2e_
+      REDIS_PREFIX: ww_e2e_
+      SESSION_COOKIE: ww_e2e_session
+  e2e-proxy:
+    profiles: [e2e]
+    image: caddy:2-alpine
+    environment:
+      PHP_UPSTREAM: e2e-php
+    ports:
+      - "127.0.0.1:8176:80"
+    volumes:
+      - ./docker/Caddyfile.dev:/etc/caddy/Caddyfile:ro
+      - ./public:/var/www/html/public:ro
+    depends_on:
+      - e2e-php
   postgres:
     image: postgres:18-alpine
     environment:
