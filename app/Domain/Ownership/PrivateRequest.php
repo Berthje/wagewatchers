@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Domain\Ownership;
 
 use Closure;
@@ -42,6 +44,10 @@ final class PrivateRequest extends PreventRequestForgery
             return response()->json(['code' => 'invalid_request'], 400);
         }
 
+        if ($request->isMethod('HEAD')) {
+            return response()->noContent();
+        }
+
         if ($this->isReading($request)) {
             return null;
         }
@@ -62,6 +68,14 @@ final class PrivateRequest extends PreventRequestForgery
         if ($request->isJson() && (! json_validate($request->getContent(), 16)
             || ! str_starts_with(ltrim($request->getContent()), '{'))) {
             return response()->json(['code' => 'invalid_request'], 400);
+        }
+
+        $input = json_encode($request->input('input'));
+        if ($input === false) {
+            return response()->json(['code' => 'invalid_request'], 400);
+        }
+        if (preg_match('/(?:WW1|FB1)[\s-]*(?:[a-f0-9]{8}[\s-]*){12}/i', $input)) {
+            return response()->json(['code' => 'private_key_in_content'], 422);
         }
 
         return null;

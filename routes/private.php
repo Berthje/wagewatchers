@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 use App\Domain\Feedback\FeedbackController;
 use App\Domain\Ownership\DraftController;
 use App\Domain\Ownership\EntryController;
