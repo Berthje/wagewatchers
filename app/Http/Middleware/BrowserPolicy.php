@@ -1,0 +1,42 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Middleware;
+
+use Closure;
+use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\Response;
+
+final class BrowserPolicy
+{
+    public function handle(Request $request, Closure $next): Response
+    {
+        if (config('app.preview') && $request->is('api/*') && ! $request->is('api/session', 'api/preview', 'api/preferences')) {
+            return self::protect($request, response()->json(['code' => 'read_only_preview'], 403));
+        }
+
+        return self::protect($request, $next($request));
+    }
+
+    public static function protect(Request $request, Response $response): Response
+    {
+        $vite = app()->environment('local') && is_file(public_path('hot'));
+        $assets = $vite ? ' http://127.0.0.1:5173' : '';
+        $ws = $vite ? ' ws://127.0.0.1:5173' : '';
+        $headers = $response->headers;
+        $headers->set('Cache-Control', 'private, no-store');
+        $headers->set('Content-Language', app()->getLocale());
+        $headers->set('Referrer-Policy', 'no-referrer');
+        $headers->set('X-Content-Type-Options', 'nosniff');
+        $headers->set('X-Frame-Options', 'DENY');
+        $headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=()');
+        $headers->set('Content-Security-Policy', "default-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'; script-src 'self'$assets; style-src 'self' 'unsafe-inline'$assets; connect-src 'self'$assets$ws; font-src 'self'$assets; img-src 'self' data: blob:; worker-src 'self' blob:");
+        if (! $response->isSuccessful() || $request->getQueryString() || config('app.preview') ||
+            $request->is('api/*', 'manage', '*/manage', '*/feedback', '*/share', '*/compare', 'up')) {
+            $headers->set('X-Robots-Tag', 'noindex, nofollow');
+        }
+
+        return $response;
+    }
+}
