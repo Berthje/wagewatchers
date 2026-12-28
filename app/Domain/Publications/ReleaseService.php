@@ -91,6 +91,7 @@ final class ReleaseService
     {
         return $this->query($filters, null, static function (PublishedView $view, array $exact) use ($by, $axes): array {
             $report = $view->explore($exact);
+            $axes = $view->groupable($report, $axes);
             $rows = [];
             if ($report['available']) {
                 if ($by !== null) {
@@ -98,7 +99,7 @@ final class ReleaseService
                 } else {
                     $preferred = array_unique(['role', 'experience', 'family', 'region', 'sector', ...$axes]);
                     foreach ($preferred as $axis) {
-                        if (! in_array($axis, $axes, true) || empty($report['options'][$axis])) {
+                        if (! in_array($axis, $axes, true)) {
                             continue;
                         }
                         $groups = $view->browse($exact, $axis);
@@ -117,7 +118,7 @@ final class ReleaseService
                 }
             }
 
-            return compact('report', 'rows', 'by');
+            return compact('report', 'rows', 'by', 'axes');
         });
     }
 

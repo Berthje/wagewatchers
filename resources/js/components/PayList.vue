@@ -10,7 +10,7 @@ import Sheet from './Sheet.vue'
 
 const p = defineProps<{ report: Report, rows: Groups, axes: Facet[], by: Facet | null, digits: number, loading: boolean }>()
 const emit = defineEmits<{
-    axis: [key: Facet], filters: [], reset: [],
+    axis: [key?: Facet], filters: [], reset: [],
     inspect: [row: Summary & { filters: Filters, title: string }]
 }>()
 const { catalog, path, money, locale, t } = useUI({
@@ -29,6 +29,7 @@ const { catalog, path, money, locale, t } = useUI({
         'Jede Zeile zeigt künftig den Median, die mittleren 50 % und die Anzahl der Pakete in der Gruppe. Neue Vergleiche erscheinen montags.',
     ],
     unavailable: ['No public rows for this grouping yet. Try another grouping or remove a filter.', 'Nog geen rijen voor deze groepering. Kies een andere groep of verwijder een filter.', 'Aucune ligne publiable. Modifiez le regroupement ou retirez un filtre.', 'Keine öffentlichen Zeilen. Ändere die Gruppierung oder entferne einen Filter.'],
+    restore: ['Show available groups', 'Toon beschikbare groepen', 'Voir les groupes disponibles', 'Verfügbare Gruppen anzeigen'],
     clear: ['Clear search', 'Zoekopdracht wissen', 'Effacer', 'Suche löschen'],
     pair: ['Compare groups', 'Vergelijk groepen', 'Comparer les groupes', 'Gruppen vergleichen'],
     select: ['Select for comparison', 'Selecteren voor vergelijking', 'Sélectionner pour comparer', 'Für Vergleich auswählen'],
@@ -44,6 +45,7 @@ const selected = ref<string[]>([])
 const pair = ref(false)
 const f = computed(() => p.report.filters)
 const options = computed(() => Object.fromEntries(p.axes.map(key => [key, t.value[key]])))
+const canRegroup = computed(() => !!p.by && p.axes.length > 1 && p.axes.includes(p.by))
 const text = computed(() => p.by ? choices(catalog.value, f.value, p.by) : {selection:
     catalog.value.roles[f.value.role || '']?.label || catalog.value.families[f.value.family || ''] || t.value.everyone})
 const descriptor = computed(() => [
@@ -95,12 +97,12 @@ watch(() => [p.report.release, p.by, JSON.stringify(f.value)], () => {
             <button type="button" class="btn outline small" aria-haspopup="dialog" @click="emit('filters')"><SlidersHorizontal :size="16" />{{ t.filters }}</button>
         </div>
         <p v-if="report.available" class="sub">{{ t.note }}</p>
-        <div v-if="report.available && (canCompare || by)" class="list-tools">
+        <div v-if="report.available && (canCompare || canRegroup)" class="list-tools">
             <label v-if="canCompare" class="list-search">
                 <Search :size="18" />
                 <input v-model="filter" type="search" :placeholder="t.search" :aria-label="t.search" autocomplete="off" />
             </label>
-            <span v-if="by" class="row"><span>{{ t.group }}</span>
+            <span v-if="canRegroup && by" class="row"><span>{{ t.group }}</span>
                 <SelectBox compact :model-value="by" :label="t.group" :options @update:model-value="key => emit('axis',key as Facet)" />
             </span>
         </div>
@@ -144,6 +146,7 @@ watch(() => [p.report.release, p.by, JSON.stringify(f.value)], () => {
         <div v-else class="empty">
             <p>{{ filter ? t.none : report.available ? t.unavailable : t.later }}</p>
             <button v-if="filter" type="button" class="text-action" @click="filter = ''">{{ t.clear }}</button>
+            <button v-else-if="report.available && by" type="button" class="text-action" @click="emit('axis')">{{ t.restore }}</button>
             <button v-else-if="facets.some(k => f[k])" type="button" class="text-action" @click="emit('reset')">{{ t.reset }}</button>
         </div>
         <div class="method sub">

@@ -12,6 +12,27 @@ beforeEach(function () {
     $this->releases = app(ReleaseService::class);
 });
 
+it('offers only published breakdowns with a middle range in the salary list', function () {
+    Synthetic::employees(30, fn ($i) => [
+        'experience' => $i % 2 ? '3_5' : '6_10', 'age_years' => null,
+    ]);
+    $this->releases->publish();
+    $axes = ['experience', 'age_years', 'role'];
+    $listing = $this->releases->listing([], null, $axes);
+    expect($listing['report']['options']['experience'])->toHaveCount(2)
+        ->and($listing['axes'])->toBe(['role'])
+        ->and($listing['by'])->toBe('role')
+        ->and($listing['rows'])->toHaveKey('process_operator');
+    $requested = $this->releases->listing([], 'experience', $axes);
+    expect($requested['by'])->toBe('experience')
+        ->and($requested['rows'])->toBe([])
+        ->and($requested['axes'])->toBe(['role']);
+    $single = $this->releases->listing(['experience' => '3_5'], null, ['role', 'age_years']);
+    expect($single['axes'])->toBe([])
+        ->and($single['by'])->toBeNull()
+        ->and($single['rows'])->toHaveKey('selection');
+});
+
 it('matches only complete qualification pairs and keeps one salary vote per history', function () {
     Synthetic::employees(40, fn ($i) => [
         'experience' => '25_29', 'age' => '45_54', 'age_years' => 47, 'experience_years' => 25,

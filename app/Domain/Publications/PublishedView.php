@@ -31,6 +31,26 @@ final readonly class PublishedView
         ];
     }
 
+    /** The filters can offer median-only comparisons. Table rows also need a public middle range. */
+    public function groupable(array $report, array $axes): array
+    {
+        if (! $report['available']) {
+            return [];
+        }
+
+        $filters = $report['filters'];
+
+        return array_values(array_filter($axes, function (string $axis) use ($report, $filters): bool {
+            foreach ($report['options'][$axis] ?? [] as $value) {
+                if (isset($this->lookup($filters + [$axis => $value])['p25'])) {
+                    return true;
+                }
+            }
+
+            return false;
+        }));
+    }
+
     /** One unused catalogue field at a time, with the exact child selection. */
     public function browse(array $filters, string $by): array
     {

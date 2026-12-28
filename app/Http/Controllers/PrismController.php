@@ -32,7 +32,6 @@ final class PrismController
 
         return $this->page('Explore', $listing + [
             'fx' => static fn () => ExchangeRates::display(),
-            'axes' => $axes,
         ]);
     }
 

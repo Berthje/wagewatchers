@@ -93,6 +93,20 @@ test('sorts, searches and compares groups, then opens their breakdown', async ({
     await expect(page).toHaveURL(/by=age/)
     await expect(page.locator('.comparison-line')).toHaveCount(0)
 })
+test('a saved link to an empty grouping keeps its filters and offers only populated list choices', async ({page}) => {
+    await go(page,'/en/explore?country=BE&role=process_operator&by=study',true)
+    const list = page.locator('#packages')
+    await expect(list.locator('tbody tr')).toHaveCount(0)
+    await list.getByRole('button',{name:'Show available groups'}).click()
+    await expect(page).not.toHaveURL(/by=study/)
+    await expect(page).toHaveURL(/role=process_operator/)
+    await expect(list.locator('tbody tr').first()).toBeVisible()
+    await list.getByRole('combobox',{name:'Group by'}).click()
+    await expect(page.getByRole('option',{name:'Age',exact:true})).toBeVisible()
+    await expect(page.getByRole('option',{name:'Field of study',exact:true})).toHaveCount(0)
+    await page.keyboard.press('Escape')
+})
+
 test('converts only rounded results when a fixing is available', async ({page}) => {
     await go(page,'/en/explore',true)
     const before = page.url()
