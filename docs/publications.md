@@ -39,8 +39,10 @@ type Exploration = Summary & {
 type Wrapped = Exploration & {
   year: number, years: number[], previous: Summary | null, change_percent: number | null,
   by_age: Record<string, Summary>, by_education: Record<string, Summary>,
-  by_work_mode: Record<string, Summary>, tracks: Record<string, Summary & { metric: string }>,
-  submission_band: Sample | null, countries: Record<string, Summary>,
+  by_work_mode: Record<string, Summary>,
+  work_pairs: { family: string, experience: string, hours_band: string, onsite: Summary, remote: Summary }[],
+  tracks: Record<string, Summary & { metric: string, previous: Summary | null, change_percent: number | null }>,
+  submission_band: Sample | null, map_submission_band: Sample | null, countries: Record<string, Summary>,
   locations: { country: string, kind: 'region' | 'city', code: string, sample: Sample, p50: number }[]
 }
 type Browse = Record<string, Summary & { filters: Filters, release: string }>
@@ -52,7 +54,9 @@ type Browse = Record<string, Summary & { filters: Filters, release: string }>
 - Call `->browse($filters, $by = 'role')` to get `Browse` for one unused categorical filter. Choose from `role`, `family`, `region`, `experience`, `sector`, `hours_band`, `work_mode`, `seniority`, `age`, `status`, `education` or `company_size`. Each row is a detailed approved child of that selection. Follow its `filters` for a link or drawer. Display only rows whose `release` matches the headline. Choosing an already selected facet, or family when a role is selected, yields no rows.
 - `benefits` gives adoption in percentage points from 0 to 100. `benefit_samples` describes the known yes/no denominator for each published rate. Missing codes mean unavailable. Never coerce these to zero.
 - For Wrapped, `countries` and `locations` cover approved countries for the same edition, track, metric, outlier choice and otherwise unfiltered scope. The headline, breakdowns, `previous` and `submission_band` are for the selected country. `submission_band` counts first manual contributions in that period for the country and track, independent of pay eligibility. `sample` counts eligible series for this pay measure. City and regional rows must never be added together. Use the catalogue for translated labels. `change_percent` is an approximate percentage from comparable, rounded published medians. `years` lists approved editions for these exact choices.
-- Wrapped `tracks` shows separately approved measures for the chosen country, year and outlier policy. Always display each item's own `metric` and unit. Employee annual gross, a contractor day rate and a student's hourly pay cannot be combined. `by_work_mode` describes the selected cross-section. Differences may reflect composition. No remote-work premium is estimated.
+- `map_submission_band` is independently approved from the union of first contributors across countries with published national values for this edition, measure, track and outlier policy. It is never reconstructed from bands. If unavailable, `submission_band` must be labelled with its specific country. For first contributions, `observations.is_initial` preserves the distinction between an original entry and a later update even if the original observation is removed.
+- Wrapped `tracks` shows separately approved measures for the chosen country, year and outlier policy. Always display each item's own `metric` and unit. Its `previous` and `change_percent` use the same basis as that item. Employee annual gross, a contractor day rate and a student's hourly pay cannot be combined.
+- `by_work_mode` describes the selected cross-section. Only `work_pairs` supports a side-by-side remote and on-site comparison. Both rows must independently publish quartiles for the same country, employee measure, job family, experience and hours band. An empty set carries no evidence of a pay difference. No causal effect is estimated.
 - When `available` is false, pay fields and sample are null. No size, rejection reason or unapproved cell list is returned. Display the selection unchanged and offer only explicit approved alternatives. An empty deployment contains no earnings.
 
 ## What goes into a release

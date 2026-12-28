@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Domain\Currency\ExchangeRates;
 use App\Domain\Entries\Catalog;
 use App\Domain\Publications\ReleasePolicy;
 use App\Domain\Publications\ReleaseService;
@@ -35,6 +36,7 @@ final class PrismController
 
         return $this->page('Explore', [
             'report' => $report,
+            'fx' => static fn () => ExchangeRates::display(),
             'by' => $by,
             'axes' => $axes,
             'rows' => function () use ($service, $filters, $report, $by) {
@@ -59,7 +61,7 @@ final class PrismController
 
     public function wrapped(Request $request, string $locale, int $year): Response
     {
-        abort_unless($year >= 2000 && $year <= $this->edition(), 404);
+        abort_unless($year >= 2000 && $year <= ReleasePolicy::latestEdition(), 404);
         $filters = Comparison::filters($request->query(), true);
 
         $report = app(ReleaseService::class)->wrapped($year, $filters);
@@ -100,14 +102,7 @@ final class PrismController
         return Inertia::render($name, $props + [
             'catalog' => static fn () => Catalog::options(),
             'trackMetrics' => static fn () => ReleasePolicy::METRICS,
-            'edition' => $this->edition(),
+            'edition' => ReleasePolicy::latestEdition(),
         ]);
-    }
-
-    private function edition(): int
-    {
-        $today = now('Europe/Brussels');
-
-        return $today->year - (int) ($today->format('m-d') < '12-15');
     }
 }

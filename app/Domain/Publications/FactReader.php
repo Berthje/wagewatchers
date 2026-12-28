@@ -24,7 +24,7 @@ final class FactReader
     public function __construct(private readonly CarbonImmutable $asOf, private readonly string $source)
     {
         $local = $asOf->setTimezone('Europe/Brussels');
-        $this->lastEdition = $local->year - (int) ($local->format('m-d') < '12-15');
+        $this->lastEdition = ReleasePolicy::latestEdition($local);
         $this->calendar = [
             'from' => $local->startOfMonth()->subMonths(11)->format('Y-m'),
             'to' => $local->format('Y-m'),

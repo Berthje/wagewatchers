@@ -12,8 +12,10 @@
     "require": {
         "php": "^8.5",
         "ext-bcmath": "*",
+        "ext-gd": "*",
         "ext-intl": "*",
         "ext-pdo_pgsql": "*",
+        "ext-xmlreader": "*",
         "brick/math": "^0.14 || ^0.15 || ^0.16 || ^0.17",
         "inertiajs/inertia-laravel": "^3.0",
         "laravel/framework": "^13.17",

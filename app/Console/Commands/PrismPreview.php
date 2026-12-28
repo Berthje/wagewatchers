@@ -6,6 +6,7 @@ namespace App\Console\Commands;
 
 use App\Domain\Entries\Catalog;
 use App\Domain\Entries\EntryService;
+use App\Domain\Publications\ReleasePolicy;
 use App\Domain\Publications\ReleaseService;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
@@ -30,8 +31,7 @@ final class PrismPreview extends Command
             return self::FAILURE;
         }
         if (DB::table('observations')->doesntExist()) {
-            $local = now('Europe/Brussels');
-            $year = $local->year - (int) ($local->format('m-d') < '12-15');
+            $year = ReleasePolicy::latestEdition();
             try {
                 DB::transaction(function () use ($year, $entries) {
                     DB::statement('SELECT pg_advisory_xact_lock(817510)');

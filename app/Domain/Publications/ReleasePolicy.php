@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Domain\Publications;
 
+use Carbon\CarbonInterface;
+
 /** Every channel uses this one release policy, including the annual edition. */
 final class ReleasePolicy
 {
@@ -18,6 +20,13 @@ final class ReleasePolicy
     public const int CITY = 50;
 
     public const int PEERS = 30;
+
+    public static function latestEdition(?CarbonInterface $asOf = null): int
+    {
+        $local = ($asOf ?? now())->toImmutable()->setTimezone('Europe/Brussels');
+
+        return $local->year - (int) ($local->format('m-d') < '12-15');
+    }
 
     public const array METRICS = [
         'employee' => [

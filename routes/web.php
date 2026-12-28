@@ -1,6 +1,7 @@
 <?php
 
 use App\Domain\Ownership\PrivateRequest;
+use App\Http\Controllers\EditionCardController;
 use App\Http\Controllers\LanguageController;
 use App\Http\Controllers\PrismController;
 use App\Http\Middleware\HandleInertiaRequests;
@@ -13,6 +14,8 @@ Route::post('api/preferences', [LanguageController::class, 'preferences'])->midd
 Route::post('api/peers', [PrismController::class, 'peers'])->middleware([PrivateRequest::class, 'throttle:90,1']);
 
 Route::get('/', [LanguageController::class, 'choose']);
+Route::get('{locale}/wrapped/{year}/card.png', EditionCardController::class)
+    ->whereIn('locale', Language::SUPPORTED)->where('year', '20\d\d');
 Route::get('wrapped/{year}', [LanguageController::class, 'choose'])->where('year', '20\d\d');
 Route::get('{section}', [LanguageController::class, 'choose'])->whereIn('section', ['explore', 'share', 'compare', 'donate', 'method', 'feedback']);
 
