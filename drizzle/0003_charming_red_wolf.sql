@@ -1,1 +1,0 @@
-ALTER TABLE "SalaryEntry" DROP COLUMN "mobility";

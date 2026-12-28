@@ -1,0 +1,15 @@
+vocabulary,declared_values
+reportType,BUG / FEATURE / IMPROVEMENT
+reportStatus,TODO / IN_PROGRESS / DONE / CANCELLED
+priority,LOW / MEDIUM / HIGH / CRITICAL
+reviewStatus,APPROVED / PENDING / REJECTED / NEEDS_REVIEW
+workerType,whiteCollar / blueCollar / freelancer / intern / phdResearcher
+salaryBasis,gross / net / both
+contractType,permanent / fixedTerm / interim / internship / freelance
+carFuelType,electric / hybrid / fuel
+carCardScope,belgium / benelux / europe
+locationGranularity,country / province / city
+commuteUnit,km / minutes
+benefitCategory,cash / equity / insurance / mobility / timeOff / retirement / other
+benefitValueType,boolean / amount / percent / enum / text
+degreeLevel,bachelor / master / phd / professional / associate
