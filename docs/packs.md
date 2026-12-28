@@ -100,9 +100,11 @@ The private `breakdown` lists annual employer-funded `components`, `unpriced` an
 | `employer_bike` | `annual_amount` | Additional annual employer top-up outside any other budget or cash exchange. |
 | `home_office`, `commute`, `expenses` | `monthly_amount` | Reimbursement context only. Excluded from TC and never subtracted automatically from net. |
 
+Count each awarded benefit once. In particular, keep the same employer match, option gain or discount out of other equity and local savings-plan lines. A new combination of share benefits requires the contributor to confirm the package again.
+
 All values use the work currency. Each [country definition](markets.md) can supply additional local cash, employer-funded, mobility and context fields. Label translations and help describe what to exclude from base. Multipliers and eligibility come from typed definitions. A new pay period requires a fresh confirmation of completeness. At a year boundary the form clears the prior year’s one-off payments, budget allocations and stock values on the new period only.
 
-The car and bike count only in the mobility-inclusive scenario. Car energy choices are `electric`, `hybrid`, `petrol`, `diesel` and `other`. Card choices are `none`, `domestic`, `benelux` and `europe`. No identifying vehicle information is collected.
+The car and bike count only in the mobility-inclusive scenario. A cash car allowance in the UK or a cash payment for giving up parking in Liechtenstein contributes to annual gross cash. It enters the package once and drops out of the comparison without mobility. Car energy choices are `electric`, `hybrid`, `petrol`, `diesel` and `other`. Card choices are `none`, `domestic`, `benelux` and `europe`. No identifying vehicle information is collected.
 
 ### Belgian additions
 
@@ -112,7 +114,7 @@ The car and bike count only in the mobility-inclusive scenario. Car energy choic
 | `eco_vouchers` | `annual_amount` is the actual annual employer-funded award. |
 | `mobility_budget` | `annual_budget` is a control total. Specify all three annual dispositions, including explicit zeros. `pillar_1` is car and card cost, `pillar_2` is delivered travel or housing and `pillar_3` is the gross balance assigned to cash. Their sum must equal the control total to enter TC. This line counts only in the mobility-inclusive scenario. |
 
-A positive first pillar already covers the car. A separate company-car answer can still record availability. It has no second value. Conflicting car values or an explicit absence alongside a positive first pillar leave TC unpriced. Net mobility money inside a bank transfer still belongs in the receipt at its actual net amount.
+A positive first pillar already covers the car. A separate company-car answer can still record availability. It has no second value. Conflicting car values or an explicit absence alongside a positive first pillar leave TC unpriced. Only the third pillar of a fully reconciled budget contributes to gross cash. Its value is already in the budget. Net mobility money inside a bank transfer still belongs in the receipt at its actual net amount.
 
 ### Dutch additions
 

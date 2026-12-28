@@ -30,8 +30,9 @@ final class ReleaseCompiler
 
     private array $benefitRows = [];
 
-    /** Only single-valued categories can be narrowed. Each omitted series
-     * is excluded again when its category is selected, including implicitly.
+    /**
+     * A sub-selection can only use members admitted to its parent. Retain the
+     * value as well as the field because a person can hold multiple degrees.
      * These sets never enter the stored projection.
      */
     private array $omitted = [];
@@ -64,10 +65,11 @@ final class ReleaseCompiler
                 $this->geography($scope);
             }
         }
-        foreach ([['experience'], ['sector'], ['region'], ['family'], ['hours_band']] as $fields) {
+        foreach (['experience', 'experience_years', 'sector', 'region', 'family', 'hours_band',
+            'age', 'age_years', 'education', 'study', 'province'] as $field) {
             foreach ($scopes as $scope) {
                 if ($scope->year === 0 && ! $scope->inclusive) {
-                    $this->group($scope, $fields);
+                    $this->group($scope, [$field]);
                 }
             }
         }
@@ -238,15 +240,25 @@ final class ReleaseCompiler
 
     private function publish(PayScope $scope, array $facets, array $rows): ?int
     {
-        foreach ($this->omitted[$scope->key] ?? [] as $field => $ids) {
+        foreach ($this->omitted[$scope->key] ?? [] as $field => $exclusions) {
+            if (isset($facets[$field])) {
+                $rows = array_diff_key($rows, $exclusions[$facets[$field]] ?? []);
+
+                continue;
+            }
             $implied = match ($field) {
                 'region' => isset($facets['city']) || isset($facets['province']),
+                'province' => isset($facets['city']),
                 'experience' => isset($facets['experience_years']),
+                'age' => isset($facets['age_years']),
                 'family' => isset($facets['role']),
                 default => false,
             };
-            if (isset($facets[$field]) || $implied) {
-                $rows = array_diff_key($rows, $ids);
+            if ($implied) {
+                // Implicit parent dimensions are all single-valued.
+                foreach ($exclusions as $ids) {
+                    $rows = array_diff_key($rows, $ids);
+                }
             }
         }
         if (count($rows) < ReleasePolicy::MINIMUM || (isset($facets['city']) && count($rows) < ReleasePolicy::CITY)) {
@@ -265,7 +277,10 @@ final class ReleaseCompiler
         // launch. Reuse the exact summary instead of re-fitting a cut.
         $coverage = match (true) {
             $facets === [] => 'headline',
-            count($facets) === 1 && in_array(array_key_first($facets), ['role', 'region', 'experience', 'sector', 'family'], true) => 'category',
+            count($facets) === 1 && in_array(array_key_first($facets), [
+                'role', 'region', 'experience', 'sector', 'family', 'experience_years',
+                'age', 'age_years', 'education', 'study', 'province',
+            ], true) => 'category',
             default => 'full',
         };
         $signature = $coverage.hash('sha256', implode('|', array_keys($rows)));
@@ -297,8 +312,7 @@ final class ReleaseCompiler
 
         if (isset($this->narrowed[$index])) {
             $field = array_key_first($facets);
-            $this->omitted[$scope->key][$field] ??= [];
-            $this->omitted[$scope->key][$field] += $this->narrowed[$index];
+            $this->omitted[$scope->key][$field][$facets[$field]] = $this->narrowed[$index];
         }
         $this->cells[$scope->key][$key] = $index;
         if ($scope->year !== 0) {

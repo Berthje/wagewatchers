@@ -99,6 +99,45 @@ it('accepts a range without fabricating a precise number or completing an unpric
         ->and($example['metrics']['gross_year'])->toBe('48000.00');
 });
 
+it('separates mobility from gross cash and the net deposit across markets', function (
+    string $country, string $component, string $amount, string $cash, string $total,
+) {
+    $entry = (new EntryService)->preview([
+        'country' => $country, 'region' => 'country_only', 'city' => null,
+        'period' => 'year', 'gross' => '50000', 'package_complete' => true,
+        'benefits' => [$component => ['present' => true, 'annual_amount' => $amount]],
+    ] + Example::EMPLOYEE + Example::DEPOSIT);
+
+    expect($entry['metrics']['gross_year'])->toBe('50000.00')
+        ->and($entry['metrics']['net_month'])->toBe('2700.00')
+        ->and($entry['breakdown']['gross_cash_year'])->toBe($cash)
+        ->and($entry['metrics']['tc_year'])->toBe($total)
+        ->and($entry['metrics']['tc_without_mobility_year'])->toBe('50000.00');
+})->with([
+    'UK car allowance' => ['GB', 'car_allowance', '4000', '54000.00', '54000.00'],
+    'Liechtenstein parking waiver' => ['LI', 'parking_waiver', '450', '50450.00', '50450.00'],
+    'Swiss travelcard' => ['CH', 'travelcard', '2000', '50000.00', '52000.00'],
+    'German employer bike' => ['DE', 'employer_bike', '640.40', '50000.00', '50640.40'],
+]);
+
+it('keeps distinct stock and savings awards of equal value without treating them as cash', function () {
+    $entry = (new EntryService)->preview([
+        'country' => 'FR', 'region' => 'country_only', 'city' => null, 'package_complete' => true,
+        'benefits' => [
+            'savings_plan' => ['present' => true, 'annual_amount' => '500'],
+            'share_purchase' => ['present' => true, 'annual_amount' => '500'],
+            'equity' => ['present' => true, 'annual_amount' => '500'],
+            'stock_options' => ['present' => true, 'annual_amount' => '500'],
+            'future_equity' => ['present' => true, 'grant' => '2000'],
+        ],
+    ] + Example::EMPLOYEE);
+
+    expect($entry['metrics']['tc_year'])->toBe('50000.00')
+        ->and($entry['metrics']['tc_without_mobility_year'])->toBe('50000.00')
+        ->and($entry['breakdown']['gross_cash_year'])->toBe('48000.00')
+        ->and($entry['breakdown']['excluded'])->toBe(['future_equity']);
+});
+
 it('does not accept inconsistent profile details, currency transitions or invalid geography', function (array $invalid) {
     expect(fn () => (new EntryService)->preview($invalid + Example::EMPLOYEE))->toThrow(ValidationException::class);
 })->with([

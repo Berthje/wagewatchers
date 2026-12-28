@@ -44,11 +44,20 @@ final class PackageValuation
             }
 
             $result->breakdown['components'][$code] = Calculation::money($value);
-            if ($category === 'cash' || $operation === 'ikb') {
-                $cash = $cash?->plus($operation === 'ikb' ? $line['cash'] : $value);
+            // Cash is a breakdown of the package. Only take a budget's cash
+            // portion after the entire split has reconciled above.
+            $cashPart = match ($operation) {
+                'ikb' => $line['cash'],
+                'pillars' => $line['pillar_3'],
+                default => $category === 'cash' ? $value : null,
+            };
+            if ($cashPart !== null) {
+                $cash = $cash?->plus($cashPart);
             }
 
-            if ($category === 'mobility') {
+            // The UK car allowance and Liechtenstein parking payment are
+            // gross cash, and also drop out when comparing without mobility.
+            if ($category === 'mobility' || in_array($code, ['car_allowance', 'parking_waiver'], true)) {
                 $mobility = $mobility->plus($value);
             } else {
                 $withoutMobility = $withoutMobility?->plus($value);

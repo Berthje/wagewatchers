@@ -53,7 +53,7 @@ final class ReportedFacets
         'security_specialist' => ['cybersecurity specialist', 'cyber security specialist', 'cyber security engineer', 'cybersecurity engineer', 'information security analyst', 'it security engineer'],
         'it_support' => ['it support engineer', 'it support specialist', 'it helpdesk', 'it service desk', 'ict support', 'helpdeskmedewerker', 'servicedeskmedewerker'],
         'it_consultant' => ['ict consultant', 'technology consultant', 'technical it consultant', 'sap consultant', 'erp consultant', 'software consultant', 'consultant informatique'],
-        'software_tester' => ['software qa engineer', 'software test engineer', 'software quality assurance engineer', 'software test automation engineer', 'software test analyst', 'testeur logiciel'],
+        'software_tester' => ['software qa engineer', 'software test engineer', 'software quality assurance engineer', 'software test analyst', 'testeur logiciel'],
         'architect_it' => ['software architect', 'it solution architect', 'it solutions architect', 'enterprise it architect', 'cloud architect', 'architecte logiciel'],
         'engineering_manager' => ['software engineering manager', 'software development manager', 'head of software engineering'],
         'project_engineer' => ['project engineer', 'projectingenieur', 'project ingenieur', 'ingénieur de projet', 'ingénieur projet', 'projektingenieur'],
@@ -168,11 +168,14 @@ final class ReportedFacets
     {
         // Only a whole, recognised title can match. Do not retain or infer
         // seniority, years of experience, employer or a second bundled role.
-        $title = str_replace(['-', '_'], ' ', $title);
+        $title = trim(preg_replace('/\s+/', ' ', str_replace(['-', '_'], ' ', $title)));
+        // Accept an explicit seniority prefix and a controlled technology qualifier only.
         $title = preg_replace('/\A(?:jr\.?|sr\.?|junior|medior|senior|mid level|mid|lead|principal|staff) /', '', $title, 1);
+        $title = preg_replace('/ (?:\((?:jr\.?|sr\.?|junior|medior|senior)\)|junior|medior|senior)\z/', '', $title, 1);
+        $title = preg_replace('/\A(software (?:developer|engineer)|web developer|developer) \((java|python|php|c\+\+|c#|\.net|full ?stack|back ?end|front ?end|embedded)\)\z/', '$2 $1', $title);
         if (in_array($title, ['', 'other', 'manager', 'director', 'architect', 'designer', 'controller', 'student',
             'qa', 'qc', 'qa engineer', 'monteur', 'engineer', 'technician', 'developer', 'executive', 'analyst',
-            'field engineer', 'service engineer', 'support engineer', 'technical manager', 'développeur', 'ontwikkelaar', 'entwicklerin', 'enterprise architect', 'solution architect', 'promotion', 'conseil'], true)) {
+            'field engineer', 'service engineer', 'support engineer', 'technical manager', 'développeur', 'ontwikkelaar', 'entwicklerin', 'enterprise architect', 'solution architect', 'security consultant', 'security manager', 'promotion', 'conseil'], true)) {
             return null;
         }
 
@@ -180,7 +183,7 @@ final class ReportedFacets
         if ($titles === null) {
             $titles = [];
             foreach (Roles::all() as $key => [, $labels, $aliases]) {
-                foreach ([$key, ...$labels, ...(self::TITLES[$key] ?? []), ...(str_starts_with($key, 'esco_') ? $aliases : [])] as $alias) {
+                foreach ([$key, ...$labels, ...(self::TITLES[$key] ?? []), ...(Roles::EQUIVALENTS[$key] ?? []), ...(str_starts_with($key, 'esco_') ? $aliases : [])] as $alias) {
                     $name = str_replace(['-', '_'], ' ', self::label($alias));
                     if (str_starts_with($key, 'esco_') && isset($titles[$name]) && ! str_starts_with(array_key_first($titles[$name]), 'esco_')) {
                         continue;
@@ -207,7 +210,7 @@ final class ReportedFacets
         // A stack or platform must qualify an explicit development occupation.
         // A second qualifier is allowed only as a stack/platform pair.
         $stack = '(?:full ?stack|back ?end|front ?end)';
-        $platform = '(?:java|python|php|javascript|typescript|react(?:\.?js)?|angular(?:js)?|node\.?js|vue\.?js|c#|c\+\+|(?:asp)?\.net(?: core)?|dot ?net|ios|android)';
+        $platform = '(?:java|python|php|javascript|typescript|react(?:\.?js)?|angular(?:js)?|node\.?js|vue\.?js|c#|c\+\+|(?:asp)?\.net(?: core)?|dot ?net|ios|android|kotlin|golang|ruby|swift|scala|react native|flutter|embedded)';
         $specialty = "(?:$stack(?: $platform)?|$platform(?: $stack)?)";
 
         return preg_match('/\A'.$specialty.' (?:software )?(?:developer|engineer|ontwikkelaar|entwickler|entwicklerin)\z/', $title) === 1

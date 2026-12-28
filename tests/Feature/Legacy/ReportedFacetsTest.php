@@ -125,6 +125,30 @@ it('distinguishes specialised roles and their families across all four catalogue
     }
 });
 
+it('uses controlled occupational titles without inferring an industry from a search suggestion', function () {
+    foreach (Roles::EQUIVALENTS as $code => $terms) {
+        expect(Roles::ALL)->toHaveKey($code);
+        foreach ($terms as $term) {
+            expect(ReportedFacets::map(['jobTitle' => $term], 'BE')['role'] ?? null)->toBe($code, $term);
+        }
+    }
+    foreach ([
+        'Senior software developer (.NET)' => 'software_engineer',
+        'ML engineer' => 'machine_learning_engineer',
+        'Team Lead IT' => 'team_leader',
+        'Dossierbeheerder' => 'case_administrator',
+        'Dossierbeheerder accountancy' => 'accountant',
+        'QA Automation Engineer' => 'test_automation_engineer',
+        'Product Designer' => 'product_designer',
+        'Product Owner' => 'product_manager',
+    ] as $title => $expected) {
+        expect(ReportedFacets::map(['jobTitle' => $title], 'NL')['role'] ?? null)->toBe($expected, $title);
+    }
+    foreach (['Manager (private only)', 'Team lead and lawyer', 'Software developer (.NET) at Example'] as $title) {
+        expect(ReportedFacets::map(['jobTitle' => $title], 'BE'))->toBe([]);
+    }
+});
+
 it('omits ambiguous occupations, multiple jobs, company details and generic search terms', function () {
     foreach ([
         'manager', 'Senior manager', 'Director', 'QA', 'QC', 'QA Engineer', 'Senior QA tester', 'developer',

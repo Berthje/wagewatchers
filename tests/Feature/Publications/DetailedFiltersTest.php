@@ -97,3 +97,37 @@ it('keeps every narrower result inside its published parent after privacy exclus
         ->and($this->releases->explore($flanders + ['role' => 'production_worker'])['available'])->toBeFalse()
         ->and($this->releases->explore($flanders + ['role' => 'process_operator'])['available'])->toBeTrue();
 });
+
+it('protects a small exact-year complement without losing a safe comparison or a second degree', function () {
+    Synthetic::employees(100, fn ($i) => [
+        'role' => $i < 70 ? 'process_operator' : 'production_worker',
+        'experience' => '25_29', 'age' => '45_54', 'age_years' => 47,
+        'experience_years' => $i < 95 ? 25 : 26,
+        'education' => $i < 95 ? 'bachelor' : 'master',
+        'study' => $i < 95 ? 'computing' : 'business',
+        'additional_degrees' => $i >= 70 && $i < 95 ? [['education' => 'master', 'study' => 'business']] : [],
+    ]);
+    $this->releases->publish();
+    $exact = ['experience_years' => 'y25'];
+    $bachelor = ['education' => 'bachelor'];
+    $master = ['education' => 'master', 'study' => 'business'];
+    $other = ['role' => 'production_worker'];
+    expect($this->releases->explore($exact)['sample'])->toBe('50–99')
+        ->and($this->releases->explore($exact + $other)['available'])->toBeFalse()
+        ->and($this->releases->explore(['experience_years' => 'y26'])['available'])->toBeFalse()
+        ->and($this->releases->explore($bachelor)['sample'])->toBe('50–99')
+        ->and($this->releases->explore($bachelor + $other)['available'])->toBeFalse()
+        ->and($this->releases->explore($master + $other)['sample'])->toBe('20–49')
+        ->and($this->releases->explore($master + $exact)['available'])->toBeFalse();
+});
+
+it('does not release an exact year after most of its members have to be protected', function () {
+    Synthetic::employees(80, fn ($i) => [
+        'role' => $i < 30 ? 'process_operator' : 'production_worker',
+        'experience' => '25_29', 'experience_years' => $i === 79 ? 26 : 25,
+        'age' => '45_54', 'age_years' => 47,
+    ]);
+    $this->releases->publish();
+    expect($this->releases->explore(['experience_years' => 'y25'])['available'])->toBeFalse()
+        ->and($this->releases->explore(['experience' => '25_29'])['sample'])->toBe('50–99');
+});

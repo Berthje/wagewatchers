@@ -179,10 +179,10 @@ final class MarketPack
         }
         if ($country !== 'BE') {
             $benefits['company_car']['help'] = [
-                'Use the employer’s monthly cost for private use after your own contribution. Leave blank if you only know the taxable value.',
-                'Gebruik de maandelijkse werkgeverskosten voor privégebruik na je eigen bijdrage. Laat leeg als je enkel de belastbare waarde kent.',
-                'Indiquez le coût mensuel de l’usage privé pour l’employeur, après votre participation. Laissez vide si vous ne connaissez que la valeur imposable.',
-                'Gib die monatlichen Kosten des Arbeitgebers für Privatnutzung nach deinem Eigenanteil an. Lass den Betrag leer, wenn du nur den steuerlichen Wert kennst.',
+                'Use the monthly cost of private use. Deduct your own payments and any salary sacrifice already in base pay. Leave blank if you only know the taxable value.',
+                'Trek van de maandkosten voor privégebruik je eigen bijdrage en het ingeruilde loon dat al in je basisloon zit af. Laat leeg als je enkel de belastbare waarde kent.',
+                'Déduisez du coût mensuel de l’usage privé vos versements et le salaire converti déjà inclus dans le brut. Laissez vide si vous ne connaissez que la valeur imposable.',
+                'Gib die Monatskosten für Privatnutzung nach Abzug deines Eigenanteils an. Dazu zählt auch im Grundgehalt erfasster Gehaltsverzicht. Lass das Feld leer, wenn du nur den Steuerwert kennst.',
             ][$locale];
         }
         // Display a period-independent caption for a backdated entry.
@@ -201,22 +201,22 @@ final class MarketPack
 
     private const array EXPLAIN = [
         'equity' => [
-            'Add up the market value of shares you received when they vested in the selected year, less anything you paid. Leave later price changes out.',
-            'Tel de marktwaarde bij verwerving in het gekozen jaar op en trek je eigen bijdrage af. Laat latere koerswijzigingen weg.',
-            'Additionnez la valeur de marché à l’acquisition durant l’année choisie, moins votre apport. Ignorez les variations de cours ultérieures.',
-            'Addiere den Marktwert bei Übertragung in diesem Jahr abzüglich deines Eigenanteils. Spätere Kursänderungen bleiben außen vor.',
+            'For direct share awards and RSUs, use the market value at vesting before tax, less your contribution. Enter options and share purchases separately.',
+            'Gebruik voor rechtstreeks toegekende aandelen en RSU’s de marktwaarde bij verwerving vóór belasting, min je eigen bijdrage. Vul opties en aandelenaankopen apart in.',
+            'Pour les actions attribuées directement et les RSU, indiquez la valeur de marché à l’acquisition définitive avant impôt, moins votre apport. Déclarez séparément les options et les achats d’actions.',
+            'Nutze für direkt zugeteilte Aktien und RSUs den Marktwert bei Übertragung vor Steuern abzüglich deines Eigenanteils. Erfasse Optionen und Aktienkäufe getrennt.',
         ],
         'stock_options' => [
-            'Use the share price at exercise minus your strike price, multiplied by options exercised. Keep outstanding awards separate.',
-            'Vermenigvuldig het verschil tussen de beurskoers bij uitoefening en de uitoefenprijs met het aantal uitgeoefende opties. Noteer openstaande opties apart.',
-            'Multipliez le cours à la levée moins le prix d’exercice par le nombre d’options levées. Séparez les options en attente.',
-            'Rechne mit dem Kurs bei Ausübung abzüglich des Ausübungspreises, multipliziert mit den ausgeübten Optionen. Erfasse offene Zusagen separat.',
+            'For each exercise, multiply the gain per share (market price less strike price) by the number exercised. Add the gains and count the shares only here.',
+            'Vermenigvuldig bij elke uitoefening de winst per aandeel (koers min uitoefenprijs) met het aantal uitgeoefende opties. Tel de winsten op en tel de aandelen alleen hier mee.',
+            'À chaque levée, multipliez le gain par action (cours moins prix d’exercice) par le nombre d’options levées. Additionnez les gains et comptez les actions uniquement ici.',
+            'Multipliziere bei jeder Ausübung den Gewinn je Aktie (Kurs minus Ausübungspreis) mit der Anzahl ausgeübter Optionen. Addiere die Gewinne und zähle die Aktien nur hier.',
         ],
         'share_purchase' => [
-            'Enter only what your employer added to your share purchases. Leave out your own savings and anything already counted under shares.',
-            'Vul alleen de werkgeversbijdrage in. Laat je eigen inleg en eerder vermelde aandelen buiten beschouwing.',
-            'Indiquez uniquement la part employeur. Excluez votre épargne et les montants déjà comptés dans les actions.',
-            'Gib nur den Arbeitgeberanteil an. Lass eigene Ersparnisse und bereits erfasste Aktien weg.',
+            'Enter only the employer discount or match. Exclude your savings and any contribution already listed under a savings plan or bonus.',
+            'Vul alleen de korting of bijdrage van je werkgever in. Laat je eigen inleg en bedragen die al bij een spaarplan of bonus staan weg.',
+            'Indiquez uniquement la réduction ou l’abondement de l’employeur. Excluez votre apport et les montants déjà déclarés dans un plan d’épargne ou une prime.',
+            'Gib nur den Rabatt oder Zuschuss des Arbeitgebers an. Lass eigene Einzahlungen und bereits als Sparleistung oder Bonus erfasste Beträge weg.',
         ],
         'future_equity' => [
             'Record grants still waiting to vest and options you have yet to exercise. These estimates stay out of total compensation.',
@@ -235,6 +235,12 @@ final class MarketPack
             'Vul de werkgeverskosten voor privégebruik na je eigen bijdrage in. Binnen een mobiliteitsbudget tellen we de wagen alleen daar mee.',
             'Indiquez le coût privé pour l’employeur après votre part. Une voiture dans le budget mobilité ne compte que dans ce budget.',
             'Gib die Kosten für die Privatnutzung nach Eigenanteil an. Ein Auto im Mobilitätsbudget wird nur dort berücksichtigt.',
+        ],
+        'employer_bike' => [
+            'Count only the employer top-up outside other budgets. Leave out your own payments and any salary exchanged for the bike.',
+            'Tel alleen de extra werkgeversbijdrage buiten andere budgetten mee. Laat je eigen bijdrage en ingeruild loon voor de fiets weg.',
+            'Comptez uniquement le complément de l’employeur hors autres budgets. Excluez vos versements et la part de salaire convertie pour le vélo.',
+            'Zähle nur den Arbeitgeberzuschuss außerhalb anderer Budgets. Lass eigene Zahlungen und für das Rad umgewandeltes Gehalt weg.',
         ],
         'pension' => [
             'Enter the additional contribution from your employer. Exclude your own payroll deduction and mandatory public contributions.',

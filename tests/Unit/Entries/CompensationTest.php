@@ -152,6 +152,8 @@ it('counts consumed Belgian mobility pillars once, keeping the cash deposit inde
 
     expect($result['warnings'])->toBe([])
         ->and($result['breakdown']['excluded'])->toBe(['company_car'])
+        ->and($result['breakdown']['gross_cash_year'])->toBe('49000.00')
+        ->and($result['metrics']['gross_year'])->toBe('48000.00')
         ->and($result['metrics']['net_month'])->toBe('3000.00')
         ->and($result['metrics']['tc_year'])->toBe('57000.00')
         ->and($result['metrics']['tc_without_mobility_year'])->toBe('48000.00');
@@ -172,12 +174,28 @@ it('withholds both TC measures on contradictory car values or unbalanced budget 
     ]);
 
     expect($result['warnings'])->toContain($warning)
+        ->and($result['breakdown'])->not->toHaveKey('gross_cash_year')
+        ->and($result['breakdown']['known_tc_year'])->toBe('48000.00')
         ->and($result['metrics'])->not->toHaveKeys(['tc_year', 'tc_without_mobility_year']);
 })->with([
     ['600.00', '3200.00', 'mobility_overlap'],
     ['400.00', '4200.00', 'budget_split'],
     ['400.00', '3199.99', 'budget_split'],
 ]);
+
+it('withholds partial mobility splits and distinguishes missing allocations from explicit zeroes', function () {
+    $budget = ['present' => true, 'annual_budget' => '6100.20', 'pillar_1' => '0.00', 'pillar_3' => '6100.20'];
+    $base = ['package_complete' => true];
+    $missing = employeeCalculation($base + ['benefits' => ['mobility_budget' => $budget]]);
+    $paid = employeeCalculation($base + ['benefits' => ['mobility_budget' => $budget + ['pillar_2' => '0.00']]]);
+
+    expect($missing['breakdown']['unpriced'])->toBe(['mobility_budget'])
+        ->and($missing['breakdown'])->not->toHaveKey('gross_cash_year')
+        ->and($missing['metrics'])->not->toHaveKeys(['tc_year', 'tc_without_mobility_year'])
+        ->and($paid['breakdown']['gross_cash_year'])->toBe('54100.20')
+        ->and($paid['metrics']['tc_year'])->toBe('54100.20')
+        ->and($paid['metrics']['tc_without_mobility_year'])->toBe('48000.00');
+});
 
 it('does not price Dutch IKB entitlements, bought leave or unspent balances as cash', function () {
     $ikb = [
