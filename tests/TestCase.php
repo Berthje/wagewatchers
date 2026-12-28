@@ -13,7 +13,7 @@ abstract class TestCase extends BaseTestCase
         $connection = config('database.default');
         $database = config("database.connections.$connection.database");
 
-        if (! $app->environment('testing') || $connection !== 'pgsql' ||
+        if (! $app->environment('testing') || $connection !== 'pgsql' || config("database.connections.$connection.url") ||
             ! preg_match('/^ww_(test|entries|access|stats|legacy)(?:_test_\d+)?$/', (string) $database)) {
             throw new LogicException('Refusing to refresh anything except an isolated WageWatchers test database.');
         }

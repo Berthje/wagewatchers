@@ -37,6 +37,9 @@ final class BrowserPolicy
         $assets = $vite ? ' http://127.0.0.1:5173' : '';
         $ws = $vite ? ' ws://127.0.0.1:5173' : '';
         $headers = $response->headers;
+        if (config('app.e2e') && config('database.connections.pgsql.database') === 'ww_e2e' && ! config('database.connections.pgsql.url')) {
+            $headers->set('X-WageWatchers-Sandbox', 'ww_e2e');
+        }
         $headers->set('Cache-Control', 'private, no-store');
         $headers->set('Content-Language', app()->getLocale());
         $headers->set('Referrer-Policy', 'no-referrer');

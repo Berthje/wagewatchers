@@ -1,0 +1,89 @@
+import type { Page } from '@playwright/test'
+import { test, expect, go, demo, noOverflow } from './setup'
+
+async function edition(page: Page) {
+    await go(page, '/en/explore', true)
+    const path = await page.locator('nav.tabs a').last().getAttribute('href')
+    expect(path).toMatch(/^\/en\/wrapped\/\d{4}$/)
+    await go(page, path!, true)
+    return path!
+}
+
+async function clearLabels(page: Page) {
+    const labels = await page.locator('.stage .hub, .readout.floating').evaluateAll(nodes =>
+        nodes.map(n => n.getBoundingClientRect().toJSON()))
+    for (const [i,a] of labels.entries()) {
+        expect(a.left).toBeGreaterThanOrEqual(0)
+        expect(a.right).toBeLessThanOrEqual(page.viewportSize()!.width)
+        for(const b of labels.slice(i+1)) {
+            expect(a.right <= b.left || a.left >= b.right || a.top >= b.bottom || a.bottom <= b.top).toBe(true)
+        }
+    }
+}
+
+for(const width of [320,480,1440]) {
+    test('a sparse Europe view keeps every released city accessible at '+width+'px', async ({page}) => {
+        await page.setViewportSize({width, height: 900})
+        await page.emulateMedia({reducedMotion:'reduce', colorScheme:width === 480 ? 'dark' : 'light'})
+        await edition(page)
+        await expect(page.locator('.rocker')).toBeVisible()
+        const points = page.locator('svg.marks > g > g')
+        const counters = page.locator('.atlas .numbers')
+        const totals = await counters.innerText()
+        await expect(points).toHaveCount(2)
+        await expect(page.locator('.stage .hub, .readout.floating .city')).toHaveText(['Amsterdam','Brussels'])
+        await clearLabels(page)
+        await page.getByRole('button',{name:'Benelux',exact:true}).click()
+        await expect.poll(() => points.count()).toBeGreaterThan(2)
+        expect(await points.count()).toBeLessThanOrEqual(width <= 480 ? 5 : 10)
+        await clearLabels(page)
+        await page.getByRole('button',{name:'Median pay',exact:true}).click()
+        await expect(page.locator('.legend')).toContainText('€')
+        expect(await counters.innerText()).toBe(totals)
+        await page.locator('.find-place button').first().click()
+        await page.locator('.find-input input').fill('Ghent')
+        await page.keyboard.press('Enter')
+        await expect(page.locator('.readout .city')).toHaveText('Ghent')
+        const amount = await page.locator('.readout b').innerText()
+        await page.locator('.notes summary').click()
+        const places = page.locator('.notes tbody tr')
+        await expect(places).toHaveCount(16)
+        await expect(places.filter({hasText:'Ghent'}).locator('td').first()).toHaveText(amount)
+        await page.locator('.notes tbody button').filter({hasText:'Utrecht'}).click()
+        await expect(page.locator('.readout .city')).toHaveText('Utrecht')
+        await expect(page.locator('.hit')).toBeFocused()
+        await page.keyboard.press('Home')
+        await expect(points).toHaveCount(2)
+        await noOverflow(page)
+    })
+}
+
+test('the edition still works when interactive geography is unavailable', async ({page}) => {
+    await page.route('**/wrapped/land*.bin',route => route.abort())
+    await edition(page)
+    await expect(page.locator('.surface img')).toBeVisible()
+    await expect(page.getByRole('button',{name:'Benelux',exact:true})).toBeDisabled()
+    await page.locator('.notes summary').click()
+    await page.locator('.notes tbody button').filter({hasText:'Leuven'}).click()
+    await expect(page.locator('.readout .city')).toHaveText('Leuven')
+    await expect(page.locator('.readout .basis')).toContainText('Median annual gross')
+})
+
+test('an edition can change work track and year without leaking filters in its share link', async ({page}) => {
+    await page.addInitScript(() => Object.defineProperty(navigator,'share',{value:undefined}))
+    const path = await edition(page)
+    await page.getByRole('button',{name:'Freelancers',exact:true}).click()
+    await page.locator('.arrangements button').first().click()
+    await expect(page).toHaveURL(/track=freelance_sole_trader/)
+    await expect(page).toHaveURL(/metric=day_rate/)
+    await page.locator('.masthead .share').click()
+    await expect(page.getByRole('dialog').locator('input[type=url]')).toHaveValue(demo+path)
+    await page.keyboard.press('Escape')
+    await page.locator('.headline .year').click()
+    const previous = String(Number(path.slice(-4))-1)
+    await page.getByRole('option',{name:previous,exact:true}).click()
+    await expect(page.locator('h1')).toContainText(previous)
+    await expect(page).toHaveURL(new RegExp('/wrapped/'+previous+'\\?'))
+    await expect(page).toHaveURL(/track=freelance_sole_trader/)
+    await noOverflow(page)
+})
