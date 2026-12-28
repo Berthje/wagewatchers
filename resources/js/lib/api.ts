@@ -25,6 +25,9 @@ export async function api<T = Record<string, never>>(
     }
     const response = await fetch('/api/' + path, {
         method, signal, mode: 'same-origin', credentials: 'same-origin', cache: 'no-store', redirect: 'error',
+        // The global no-referrer policy can turn a same-origin POST's Origin into
+        // "null" in WebKit and Firefox. Send only the site root on our own writes.
+        ...(method === 'GET' ? {} : {referrerPolicy:'same-origin' as const, referrer:location.origin + '/'}),
         headers: {
             'Accept': 'application/json', 'X-Locale': locale, 'X-Requested-With': 'XMLHttpRequest',
             ...(method === 'GET' ? {} : { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': token }),

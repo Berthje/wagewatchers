@@ -33,7 +33,7 @@ const scale = computed(() => {
                 </div>
             </div>
             <template v-for="k in rows" :key="k">
-                <button v-for="s in [report.by_experience[k]]" :key="k" type="button" class="range" @click="emit('inspect', k, s)">
+                <button v-for="s in [report.by_experience[k]]" :key="k" type="button" class="range" aria-haspopup="dialog" @click="emit('inspect', k, s)">
                     <span>{{ catalog.experience[k] }}</span>
                     <span class="mini" aria-hidden="true">
                         <i v-if="s.p25 !== null" :style="{ left: scale(s.p25)+'%', width: (scale(s.p75)-scale(s.p25))+'%' }" />
@@ -47,7 +47,7 @@ const scale = computed(() => {
         <section v-if="hasBenefits" class="common">
             <div class="between">
                 <h2>{{ t.common }}</h2>
-                <button type="button" class="text-action" @click="details = true">{{ t.view }}<ArrowUpRight /></button>
+                <button type="button" class="text-action" aria-haspopup="dialog" @click="details = true">{{ t.view }}<ArrowUpRight /></button>
             </div>
             <p>{{ t.answers }}</p>
             <BenefitList :data="report" :country="report.filters.country" :limit="3" />

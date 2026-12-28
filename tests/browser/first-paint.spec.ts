@@ -1,4 +1,4 @@
-import { demo, expect, go, isolated, noOverflow, test } from './setup'
+import { demo, expect, go, isolated, job, noOverflow, pay, review, test } from './setup'
 
 test.describe('first paint before hydration', () => {
     test.use({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } })
@@ -68,4 +68,15 @@ test('sharing and comparing remain private when opened via an explicitly selecte
     const response = await page.request.get(isolated+'/fr/compare')
     expect(response.headers()['cache-control']).toContain('no-store')
     expect(response.headers()['x-robots-tag']).toContain('noindex')
+})
+
+test('a same-origin write sends no private path or filters as a referrer', async ({page}) => {
+    await go(page,'/en/compare?country=BE&sector=manufacturing')
+    await job(page)
+    await pay(page)
+    const request = page.waitForRequest(r => r.url() === isolated+'/api/preview')
+    await review(page)
+    const call = await request
+    expect(await call.headerValue('origin')).toBe(isolated)
+    expect([null, isolated+'/']).toContain(await call.headerValue('referer'))
 })

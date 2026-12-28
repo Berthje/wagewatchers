@@ -82,7 +82,7 @@ watch(() => [p.report.release, p.by, JSON.stringify(f.value)], () => {
     <section id="packages" class="wrap list-wrap" :aria-busy="loading" tabindex="-1">
         <div class="between list-title">
             <h2>{{ t.heading }}</h2>
-            <button type="button" class="btn outline small" @click="emit('filters')"><SlidersHorizontal :size="16" />{{ t.filters }}</button>
+            <button type="button" class="btn outline small" aria-haspopup="dialog" @click="emit('filters')"><SlidersHorizontal :size="16" />{{ t.filters }}</button>
         </div>
         <p class="sub">{{ t.note }}</p>
         <div class="list-tools">
@@ -96,7 +96,7 @@ watch(() => [p.report.release, p.by, JSON.stringify(f.value)], () => {
         </div>
         <div v-if="selected.length" class="between comparison-line">
             <button class="text-action" type="button" @click="selected = []"><X />{{ selected.length }} / 2</button>
-            <button type="button" class="btn small solid" :disabled="compared.length !== 2" @click="pair = true">{{ selected.length === 2 ? t.pair : t.chosen }}</button>
+            <button type="button" class="btn small solid" :disabled="compared.length !== 2" aria-haspopup="dialog" @click="pair = true">{{ selected.length === 2 ? t.pair : t.chosen }}</button>
         </div>
         <div class="sub description">{{ descriptor }}</div>
         <table v-if="matched.length">
@@ -119,7 +119,7 @@ watch(() => [p.report.release, p.by, JSON.stringify(f.value)], () => {
                         <input v-model="selected" type="checkbox" :value="row.key" :aria-label="t.select+' · '+row.title" :disabled="selected.length >= 2 && !selected.includes(row.key)" />
                     </td>
                     <th scope="row">
-                        <a :href="path('explore') + asQuery(row.filters)" @click.exact.prevent="emit('inspect', row)">
+                        <a :href="path('explore') + asQuery(row.filters)" aria-haspopup="dialog" @click.exact.prevent="emit('inspect', row)">
                             {{ row.title }}<small>{{ row.sample }} {{ t.count.toLowerCase() }}</small>
                         </a>
                     </th>

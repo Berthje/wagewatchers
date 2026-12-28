@@ -38,7 +38,7 @@ test('recovery requires confirmation on a second browser, correction, export and
 test('pairing requires both screens to confirm a matching phrase', async ({page,browser}) => {
     const key = await create(page,String(randomInt(4500,5100)))
     await go(page,'/en/manage')
-    const phone = await browser.newPage({locale:'en-IE', viewport:{width:390,height:884},isMobile:true,hasTouch:true})
+    const phone = await browser.newPage({locale:'en-IE', viewport:{width:390,height:884},isMobile:browser.browserType().name() !== 'firefox',hasTouch:true})
     await go(phone,'/en/manage')
     await phone.getByRole('button',{name:'Connect this device'}).first().click()
     const code = await phone.locator('.waiting .invitation').innerText()

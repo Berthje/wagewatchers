@@ -113,7 +113,7 @@ watch(() => p.report.release, () => { detail.value = null })
                         :empty="t.allHours" @update:model-value="hours_band => update({hours_band})"><Clock3 /></SelectBox>
                     <SelectBox compact :model-value="selected.sector" :label="t.sector" :options="catalog.sector" :empty="t.sectors"
                         @update:model-value="sector => update({sector})"><Factory /></SelectBox>
-                    <button class="select-box select-compact open-filter" type="button" @click="filterSheet = true">
+                    <button class="select-box select-compact open-filter" type="button" aria-haspopup="dialog" @click="filterSheet = true">
                         <SlidersHorizontal />{{ t.filters }}<span v-if="extras.length">{{ extras.length }}</span>
                     </button>
                     <button v-for="key in extras" :key type="button" class="selected-chip" @click="update({ [key]:undefined })">
@@ -127,7 +127,7 @@ watch(() => p.report.release, () => { detail.value = null })
                 <div aria-live="polite" class="sr-only">{{ loading ? t.updating : heading + ' ' + money(report.p50,digits) }}</div>
                 <div class="pay-hero" :aria-busy="loading">
                     <section class="earning">
-                        <button class="measure-label" type="button" :aria-label="heading + ' · ' + t.numbers" @click="how = true">
+                        <button class="measure-label" type="button" :aria-label="heading + ' · ' + t.numbers" aria-haspopup="dialog" @click="how = true">
                             {{ heading }}<Info :size="16" />
                         </button>
                         <div class="salary-line" :class="{ 'long-number': money(report.p50, digits).length >= 8 }"
@@ -141,7 +141,7 @@ watch(() => p.report.release, () => { detail.value = null })
                             <span v-else>{{ t.protected }}</span>
                         </div>
                         <MetricChooser :filters="selected" @select="metric => update({metric})" />
-                        <button v-if="display.code !== 'EUR'" type="button" class="exchange" @click="how = true">
+                        <button v-if="display.code !== 'EUR'" type="button" class="exchange" aria-haspopup="dialog" @click="how = true">
                             {{ t.approx }} · ECB · {{ fixingDate }}<Info :size="14" />
                         </button>
                         <Link class="btn solid large compare-button" :href="path('compare') + asQuery(f)">{{ t.compare }} <ArrowUpRight :size="18" /></Link>

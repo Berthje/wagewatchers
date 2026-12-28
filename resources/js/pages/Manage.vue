@@ -358,8 +358,8 @@ onBeforeUnmount(() => {
                     </template>
                 </div>
                 <div v-if="group" class="account-actions">
-                    <button class="btn outline" type="button" :disabled="busy" @click="show('restore')"><KeyRound :size="17" />{{ t.gate }}</button>
-                    <button class="btn solid" type="button" :disabled="busy" @click="show('lock')"><LockKeyhole :size="17" />{{ t.lock }}</button>
+                    <button class="btn outline" type="button" :disabled="busy" aria-haspopup="dialog" @click="show('restore')"><KeyRound :size="17" />{{ t.gate }}</button>
+                    <button class="btn solid" type="button" :disabled="busy" aria-haspopup="dialog" @click="show('lock')"><LockKeyhole :size="17" />{{ t.lock }}</button>
                 </div>
                 <GlassMark v-else />
             </div>
@@ -390,10 +390,10 @@ onBeforeUnmount(() => {
                         </li>
                     </ul>
                     <div class="tools">
-                        <button v-if="activeOwner" class="text-action" type="button" :disabled="busy" @click="show('approve')">
+                        <button v-if="activeOwner" class="text-action" type="button" :disabled="busy" aria-haspopup="dialog" @click="show('approve')">
                             <MonitorSmartphone />{{ t.otherDevice }}
                         </button>
-                        <button class="text-action" type="button" :disabled="busy" @click="show('receive')">
+                        <button class="text-action" type="button" :disabled="busy" aria-haspopup="dialog" @click="show('receive')">
                             <KeyRound />{{ t.newDevice }}
                         </button>
                     </div>
@@ -404,7 +404,7 @@ onBeforeUnmount(() => {
                             <h2 ref="detail" tabindex="-1">{{ role(entry, catalog) }}</h2>
                             <p class="sub">{{ place(entry, catalog) }} · {{ month(entry.input.effective_month) }}</p>
                         </div>
-                        <button type="button" class="btn outline small" :disabled="busy" @click="show('access')">
+                        <button type="button" class="btn outline small" :disabled="busy" aria-haspopup="dialog" @click="show('access')">
                             <ShieldCheck :size="16" />{{ t.access }}
                         </button>
                     </div>
@@ -415,7 +415,7 @@ onBeforeUnmount(() => {
                     </div>
                     <div v-if="!activeOwner" class="limited">
                         <p class="sub">{{ t.limited }}</p>
-                        <button class="text-action" type="button" :disabled="busy" @click="show('verify')">{{ t.verify }}</button>
+                        <button class="text-action" type="button" :disabled="busy" aria-haspopup="dialog" @click="show('verify')">{{ t.verify }}</button>
                     </div>
                     <div v-if="group.periods.length > 1" class="period-control">
                         <h3>{{ t.periods }}</h3>
@@ -430,11 +430,11 @@ onBeforeUnmount(() => {
                     </div>
                     <div class="change-line">
                         <button type="button" class="btn solid" :disabled="busy" @click="act('correct')"><Pencil :size="16" />{{ t.edit }}</button>
-                        <button v-if="activeOwner" type="button" class="btn outline" :disabled="busy" @click="show('append')"><CalendarPlus :size="17" />{{ t.nextPeriod }}</button>
+                        <button v-if="activeOwner" type="button" class="btn outline" :disabled="busy" aria-haspopup="dialog" @click="show('append')"><CalendarPlus :size="17" />{{ t.nextPeriod }}</button>
                     </div>
                     <EntrySummary :key="entry.observation_id + '-' + entry.revision" :entry :allow-export="activeOwner" />
                     <div v-if="activeOwner" class="delete-link">
-                        <button type="button" class="text-action" :disabled="busy" @click="ask(group.periods.length === 1 ? 'deleteHistory' : 'deletePeriod')">
+                        <button type="button" class="text-action" :disabled="busy" aria-haspopup="dialog" @click="ask(group.periods.length === 1 ? 'deleteHistory' : 'deletePeriod')">
                             <Trash2 />{{ group.periods.length === 1 ? t.deleteHistory : t.deletePeriod }}
                         </button>
                     </div>
@@ -446,7 +446,7 @@ onBeforeUnmount(() => {
                     <div>
                         <h2>{{ t.connected }}</h2>
                         <p class="sub">{{ t.connectedText }}</p>
-                        <button class="text-action" :disabled="busy" type="button" @click="show('receive')">{{ t.newDevice }}<ArrowRight /></button>
+                        <button class="text-action" :disabled="busy" type="button" aria-haspopup="dialog" @click="show('receive')">{{ t.newDevice }}<ArrowRight /></button>
                     </div>
                 </section>
                 <section>

@@ -122,12 +122,12 @@ const summary = computed(() => {
                         </details>
                         <div class="optional-tools">
                             <p class="form-kicker">{{ t.optional }}</p>
-                            <button v-if="input.track === 'employee'" type="button" :disabled="locked" @click="openSheet('benefits')">
+                            <button v-if="input.track === 'employee'" type="button" :disabled="locked" aria-haspopup="dialog" @click="openSheet('benefits')">
                                 <span class="optional-icon"><Gift :size="19" /></span>
                                 <span>{{ t.extras }} <small v-if="Object.keys(input.benefits).length">({{ Object.keys(input.benefits).length }})</small></span>
                                 <ChevronRight :size="17" />
                             </button>
-                            <button type="button" :disabled="locked" @click="openSheet('context')">
+                            <button type="button" :disabled="locked" aria-haspopup="dialog" @click="openSheet('context')">
                                 <span class="optional-icon"><MapPin :size="19" /></span>
                                 <span>{{ t.details }}<small>{{ t.more }}</small></span>
                                 <ChevronRight :size="17" />

@@ -55,7 +55,7 @@ async function copy() {
 }
 </script>
 <template>
-    <button class="text-action" type="button" @click="visible = true"><Copy />{{ t.share }}</button>
+    <button class="text-action" type="button" aria-haspopup="dialog" @click="visible = true"><Copy />{{ t.share }}</button>
     <Sheet v-model:open="visible" :title="t.review" :description="t.notice">
         <div class="stack">
             <SelectBox v-if="entry.input.country === 'NL'" v-model="language" :options="choices" :label="t.language" />

@@ -119,7 +119,7 @@ onMounted(() => {
                     </PopoverRoot>
                     <a class="owner" :aria-label="t.manage" :href="action('manage')"><KeyRound :size="17" /><span>{{ t.manage }}</span></a>
                     <a class="btn primary" :href="action('share')"><Plus :size="18" /><span class="long-share">{{ t.share }}</span><span class="short-share">{{ t.short }}</span></a>
-                    <button type="button" class="mobile-menu" :aria-label="t.menu" @click="mobile = true"><Menu :size="23" /></button>
+                    <button type="button" class="mobile-menu" :aria-label="t.menu" aria-haspopup="dialog" @click="mobile = true"><Menu :size="23" /></button>
                 </div>
             </div>
         </header>

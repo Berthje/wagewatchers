@@ -92,7 +92,7 @@ function switchTrack(track: Track) {
                         <span v-if="f.include_outliers">{{ t.in }}</span>
                         <button v-if="scope.length" :aria-label="t.clear" :disabled="busy" @click="visit(cleanScope(f))">{{ scope.join(' · ') }} <X :size="14" /></button>
                     </div>
-                    <button class="share icon-button" :title="t.share" :aria-label="t.share" @click="share"><Share2 /></button>
+                    <button class="share icon-button" :title="t.share" :aria-label="t.share" aria-haspopup="dialog" @click="share"><Share2 /></button>
                 </header>
                 <Globe :report :busy @track="switchTrack" />
             </div>

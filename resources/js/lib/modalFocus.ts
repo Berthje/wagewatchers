@@ -18,6 +18,13 @@ function sync(records: MutationRecord[]) {
 }
 
 export function observeModals() {
+    // A pointer click in WebKit need not focus a button. Give the dialog a
+    // real return target before its focus scope masks the page.
+    document.addEventListener('click', event => {
+        if (!(event.target instanceof Element) || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+        const trigger = event.target.closest<HTMLElement>('[aria-haspopup="dialog"]')
+        if (trigger && document.activeElement !== trigger) trigger.focus({preventScroll:true})
+    }, true)
     observer = new MutationObserver(sync)
     observer.observe(document.body, {subtree:true, attributes:true, attributeFilter:['data-aria-hidden']})
 }
