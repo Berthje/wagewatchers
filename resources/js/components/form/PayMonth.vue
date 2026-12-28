@@ -1,0 +1,41 @@
+<script setup lang="ts">
+import { computed } from 'vue'
+import { useUI } from '@/lib/ui'
+import SelectBox from '../SelectBox.vue'
+
+const value = defineModel<string>({ required: true })
+const { locale, props, t } = useUI({
+    title: ['Pay applies from', 'Geldig vanaf', 'Rémunération à partir de', 'Vergütung ab'],
+    month: ['Pay month', 'Loonmaand', 'Mois de paie', 'Gehaltsmonat'],
+    year: ['Pay year', 'Loonjaar', 'Année de paie', 'Gehaltsjahr'],
+})
+const year = computed(() => value.value.slice(0,4))
+const now = computed(() => props.value.currentMonth)
+const available = computed(() => Object.fromEntries(Array.from({ length: Number(now.value.slice(0,4))-1899 }, (_, i) => {
+    const n = Number(now.value.slice(0,4))-i
+    return [String(n), String(n)]
+})))
+const months = computed(() => {
+    const fmt = new Intl.DateTimeFormat(locale.value, {month:'long', timeZone:'UTC'})
+    return Object.fromEntries(Array.from({ length: year.value === now.value.slice(0,4) ? Number(now.value.slice(5,7)) : 12 }, (_, i) =>
+        [String(i+1).padStart(2,'0'), fmt.format(new Date(Date.UTC(2020,i,1)))]))
+})
+function changeYear(y: string) {
+    const date = y + value.value.slice(4)
+    value.value = date > now.value ? now.value : date
+}
+</script>
+<template>
+    <div class="date-row" data-field="effective_month">
+        <span>{{ t.title }}</span>
+        <div class="row">
+            <SelectBox :model-value="value.slice(5,7)" :label="t.month" :options="months" compact @update:model-value="k => { if (k) value = year+'-'+k }" />
+            <SelectBox :model-value="year" :label="t.year" :options="available" compact @update:model-value="k => k && changeYear(k)" />
+        </div>
+    </div>
+</template>
+<style scoped>
+.date-row { display: flex; align-items: center; flex-wrap: wrap; gap: 9px 14px; justify-content: space-between; font-size: 14px; color: var(--muted); font-weight: 580; }
+.date-row .select-box { font-size: 13px; height: 37px; }
+.date-row :deep(.select-caption)::first-letter { text-transform: uppercase; }
+</style>
