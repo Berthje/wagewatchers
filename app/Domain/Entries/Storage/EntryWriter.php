@@ -7,6 +7,7 @@ namespace App\Domain\Entries\Storage;
 use App\Domain\Entries\Catalog\Roles;
 use App\Domain\Entries\Compensation\Compensation;
 use App\Domain\Entries\Models\Observation;
+use App\Domain\Entries\Models\PrivateContext;
 use App\Domain\Entries\Models\PrivateDetails;
 use App\Domain\Entries\Packs\LaunchPack;
 use Brick\Math\BigDecimal;
@@ -41,6 +42,10 @@ final class EntryWriter
         $private = Arr::only($input, PrivateDetails::FIELDS);
         if ($private !== []) {
             PrivateDetails::query()->create(['revision_id' => $id] + $private);
+        }
+        $context = Arr::only($input, PrivateContext::FIELDS);
+        if ($context !== []) {
+            PrivateContext::query()->create(['revision_id' => $id, 'track' => $input['track']] + $context);
         }
 
         $pay = EntryColumns::TABLES[$input['track']];

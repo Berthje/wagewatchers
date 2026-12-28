@@ -64,6 +64,12 @@ final class Catalog
                 'cities' => $cities,
             ];
             $options['packs'][$iso] = LaunchPack::options($iso, $index);
+            if (isset($options['packs'][$iso]['benefits']['expenses'])) {
+                $options['packs'][$iso]['benefits']['expenses']['label'] = [
+                    'Onkostenvergoeding · Other net allowances', 'Overige netto-onkostenvergoedingen',
+                    'Autres indemnités nettes de frais', 'Weitere Netto-Aufwandsentschädigungen',
+                ][$index];
+            }
             $options['status'] = ($options['status'] ?? []) + $options['packs'][$iso]['status'];
         }
 

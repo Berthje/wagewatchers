@@ -51,6 +51,7 @@ final class EntryValidator
         $fields->quantity('adv_days', 366);
         $fields->quantity('commute_km', 40075);
         $fields->integer('commute_minutes', 1440);
+        $this->privateContext($fields, $track);
 
         match ($track) {
             'employee' => $this->employee($fields, $catalog),
@@ -64,6 +65,39 @@ final class EntryValidator
         $this->benefits($fields, $pack, $track);
 
         return $fields->validated();
+    }
+
+    private function privateContext(Fields $fields, ?string $track): void
+    {
+        $working = $fields->quantity('working_days', 7, positive: true);
+        $remote = $fields->quantity('remote_days', 7);
+        if (($working === null) !== ($remote === null)) {
+            $fields->error($working === null ? 'working_days' : 'remote_days', 'days_pair');
+        } elseif ($remote !== null && BigDecimal::of($remote)->isGreaterThan($working)) {
+            $fields->error('remote_days', 'remote_days');
+        }
+
+        $rating = $fields->take('work_life');
+        if ($rating !== null) {
+            if ((! is_int($rating) && ! is_string($rating)) || ! preg_match('/\A[1-5]\z/', (string) $rating)) {
+                $fields->error('work_life', 'work_life');
+            } else {
+                $fields->set('work_life', (int) $rating);
+            }
+        }
+
+        foreach (['agreement', 'pay_scale'] as $name) {
+            if ($track === 'employee') {
+                $fields->text($name, 80);
+            } elseif ($fields->take($name) !== null) {
+                $fields->error($name, 'unknown');
+            }
+        }
+        if ($track === 'freelance_company') {
+            $fields->money('director_gross_month');
+        } elseif ($fields->take('director_gross_month') !== null) {
+            $fields->error('director_gross_month', 'unknown');
+        }
     }
 
     private function employee(Fields $fields, array $catalog): void

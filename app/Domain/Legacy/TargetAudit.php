@@ -19,7 +19,7 @@ final readonly class TargetAudit
     /** Always take the same write fence before touching an isolated shadow. */
     public function fence(): void
     {
-        DB::statement('LOCK TABLE entry_series, observations, revisions, entry_profiles, entry_private_details,
+        DB::statement('LOCK TABLE entry_series, observations, revisions, entry_profiles, entry_private_details, entry_private_context,
             employee_pay, money_receipts, receipt_lines, business_pay, student_pay, award_pay, professional_pay,
             components, component_values, derived_amounts, entry_breakdowns, entry_warnings, metric_facts,
             legacy_runs, legacy_origins, legacy_children, legacy_issues, legacy_checkpoints, legacy_suppressions,
@@ -39,6 +39,7 @@ final readonly class TargetAudit
                 AND (SELECT COUNT(*) FROM revisions) = owned.n
                 AND NOT EXISTS (SELECT 1 FROM observations WHERE source <> 'legacy')
                 AND NOT EXISTS (SELECT 1 FROM revisions WHERE revision <> 1)
+                AND NOT EXISTS (SELECT 1 FROM entry_private_context)
                 AND NOT EXISTS (SELECT 1 FROM publication_batches)
                 AND NOT EXISTS (SELECT 1 FROM submission_consents)
                 AND NOT EXISTS (SELECT 1 FROM entry_grants)

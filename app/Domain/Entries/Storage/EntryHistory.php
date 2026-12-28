@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Entries\Storage;
 
 use App\Domain\Entries\Compensation\Calculation;
+use App\Domain\Entries\Models\PrivateContext;
 use App\Domain\Entries\Models\PrivateDetails;
 use Illuminate\Database\Query\JoinClause;
 use Illuminate\Support\Arr;
@@ -38,6 +39,7 @@ final class EntryHistory
 
         $ids = $rows->pluck('revision_id');
         $private = PrivateDetails::query()->whereIn('revision_id', $ids)->get()->keyBy('revision_id');
+        $context = PrivateContext::query()->whereIn('revision_id', $ids)->get()->keyBy('revision_id');
         $pay = [];
         foreach ($rows->groupBy(static fn (object $row): string => EntryColumns::TABLES[$row->track]) as $table => $records) {
             foreach (DB::table($table)->whereIn('revision_id', $records->pluck('revision_id'))->get() as $row) {
@@ -61,6 +63,9 @@ final class EntryHistory
 
             if ($details = $private->get($id)) {
                 $input += $details->only(PrivateDetails::FIELDS);
+            }
+            if ($answers = $context->get($id)) {
+                $input += $answers->only(PrivateContext::FIELDS);
             }
 
             $receipt = null;

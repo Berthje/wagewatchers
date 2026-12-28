@@ -11,7 +11,7 @@ The launch packs cover work in Belgium and the Netherlands, in euros. Every amou
 | Country and currency | `BE` or `NL`, both EUR |
 | Effective pay month | `YYYY-MM` from January 1900 through the current month in Brussels and Amsterdam |
 | Scope | Contributor-reported pay and employer funding. The pack makes no automatic entitlement, tax, employment-classification or legal-minimum decisions. |
-| Reference | The comparison conventions in [chapter 3.3](../phase1/chapters/03-comparison.md) and the [Belgian](../phase1/chapters/03a-belgium.md) and [Dutch](../phase1/chapters/03b-netherlands.md) examples, reviewed 28 December 2026 |
+| Reference | The comparison conventions and Belgian and Dutch examples below were reviewed on 28 December 2026. |
 
 The early technical date permits historical monthly observations. It carries no claim about the legal rules in force for a past observation. A change to a dated prompt requires fresh source review.
 
@@ -32,7 +32,20 @@ Send a flat `input` object, with a nested `benefits` dictionary only when needed
 
 Use decimal strings with a dot, no grouping and up to two fractional digits. Money accommodates 12 whole digits. The service accepts exact integer values, rejects floating-point money and normalizes money and decimal quantities to two-place strings. Counts and whole minutes are integers. Send real JSON booleans. Null or empty optional fields are omitted. An explicit zero or false stays visible.
 
-Operators, owners and public aggregators see different data. Private text is encrypted in `entry_private_details`. Only controlled dimensions, current derived metrics and known boolean benefit answers enter `metric_facts`. Omitted answers stay outside adoption denominators, including when a package total is confirmed.
+The private title, company name and notes are encrypted in `entry_private_details`. Only controlled dimensions, current derived metrics and known boolean benefit answers enter `metric_facts`. Omitted answers stay outside adoption denominators, including when a package total is confirmed.
+
+### Optional private context
+
+These flat fields appear in the normalized preview, saved input and private history only when supplied. All six are optional. The day counts form a pair. They are independent of `work_mode`.
+
+| Fields | Who can answer | Meaning |
+|---|---|---|
+| `working_days`, `remote_days` | All tracks | Typical working days per week and how many of those days are remote. Allow fractions up to two places. Working days must be greater than zero and at most seven. Remote days can be zero and must fit within the working days. |
+| `work_life` | All tracks | A personal work-life balance rating. Send an integer from 1 to 5 or the corresponding single digit. History returns an integer. |
+| `agreement`, `pay_scale` | Employees | Optional agreement and pay scale labels, up to 80 characters per line. Each field accepts one line and is encrypted separately. Avoid names and personal identifiers. |
+| `director_gross_month` | Freelance company | Personal gross monthly director remuneration in EUR. An explicit zero records no remuneration. A blank means unknown. This amount cannot replace an invoice rate or turnover. |
+
+These answers live in a separate `entry_private_context` row for each revision that needs one. A correction replaces the answers with the newly submitted values. Omitting them clears them from the current period. The previous revision follows the ordinary retention period. Erasing the revision removes its context automatically. None of the answers enter metrics, package totals, revenue scenarios, outlier scores, rankings or public comparisons.
 
 ## Pay by work arrangement
 

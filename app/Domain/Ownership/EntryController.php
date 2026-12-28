@@ -29,7 +29,7 @@ final readonly class EntryController
     public function index(Request $request): array
     {
         return [
-            'entries' => DB::transaction(fn () => $this->access->all($this->entries)),
+            'entries' => DB::transaction(fn () => OutsideMetrics::attach($request, $this->access->all($this->entries))),
             'csrf_token' => SubmissionWindow::start($request),
         ];
     }

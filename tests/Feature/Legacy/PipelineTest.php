@@ -66,6 +66,7 @@ it('inventories, dry-runs, verifies, imports once, reconciles and undoes only th
     $this->assertDatabaseCount('recovery_keys', 0);
     $this->assertDatabaseCount('publication_batches', 0);
     $this->assertDatabaseCount('entry_private_details', 0);
+    $this->assertDatabaseCount('entry_private_context', 0);
     $series = DB::table('entry_series')->value('id');
     $history = (new EntryService)->history($series);
 
@@ -206,6 +207,9 @@ it('refuses to delete an altered, edited or newly authored shadow', function (st
 
     match ($mutation) {
         'profile' => DB::table('entry_profiles')->update(['sector' => 'government']),
+        'private context' => DB::table('entry_private_context')->insert([
+            'revision_id' => $entry['revision_id'], 'track' => $entry['input']['track'], 'work_life' => 3,
+        ]),
         'correction' => $service->save(['gross' => '4250'] + $entry['input'], 'website', $series, $entry['observation_id'], 1),
         'new' => $service->save($entry['input']),
     };
@@ -216,7 +220,7 @@ it('refuses to delete an altered, edited or newly authored shadow', function (st
     $this->assertDatabaseCount('entry_series', $mutation === 'new' ? 2 : 1);
     $this->assertDatabaseHas('legacy_runs', ['status' => 'complete']);
     $this->assertDatabaseCount('legacy_origins', 1);
-})->with(['profile', 'correction', 'new']);
+})->with(['profile', 'private context', 'correction', 'new']);
 
 it('never revives a deleted imported salary, even from its original signed snapshot', function () {
     $fixture = $this->fixture;
