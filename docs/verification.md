@@ -39,10 +39,10 @@ Remove-Item Env:WW_BROWSER
 
 | Check | Result and scope |
 | --- | --- |
-| Pest | 468 tests and 7,755 assertions passed. Covers decimal input, country and track isolation, benefits, ownership, access control, migration rehearsal, disclosure and invalidation. |
+| Pest | 470 tests and 7,773 assertions passed. Covers decimal input, country and track isolation, benefits, ownership, access control, migration rehearsal, disclosure and invalidation. |
 | Vitest | 65 tests passed across seven suites. |
-| Chrome | 64 browser scenarios passed, including a two-touch zoom anchored near Brussels. |
-| Firefox and WebKit | 63 passed in each. The two-touch scenario uses the Chromium DevTools protocol and is skipped in these engines. A WebKit timeout opening the freelance selector did not recur in seven isolated reruns or the full repeat. |
+| Chrome | 65 browser scenarios passed, including a two-touch zoom anchored near Brussels. |
+| Firefox and WebKit | 64 passed in each. The two-touch scenario uses the Chromium DevTools protocol and is skipped in these engines. A WebKit timeout opening the freelance selector did not recur in seven isolated reruns or the full repeat. |
 | Static and dependency checks | TypeScript, Pint and Composer validation passed. npm and Composer audits reported no advisories at test time. |
 | Presentation | The browser suites check representative widths from 320 to 1,440 CSS pixels, keyboard focus, touch, reduced motion, fallback rendering and both color schemes. Axe checks selected states against WCAG A and AA rules through 2.2. |
 | Runtime | The isolated production build served all eight routes in each of four languages with SSR, canonical URLs, language alternates and matching assets. A separate HTTPS drill checked the two-browser lifecycle, an unavailable session store and an unavailable renderer. |
@@ -56,7 +56,7 @@ These results are a dated baseline. Browser engines on a workstation cannot demo
 
 | Route | Initial JavaScript | Initial CSS |
 | --- | ---: | ---: |
-| Explore | 142.2 | 14.9 |
+| Explore | 142.3 | 14.9 |
 | Share and compare | 177.1 | 15.4 |
 | My entries | 159.1 | 13.3 |
 | Feedback | 136.4 | 10.9 |
