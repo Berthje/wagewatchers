@@ -141,6 +141,28 @@ it('stops before mutation on changed source data, altered policies, schema drift
     $this->assertDatabaseCount('entry_series', 0);
 });
 
+it('refuses a concurrent target writer and succeeds after it leaves', function () {
+    $this->fixture->salary();
+    $command = 'wagewatchers:migrate-legacy';
+    $this->artisan($command, ['--dry-run' => true, '--manifest' => 'approved.json', '--as-of' => LegacyFixture::CUTOFF])->assertSuccessful();
+    $apply = ['--apply' => true, '--manifest' => 'approved.json'];
+    $writer = DB::build(['name' => 'ww_competing_writer'] + DB::connection()->getConfig());
+    expect($writer->selectOne('SELECT pg_backend_pid() AS pid')->pid)->not->toBe(DB::selectOne('SELECT pg_backend_pid() AS pid')->pid);
+    $writer->beginTransaction();
+    try {
+        $writer->statement('LOCK TABLE entry_series IN ROW EXCLUSIVE MODE NOWAIT');
+        $this->artisan($command, $apply)->expectsOutputToContain('protected_operation_failed')->assertFailed();
+        $this->assertDatabaseCount('entry_series', 0);
+        $this->assertDatabaseCount('legacy_runs', 0);
+    } finally {
+        $writer->rollBack();
+        $writer->disconnect();
+    }
+
+    $this->artisan($command, $apply)->assertSuccessful();
+    $this->assertDatabaseCount('entry_series', 1);
+});
+
 it('observes an exclusive advisory lock across migration batches', function () {
     $fixture = $this->fixture;
     $fixture->salary();

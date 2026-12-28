@@ -49,6 +49,22 @@ final class LegacyFixture
             throw new RuntimeException('An isolated test database is required.');
         }
 
+        // Rolled-back fixtures can trigger PostgreSQL maintenance during a later
+        // test. Wait for it here and keep it outside this test transaction. The
+        // importer still takes its own NOWAIT fence against concurrent writes.
+        if (DB::transactionLevel() < 1) {
+            throw new RuntimeException('Run the fixture inside a test transaction.');
+        }
+        DB::unprepared(<<<'SQL'
+            DO $$
+            DECLARE t record;
+            BEGIN
+              FOR t IN SELECT tablename FROM pg_tables WHERE schemaname = current_schema() ORDER BY tablename LOOP
+                EXECUTE format('LOCK TABLE %I.%I IN SHARE UPDATE EXCLUSIVE MODE', current_schema(), t.tablename);
+              END LOOP;
+            END $$;
+            SQL);
+
         $this->directory = sys_get_temp_dir().'/ww-legacy-test-'.Str::random(20);
         mkdir($this->directory, 0700);
         config(['database.connections.legacy_fixture' => DB::connection()->getConfig()]);
