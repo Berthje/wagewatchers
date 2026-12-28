@@ -1,0 +1,150 @@
+legacy_table,legacy_column,type,nullable,declared_vocabulary,declared_default,destination_or_disposition,transformation_and_guard
+SalaryEntry,id,serial,no,,,legacy_origin.source_id,Use immutable key with source namespace and table. Never expose or renumber source identity.
+SalaryEntry,createdAt,timestamptz,no,,now,observations.submitted_at,Preserve UTC instant. Use as pay-month proxy only with an inferred marker if no evidence of another date.
+SalaryEntry,country,text,yes,,,revisions.work_country,Resolve ISO code or explicit country name. Unknown stays in staging. Do not infer residence or work from language.
+SalaryEntry,subreddit,text,yes,,,legacy_origin.provenance,Provenance evidence only. A community label alone cannot prove manual origin or a country.
+SalaryEntry,age,integer,yes,,,profiles.age_band,Validate relative to pay date. Band immediately and suppress rare bands. No DOB or public exact age.
+SalaryEntry,education,text,yes,,,"profiles.education_level, education_field",Match controlled aliases and country vocabulary. Keep unresolved education private. Do not guess equivalence.
+SalaryEntry,workExperience,integer,yes,,,profiles.experience_months,Confirmed years × 12. Preserve unknown and explicit 0. Check against age softly.
+SalaryEntry,civilStatus,text,yes,,,retired household details,Exclude from the new public and analytic models. Retain only in access-limited source during reconciliation.
+SalaryEntry,dependents,integer,yes,,,retired household details,Exclude from the new public and analytic models. Retain only in access-limited source during reconciliation.
+SalaryEntry,sector,text,yes,,,profiles.sector_id,Resolve aliases to versioned industry with Other when genuinely unmatched. Do not substitute function.
+SalaryEntry,employeeCount,text,yes,,,profiles.size_band,Map exact or interval only when contained in target band. Keep original coarse level when intervals straddle.
+SalaryEntry,multinational,boolean,yes,,,profiles.multinational,Preserve tri-state privately. Not a public identifier.
+SalaryEntry,jobTitle,text,yes,,,"profiles.role_id, profiles.family_id, private raw title",Unicode normalisation and punctuation-aware dictionary. Keep unknown raw form restricted.
+SalaryEntry,jobDescription,text,yes,,,private_details.job_description,Restrict and check for identifiers. Retire from public forms and analytics.
+SalaryEntry,seniority,integer,yes,,,profiles.relevant_months or unresolved,Only convert known years of relevant experience. Never infer job level or employer tenure from an integer alone.
+SalaryEntry,officialHours,real,yes,,,conditions.contract_hours,Weekly paid basis and fractional hours. Full-time denominator is independent. Zero or impossible basis requires clarification.
+SalaryEntry,averageHours,real,yes,,,conditions.actual_hours,Actual hours including overtime. No FTE calculation from this field.
+SalaryEntry,shiftDescription,text,yes,,,"conditions.shift_pattern, on_call",Known controlled terms only. Preserve unparsed text privately.
+SalaryEntry,onCall,text,yes,,,"conditions.shift_pattern, on_call",Known controlled terms only. Preserve unparsed text privately.
+SalaryEntry,vacationDays,real,yes,,,leave_lines.legacy_total_days,Preserve combined total and half days. Do not infer its ADV or bought leave split.
+SalaryEntry,currency,text,yes,,"""EUR""",revisions.currency,ISO 4217. EUR default is valid only for a documented version. Conflicts or missing currency isolate monetary comparisons.
+SalaryEntry,grossSalary,real,yes,,,employee_pay.reported_gross or staged amount,"Map a documented employee monthly wage with period and basis. If split fields exist, reconcile against them. Do not add a total to its parts."
+SalaryEntry,netSalary,real,yes,,,money_receipts.reported_net,Retain raw legacy value. Require known ordinary net basis and included allowances before standard net comparisons.
+SalaryEntry,netCompensation,real,yes,,,components.expense_or_allowance,Preserve reported basis. Never blindly add or subtract. Unknown inclusion excludes standardised net only.
+SalaryEntry,thirteenthMonth,text,yes,,,components.extra_month,"Map explicit no, yes, full, documented proportion or amount. Unknown entitlement never implies one full month."
+SalaryEntry,mealVouchers,real,yes,,,components.meal_face,Record documented face per day. Unknown employer share or days leaves employer value unpriced.
+SalaryEntry,ecoCheques,real,yes,,,components.eco_voucher,Use confirmed annual amount. Preserve zero and unknown separately. Never multiply a yearly credit by 12.
+SalaryEntry,groupInsurance,text,yes,,,components.pension_cover,"Map presence, split and base only when unambiguous. Store contribution rate as rate."
+SalaryEntry,otherInsurances,text,yes,,,components.insurance,"Whitelist named health, hospital, dental, ambulatory or income covers. Do not infer premium."
+SalaryEntry,otherBenefits,text,yes,,,components.unclassified,Only unambiguous dictionary matches as presence. Free prose cannot yield automatic prices.
+SalaryEntry,workCity,text,yes,,,profiles.work_place_id,Match within country and parent. Respect source granularity. Coarsen unresolved or ambiguous names.
+SalaryEntry,commuteDistance,text,yes,,,conditions.one_way_km or one_way_minutes,Explicit unit beats examples. Parse a number with km or minutes only if direction and unit agree. Mixed text remains unresolved.
+SalaryEntry,commuteMethod,text,yes,,,conditions.commute_mode,Allow multimodal aliases. Never conflate remote work and mobility budget.
+SalaryEntry,commuteCompensation,text,yes,,,components.travel_reimbursement,Keep money basis and unit if explicit. Do not duplicate net compensation.
+SalaryEntry,teleworkDays,real,yes,,,"conditions.remote_days, remote_fraction",Days/week when documented. Convert only if applicable workdays are known. Do not assume a five-day week.
+SalaryEntry,dayOffEase,text,yes,,,retired private context,No score inferred from prose. Omit from the core and expire with legacy reconciliation text.
+SalaryEntry,stressLevel,text,yes,,,retired private context,No score inferred from prose. Omit from the core and expire with legacy reconciliation text.
+SalaryEntry,reports,integer,yes,,,profiles.direct_reports_band,Employee management count if confirmed. Preserve 0. Do not interpret as abuse reports.
+SalaryEntry,source,text,yes,,,legacy_origin.provenance,Use restricted source markers for the manual-entry gate. No fetch. No public links or live ingestion.
+SalaryEntry,sourceUrl,text,yes,,,legacy_origin.provenance,Use restricted source markers for the manual-entry gate. No fetch. No public links or live ingestion.
+SalaryEntry,extraNotes,text,yes,,,private_details.notes,Retain only under restricted purpose. Never automatically publish unreviewed free text.
+SalaryEntry,isManualEntry,boolean,no,,true,legacy_origin.manual_state,False is out of scope. True is necessary but conflict checks still apply. Missing or contradictory provenance held separately.
+SalaryEntry,lastCommentsFetch,timestamptz,yes,,,legacy_origin.provenance,Use restricted source markers for the manual-entry gate. No fetch. No public links or live ingestion.
+SalaryEntry,ownerToken,text,yes,,,access_grants.legacy_verifier,"No printing or analytics. Verify format with owner-controlled fixtures. Digest or isolate with legacy verifier, never reuse as plaintext."
+SalaryEntry,editableUntil,timestamptz,yes,,,access_grants.legacy_expiry,Respect original expiry or unknown state. Never reopen an expired capability automatically.
+SalaryEntry,reviewStatus,text,no,reviewStatus,"""APPROVED""",legacy_origin.review_state,"Historical annotation only. Separate explicit abuse, deletion and withheld-publication state from statistical scoring."
+SalaryEntry,anomalyScore,real,yes,,,restricted import audit,Keep provenance as permitted. No production trust decision from a v1 score or reviewer.
+SalaryEntry,anomalyReason,text,yes,,,restricted import audit,Keep provenance as permitted. No production trust decision from a v1 score or reviewer.
+SalaryEntry,reviewedBy,integer,yes,,,restricted import audit,Keep provenance as permitted. No production trust decision from a v1 score or reviewer.
+SalaryEntry,reviewedAt,timestamptz,yes,,,restricted import audit,Keep provenance as permitted. No production trust decision from a v1 score or reviewer.
+SalaryEntry,reportCount,integer,no,,0,restricted abuse signal,Aggregate historical flag volume only. Never infer a salary is false.
+SalaryEntry,entryVersion,integer,yes,,,legacy_origin.source_version,Null and known later shapes have separate version contracts. Unknown versions stop publication.
+SalaryEntry,workerType,text,yes,workerType,,"revisions.work_track, profiles.status",Apply track decision table with structured evidence. No automatic legal form or bursary inference.
+SalaryEntry,salaryBasis,text,yes,salaryBasis,,pay_basis,"Map gross, net or both to presence checks. A mismatch leaves the affected metric unavailable."
+SalaryEntry,fixedGrossSalary,real,yes,,,employee_pay.fixed_gross,Structured monthly fixed part when applicable. Reconcile with legacy total.
+SalaryEntry,variableGrossSalary,real,yes,,,components.variable_cash,"Documented monthly amount. Distinguish paid, typical and target. No trailing annual value without eligible periods."
+SalaryEntry,hourlyRate,real,yes,,,employee_pay.hourly or typed rate,For a wage use hourly unit. Re-route only on independent evidence of business or student status.
+SalaryEntry,dayRate,real,yes,,,business_pay.provider_rate,"Confirm provider basis, VAT and period. Never assume a client budget or multiply by 220."
+SalaryEntry,agencyCutPercent,real,yes,,,business_pay.agency_ratio,Convert confirmed 0–100 percent to fraction. Retain unknown denominator. Flag ambiguous ratios.
+SalaryEntry,clientDayBudget,real,yes,,,business_pay.client_rate,Keep separate from provider invoice. Reconcile only with a documented margin basis.
+SalaryEntry,bursaryAmount,real,yes,,,award_pay.paid_amount,Actual award if grant and period known. No gross assigned from reference pay.
+SalaryEntry,virtualGrossSalary,real,yes,,,award_pay.virtual_reference,"Reference only. Excluded from employee, award and total compensation calculations."
+SalaryEntry,contractType,text,yes,contractType,,profiles.contract,"Map permanent, fixed term, interim, internship and freelance indicators. Check consistency with track."
+SalaryEntry,contractDurationMonths,integer,yes,,,profiles.duration_months,Positive stated term only. Do not turn a short placement into annual earnings.
+SalaryEntry,hasCompanyCar,boolean,yes,,,components.company_car.presence,"Reconcile yes, no and unknown with structured values. An unknown price is never zero."
+SalaryEntry,companyCarModel,text,yes,,,private_details.vehicle,Optional restricted string. Do not derive catalogue value or expose rare model.
+SalaryEntry,companyCarFuelType,text,yes,carFuelType,,"components.company_car.energy, card_scope","Map electric, hybrid, fuel and Belgium, Benelux, Europe. No card value by default."
+SalaryEntry,companyCarCardScope,text,yes,carCardScope,,"components.company_car.energy, card_scope","Map electric, hybrid, fuel and Belgium, Benelux, Europe. No card value by default."
+SalaryEntry,hasEquity,boolean,yes,,,components.equity.presence,"Keep tri-state. Value only vested, supported incremental amounts."
+SalaryEntry,locationGranularity,text,yes,locationGranularity,,profiles.location_granularity,"Country, province or city defines maximum allowed precision. Further coarsening is permitted."
+SalaryEntry,workProvince,text,yes,,,profiles.work_region_id,Normalise administrative code under work country. Never use residence to fill a gap.
+SalaryEntry,residenceCountry,text,yes,,,profiles.residence_country,Optional private ISO country. Cross-border marker requires different known codes.
+SalaryEntry,commuteUnit,text,yes,commuteUnit,,conditions.one_way_km or one_way_minutes,Explicit unit beats examples. Parse a number with km or minutes only if direction and unit agree. Mixed text remains unresolved.
+SalaryEntry,degreeId,integer,yes,,,profiles.education_id,Resolve loose Degree link in its country. Missing or conflicting lookup falls back to safe coarse education.
+SalaryEntry,publiclyListed,boolean,yes,,,profiles.listed,Optional private tri-state. No public combinations identifying employer.
+SalaryEntry,jobSatisfaction,integer,yes,,,conditions.satisfaction,Preserve 0–10 if in range. Do not derive a work-life score from this.
+SalaryEntry,commuteTimeMinutes,integer,yes,,,conditions.one_way_minutes,Typed minutes take precedence where meaning is known. Log disagreement with legacy distance text.
+Comment,id,serial,no,,,excluded,"Do not migrate into the site. No discussion, author's information or external content becomes a contribution. Reconcile only an aggregate excluded count."
+Comment,externalId,text,yes,,,excluded,"Do not migrate into the site. No discussion, author's information or external content becomes a contribution. Reconcile only an aggregate excluded count."
+Comment,body,text,no,,,excluded,"Do not migrate into the site. No discussion, author's information or external content becomes a contribution. Reconcile only an aggregate excluded count."
+Comment,author,text,yes,,,excluded,"Do not migrate into the site. No discussion, author's information or external content becomes a contribution. Reconcile only an aggregate excluded count."
+Comment,score,integer,yes,,0,excluded,"Do not migrate into the site. No discussion, author's information or external content becomes a contribution. Reconcile only an aggregate excluded count."
+Comment,createdAt,timestamptz,no,,now,excluded,"Do not migrate into the site. No discussion, author's information or external content becomes a contribution. Reconcile only an aggregate excluded count."
+Comment,depth,integer,no,,0,excluded,"Do not migrate into the site. No discussion, author's information or external content becomes a contribution. Reconcile only an aggregate excluded count."
+Comment,parentId,integer,yes,,,excluded,"Do not migrate into the site. No discussion, author's information or external content becomes a contribution. Reconcile only an aggregate excluded count."
+Comment,salaryEntryId,integer,no,,,excluded,"Do not migrate into the site. No discussion, author's information or external content becomes a contribution. Reconcile only an aggregate excluded count."
+Report,id,serial,no,,,feedback tickets,"Preserve source identity, times, status and priority in a restricted feedback system only under reviewed retention terms."
+Report,createdAt,timestamptz,no,,now,feedback tickets,"Preserve source identity, times, status and priority in a restricted feedback system only under reviewed retention terms."
+Report,updatedAt,timestamptz,no,,now,feedback tickets,"Preserve source identity, times, status and priority in a restricted feedback system only under reviewed retention terms."
+Report,title,text,no,,,feedback private fields,Redact unnecessary identifiers. Never index publicly. Keep historical resolution where available.
+Report,description,text,no,,,feedback private fields,Redact unnecessary identifiers. Never index publicly. Keep historical resolution where available.
+Report,type,text,no,reportType,,feedback tickets,"Preserve source identity, times, status and priority in a restricted feedback system only under reviewed retention terms."
+Report,status,text,no,reportStatus,"""TODO""",feedback tickets,"Preserve source identity, times, status and priority in a restricted feedback system only under reviewed retention terms."
+Report,priority,text,no,priority,"""MEDIUM""",feedback tickets,"Preserve source identity, times, status and priority in a restricted feedback system only under reviewed retention terms."
+Report,trackingId,text,no,,,retire and reissue securely,Treat historic status keys as potentially exposed. Never use as an edit key.
+Report,email,text,yes,,,separate protected contact,"Do not transfer by default. Require retained purpose, access controls and expiry for unresolved support."
+EntryReport,id,serial,no,,,moderation history,"Only necessary active abuse or rights cases, with scrubbed reasons, purpose and explicit retention."
+EntryReport,salaryEntryId,integer,no,,,moderation history,"Only necessary active abuse or rights cases, with scrubbed reasons, purpose and explicit retention."
+EntryReport,ipAddress,text,no,,,exclude,Do not migrate historic network identifiers.
+EntryReport,userAgent,text,yes,,,exclude,Do not migrate historic network identifiers.
+EntryReport,reason,text,yes,,,moderation history,"Only necessary active abuse or rights cases, with scrubbed reasons, purpose and explicit retention."
+EntryReport,createdAt,timestamptz,no,,now,moderation history,"Only necessary active abuse or rights cases, with scrubbed reasons, purpose and explicit retention."
+BenefitDefinition,id,serial,no,,,benefit crosswalk,"Inventory all keys and applicability by immutable definition key. Match allowed type, category, target version, country and track. Unknown keys preserved as unpriced."
+BenefitDefinition,key,text,no,,,benefit crosswalk,"Inventory all keys and applicability by immutable definition key. Match allowed type, category, target version, country and track. Unknown keys preserved as unpriced."
+BenefitDefinition,category,text,no,benefitCategory,,benefit crosswalk,"Inventory all keys and applicability by immutable definition key. Match allowed type, category, target version, country and track. Unknown keys preserved as unpriced."
+BenefitDefinition,valueType,text,no,benefitValueType,,benefit crosswalk,"Inventory all keys and applicability by immutable definition key. Match allowed type, category, target version, country and track. Unknown keys preserved as unpriced."
+BenefitDefinition,countries,text[],yes,,,benefit crosswalk,"Inventory all keys and applicability by immutable definition key. Match allowed type, category, target version, country and track. Unknown keys preserved as unpriced."
+BenefitDefinition,workerTypes,text[],yes,,,benefit crosswalk,"Inventory all keys and applicability by immutable definition key. Match allowed type, category, target version, country and track. Unknown keys preserved as unpriced."
+BenefitDefinition,createdAt,timestamptz,no,,now,benefit crosswalk,"Inventory all keys and applicability by immutable definition key. Match allowed type, category, target version, country and track. Unknown keys preserved as unpriced."
+EntryBenefit,id,serial,no,,,components legacy identity,Unique origin child ID and parent. Orphan or duplicate conflicting rows go to the child issue ledger.
+EntryBenefit,salaryEntryId,integer,no,,,components legacy identity,Unique origin child ID and parent. Orphan or duplicate conflicting rows go to the child issue ledger.
+EntryBenefit,benefitKey,text,no,,,components.definition_id,Resolve the key against the crosswalk at pay date. Report unknown keys and scope conflicts.
+EntryBenefit,valueNumeric,real,yes,,,component_values,Only typed known values and confirmed units. Keep per-component currency. Treat mixed free text as private unresolved. Prevent legacy plus structured duplicates.
+EntryBenefit,valueText,text,yes,,,component_values,Only typed known values and confirmed units. Keep per-component currency. Treat mixed free text as private unresolved. Prevent legacy plus structured duplicates.
+EntryBenefit,currency,text,yes,,,component_values,Only typed known values and confirmed units. Keep per-component currency. Treat mixed free text as private unresolved. Prevent legacy plus structured duplicates.
+EntryBenefit,createdAt,timestamptz,no,,now,components legacy identity,Unique origin child ID and parent. Orphan or duplicate conflicting rows go to the child issue ledger.
+Degree,id,serial,no,,,education crosswalk,"Map country, language alias, field and degree level by reviewed equivalence. Retain raw label privately if a level is not comparable."
+Degree,name,text,no,,,education crosswalk,"Map country, language alias, field and degree level by reviewed equivalence. Retain raw label privately if a level is not comparable."
+Degree,field,text,no,,,education crosswalk,"Map country, language alias, field and degree level by reviewed equivalence. Retain raw label privately if a level is not comparable."
+Degree,level,text,no,degreeLevel,,education crosswalk,"Map country, language alias, field and degree level by reviewed equivalence. Retain raw label privately if a level is not comparable."
+Degree,countries,text[],yes,,,education crosswalk,"Map country, language alias, field and degree level by reviewed equivalence. Retain raw label privately if a level is not comparable."
+Degree,createdAt,timestamptz,no,,now,education crosswalk,"Map country, language alias, field and degree level by reviewed equivalence. Retain raw label privately if a level is not comparable."
+Admin,id,serial,no,,,exclude,Provision fresh restricted administrator authentication and MFA during cutover. No password or email copy.
+Admin,email,text,no,,,exclude,Provision fresh restricted administrator authentication and MFA during cutover. No password or email copy.
+Admin,password,text,no,,,exclude,Provision fresh restricted administrator authentication and MFA during cutover. No password or email copy.
+Admin,createdAt,timestamptz,no,,now,exclude,Provision fresh restricted administrator authentication and MFA during cutover. No password or email copy.
+Admin,updatedAt,timestamptz,no,,now,exclude,Provision fresh restricted administrator authentication and MFA during cutover. No password or email copy.
+ExchangeRate,id,serial,no,,,historical audit only,"A last-known rate has no assumed direction, fixing date or history. Use dated approved FX for calculations."
+ExchangeRate,currency,text,no,,,historical audit only,"A last-known rate has no assumed direction, fixing date or history. Use dated approved FX for calculations."
+ExchangeRate,rate,real,no,,,historical audit only,"A last-known rate has no assumed direction, fixing date or history. Use dated approved FX for calculations."
+ExchangeRate,updatedAt,timestamptz,no,,now,historical audit only,"A last-known rate has no assumed direction, fixing date or history. Use dated approved FX for calculations."
+ExchangeRate,createdAt,timestamptz,no,,now,historical audit only,"A last-known rate has no assumed direction, fixing date or history. Use dated approved FX for calculations."
+City,id,serial,no,,,places and place_aliases crosswalk,"Validate code hierarchy, source licence and centroid. Aliases do not determine identity without a country and administrative parent."
+City,name,text,no,,,places and place_aliases crosswalk,"Validate code hierarchy, source licence and centroid. Aliases do not determine identity without a country and administrative parent."
+City,country,text,no,,,places and place_aliases crosswalk,"Validate code hierarchy, source licence and centroid. Aliases do not determine identity without a country and administrative parent."
+City,countryCode,text,yes,,,places and place_aliases crosswalk,"Validate code hierarchy, source licence and centroid. Aliases do not determine identity without a country and administrative parent."
+City,admin1Code,text,yes,,,places and place_aliases crosswalk,"Validate code hierarchy, source licence and centroid. Aliases do not determine identity without a country and administrative parent."
+City,admin2Code,text,yes,,,places and place_aliases crosswalk,"Validate code hierarchy, source licence and centroid. Aliases do not determine identity without a country and administrative parent."
+City,admin3Code,text,yes,,,places and place_aliases crosswalk,"Validate code hierarchy, source licence and centroid. Aliases do not determine identity without a country and administrative parent."
+City,admin4Code,text,yes,,,places and place_aliases crosswalk,"Validate code hierarchy, source licence and centroid. Aliases do not determine identity without a country and administrative parent."
+City,latitude,real,yes,,,places and place_aliases crosswalk,"Validate code hierarchy, source licence and centroid. Aliases do not determine identity without a country and administrative parent."
+City,longitude,real,yes,,,places and place_aliases crosswalk,"Validate code hierarchy, source licence and centroid. Aliases do not determine identity without a country and administrative parent."
+City,alternateNames,text,yes,,,places and place_aliases crosswalk,"Validate code hierarchy, source licence and centroid. Aliases do not determine identity without a country and administrative parent."
+City,createdAt,timestamptz,no,,now,places and place_aliases crosswalk,"Validate code hierarchy, source licence and centroid. Aliases do not determine identity without a country and administrative parent."
+City,updatedAt,timestamptz,no,,now,places and place_aliases crosswalk,"Validate code hierarchy, source licence and centroid. Aliases do not determine identity without a country and administrative parent."
+NewsletterSubscriber,id,serial,no,,,out of scope,Keep apart from salaries. Preserve opt-outs and verify consent and purpose separately before contemplating any continued mail.
+NewsletterSubscriber,email,text,no,,,out of scope,Keep apart from salaries. Preserve opt-outs and verify consent and purpose separately before contemplating any continued mail.
+NewsletterSubscriber,subscribedAt,timestamptz,no,,now,out of scope,Keep apart from salaries. Preserve opt-outs and verify consent and purpose separately before contemplating any continued mail.
+NewsletterSubscriber,isActive,boolean,no,,true,out of scope,Keep apart from salaries. Preserve opt-outs and verify consent and purpose separately before contemplating any continued mail.

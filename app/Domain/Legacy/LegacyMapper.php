@@ -1,0 +1,216 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Legacy;
+
+use App\Domain\Entries\Compensation\Compensation;
+use App\Domain\Entries\Validation\EntryValidator;
+use Carbon\CarbonImmutable;
+use Illuminate\Validation\ValidationException;
+
+/** All time-sensitive choices are pinned to the approved snapshot cutoff. */
+final readonly class LegacyMapper
+{
+    private BenefitMapper $benefits;
+
+    public function __construct(
+        private LegacyEnvironment $env,
+        private Conventions $policy,
+        private SourceSnapshot $source,
+        private CarbonImmutable $cutoff,
+        private EntryValidator $validator = new EntryValidator,
+    ) {
+        $this->benefits = new BenefitMapper($env, $policy, $source, $cutoff);
+    }
+
+    public function map(array $row, bool $suppressed): Candidate
+    {
+        $id = $row['id'];
+        $key = $this->env->sourceKey('SalaryEntry', $id);
+        $children = $this->source->children[$id] ?? [];
+        $dependencies = [];
+        foreach ($children as $child) {
+            $dependencies[] = [$child, $this->source->definitions[$child['benefitKey']] ?? []];
+        }
+        $digest = $this->env->digest('input_row', [$row, $dependencies, $this->source->degrees[$row['degreeId']] ?? null]);
+        $review = in_array($row['reviewStatus'], ['APPROVED', 'PENDING', 'REJECTED', 'NEEDS_REVIEW'], true)
+            ? $row['reviewStatus'] : 'UNKNOWN';
+        $candidate = new Candidate($key, $digest, $row['entryVersion'], $review, $row['createdAt']);
+        $evidence = $this->policy->rows[$id] ?? [];
+
+        try {
+            RowProblem::require(! $suppressed && ! ($evidence['suppressed'] ?? false), 'id', 'suppression', 'suppressed');
+            $this->manual($candidate, $row, $evidence);
+            RowProblem::require($review === 'APPROVED', 'reviewStatus', 'historical_visibility');
+            RowProblem::require($row['createdAt'] !== null && CarbonImmutable::parse($row['createdAt'])->lte($this->cutoff),
+                'createdAt', 'outside_snapshot', 'quarantined');
+
+            $version = $this->policy->versions[$row['entryVersion'] ?? 'unversioned'] ?? null;
+            RowProblem::require($version !== null, 'entryVersion', 'unverified_version');
+            $country = LegacyAliases::country($row['country']);
+            RowProblem::require($country !== null, 'country', 'work_country_unknown');
+            $currency = $row['currency'] ?? $version['default_currency'] ?? null;
+            RowProblem::require(is_string($currency) && strtoupper(trim($currency)) === 'EUR', 'currency', 'currency_unresolved');
+
+            if (isset($evidence['effective_month'])) {
+                $month = $evidence['effective_month'];
+                $candidate->monthEvidence = 'verified';
+            } else {
+                RowProblem::require($version['month_from_submission'] ?? false, 'createdAt', 'effective_period_unknown');
+                $month = CarbonImmutable::parse($row['createdAt'])->setTimezone('Europe/Brussels')->format('Y-m');
+                $candidate->monthEvidence = 'submitted_proxy';
+                $candidate->issue('createdAt', 'submission_month_proxy', 'info');
+            }
+
+            $pay = PayMapper::map($candidate, $row, $version, $evidence, $country);
+            $profile = $this->profile($candidate, $row, $country, $version, $evidence);
+            $input = ['effective_month' => $month, 'country' => $country] + $profile + $pay;
+            $input['benefits'] = $this->benefits->map($candidate, $row, $children, $version, $input);
+
+            $normalized = $this->validator->normalize($input, $this->cutoff->setTimezone('Europe/Brussels')->format('Y-m'));
+            $candidate->preview = Compensation::calculate($normalized);
+            foreach ($candidate->preview['warnings'] as $warning) {
+                $candidate->issue('validation', $warning);
+            }
+            $candidate->disposition = 'imported';
+        } catch (RowProblem $problem) {
+            $candidate->disposition = $problem->disposition;
+            $candidate->issue($problem->field, $problem->reason,
+                in_array($problem->disposition, ['excluded', 'suppressed'], true) ? 'info' : 'blocking');
+        } catch (ValidationException $validation) {
+            $candidate->disposition = 'quarantined';
+            foreach (array_keys($validation->errors()) as $field) {
+                $candidate->issue($field, 'canonical_validation', 'blocking');
+            }
+        }
+
+        if ($candidate->disposition !== 'imported') {
+            $candidate->children = [];
+            $candidate->reference = [];
+            $candidate->preview = null;
+            $excluded = in_array($candidate->disposition, ['excluded', 'suppressed'], true);
+            foreach ($children as $child) {
+                $candidate->children[] = $this->benefits->child($child, $excluded ? 'excluded' : 'held',
+                    $excluded ? null : 'parent_unresolved');
+            }
+        }
+
+        return $candidate;
+    }
+
+    private function manual(Candidate $candidate, array $row, array $evidence): void
+    {
+        if ($row['isManualEntry'] === false) {
+            $candidate->manual = 'non_manual';
+            throw new RowProblem('isManualEntry', 'non_manual', 'excluded');
+        }
+        $source = LegacyAliases::fold($row['source']);
+        $verified = in_array($source, ['website', 'manual', 'manual_entry', 'manual form', 'wagewatchers'], true)
+            || ($source === '' && ($evidence['manual_verified'] ?? false));
+        RowProblem::require($row['isManualEntry'] === true && $verified && ! $row['url_present'] && ! $row['external_activity'],
+            'source', 'provenance_conflict');
+
+        $candidate->manual = 'manual';
+        $candidate->ownership = match (true) {
+            ! $row['owner_present'] => 'missing',
+            $row['editableUntil'] === null => 'unknown_expiry',
+            CarbonImmutable::parse($row['editableUntil'])->lte($this->cutoff) => 'expired',
+            default => 'unverified',
+        };
+        if ($row['reportCount'] > 0) {
+            $candidate->issue('reportCount', 'historical_reports_require_review');
+        }
+    }
+
+    private function profile(Candidate $candidate, array $row, string $country, array $version, array $evidence): array
+    {
+        $age = $row['age'];
+        RowProblem::require($age === null || ($age >= 0 && $age <= 120), 'age', 'invalid_age', 'quarantined');
+        RowProblem::require(($age === null && ($evidence['adult'] ?? false)) || $age >= 18, 'age', 'adult_unverified');
+        $years = $row['workExperience'];
+        RowProblem::require(($version['experience_years'] ?? false) && $years !== null, 'workExperience', 'experience_unknown');
+        RowProblem::require($years >= 0 && $years <= 110, 'workExperience', 'invalid_experience', 'quarantined');
+        $role = LegacyAliases::role($row['jobTitle']);
+        RowProblem::require($role !== null && $role !== 'other', 'jobTitle', 'role_unmatched');
+
+        $education = LegacyAliases::education($row['education']);
+        if ($row['degreeId'] !== null) {
+            $degree = $this->source->degrees[$row['degreeId']] ?? null;
+            $level = match ($degree['level'] ?? null) {
+                'bachelor' => 'bachelor', 'master' => 'master', 'phd' => 'doctorate', default => null,
+            };
+            if ($level !== null && ($degree['countries'] === null || in_array($country, $degree['countries'], true))
+                && ($education === null || $education === $level)) {
+                $education = $level;
+            } else {
+                $candidate->issue('degreeId', 'degree_unresolved');
+            }
+        }
+        if ($education === null && $row['education'] !== null) {
+            $candidate->issue('education', 'education_unmatched');
+        }
+
+        $profile = [
+            'role' => $role,
+            'age' => match (true) {
+                $age === null => 'withheld', $age < 25 => 'under_25', $age < 35 => '25_34',
+                $age < 45 => '35_44', $age < 55 => '45_54', default => '55_plus',
+            },
+            'experience' => match (true) {
+                $years < 3 => '0_2', $years < 6 => '3_5', $years < 11 => '6_10', default => '11_plus',
+            },
+            'education' => $education ?? 'withheld',
+            'region' => 'country_only',
+            'sector' => LegacyAliases::sector($row['sector']),
+            'company_size' => LegacyAliases::size($row['employeeCount']),
+        ];
+
+        foreach (['employeeCount' => 'company_size', 'sector' => 'sector'] as $from => $to) {
+            if ($row[$from] !== null && $profile[$to] === null) {
+                $candidate->issue($from, 'optional_alias_unmatched');
+            }
+        }
+        if (in_array($row['locationGranularity'], ['province', 'city'], true)) {
+            $region = LegacyAliases::region($country, $row['workProvince']);
+            if ($region !== null) {
+                $profile['region'] = $region;
+            } else {
+                $candidate->issue('workProvince', 'region_unresolved');
+            }
+            if ($row['locationGranularity'] === 'city') {
+                $profile['city'] = LegacyAliases::city($country, $profile['region'], $row['workCity']);
+                if ($profile['city'] === null) {
+                    $candidate->issue('workCity', 'city_coarsened');
+                }
+            }
+        }
+
+        if ($row['vacationDays'] !== null) {
+            try {
+                RowProblem::require($version['separate_leave_days'] ?? false, 'vacationDays', 'combined_leave_unknown');
+                $profile['leave_days'] = LegacyNumbers::quantity($row['vacationDays'], 'vacationDays', 366);
+            } catch (RowProblem $problem) {
+                $candidate->issue($problem->field, $problem->reason);
+            }
+        }
+        if ($version['commute_one_way'] ?? false) {
+            $commute = LegacyNumbers::commute($row['commuteDistance'], $row['commuteUnit']);
+            if ($commute === null && $row['commuteDistance'] !== null) {
+                $candidate->issue('commuteDistance', 'ambiguous_unit');
+            }
+            $profile += $commute ?? [];
+            $minutes = $row['commuteTimeMinutes'];
+            if ($minutes !== null && $minutes >= 0 && $minutes <= 1440) {
+                if (isset($profile['commute_minutes']) && $profile['commute_minutes'] !== $minutes) {
+                    $candidate->issue('commuteTimeMinutes', 'typed_minutes_preferred');
+                }
+                $profile['commute_minutes'] = $minutes;
+            } elseif ($minutes !== null) {
+                $candidate->issue('commuteTimeMinutes', 'invalid_minutes');
+            }
+        }
+
+        return $profile;
+    }
+}
