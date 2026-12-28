@@ -42,6 +42,15 @@ it('localises stale and invalid web links without reflecting the requested path'
     ['/private-value', 404, 'nl', 'Pagina niet gevonden'],
 ]);
 
+it('keeps the branded 404 usable without JavaScript and gives other errors their real number', function () {
+    $this->get('/nl/verkeerde-link')
+        ->assertNotFound()->assertSee('/prism.webp')->assertSee('/support.webp')
+        ->assertSee('>404</span>', false)->assertSee('prefers-reduced-motion')
+        ->assertSee('href="/nl/explore"', false)->assertSee('Bekijk lonen');
+    $this->get('/en/explore?role=other')
+        ->assertStatus(400)->assertSee('>400</span>', false)->assertDontSee('/support.webp');
+});
+
 it('keeps JSON errors machine-readable', function () {
     $this->getJson('/api/reports')->assertNotFound()->assertHeader('Content-Type', 'application/json')
         ->assertDontSee('prism.webp');

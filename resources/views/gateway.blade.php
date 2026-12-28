@@ -1,5 +1,6 @@
 @php
     $code = $status ?? null;
+    $missing = in_array($code, [404], true);
     $column = ['en' => 0, 'nl' => 1, 'fr' => 2, 'de' => 3][$locale] ?? 0;
     $heading = match ($code) {
         null => ['Welcome', 'Welkom', 'Bienvenue', 'Willkommen'],
@@ -18,10 +19,10 @@
             'Starte einen neuen Vergleich und wähle deine Filter erneut.',
         ],
         404, 410 => [
-            'The link may have changed, or this edition may not be out yet.',
-            'De link kan gewijzigd zijn of deze editie is nog niet verschenen.',
-            'Le lien a peut-être changé ou cette édition n’est pas encore parue.',
-            'Der Link hat sich eventuell geändert oder diese Ausgabe ist noch nicht erschienen.',
+            'We lost track of this page. Luckily, we still know where the salaries are.',
+            'Deze pagina zijn we even kwijt. Gelukkig weten we de lonen wel te vinden.',
+            'On a perdu la trace de cette page. Heureusement, on sait où trouver les salaires.',
+            'Diese Seite ist uns entwischt. Zum Glück wissen wir, wo die Gehälter sind.',
         ],
         419 => [
             'Open WageWatchers again to start a new session.',
@@ -73,19 +74,46 @@
         .code { color:light-dark(#5642df,#b4abff); font-size:.94rem; font-weight:700; letter-spacing:.12em }
         h1 { font-size:clamp(2rem,4vw,3rem); line-height:1.12; letter-spacing:-.05em; text-wrap:balance; margin:.75rem 0 }
         p { color:light-dark(#4b4d6e,#c0c2db); line-height:1.6; margin:1.25rem auto 2rem; max-width:25rem; text-wrap:pretty }
-        a { display:inline-flex; align-items:center; gap:14px; padding:14px 22px; background:#5846e3; color:white; font-size:.97rem;
+        .brand { color:inherit; text-decoration:none; width:fit-content; margin-inline:auto; border-radius:12px }
+        .cta { display:inline-flex; align-items:center; gap:14px; padding:14px 22px; background:#5846e3; color:white; font-size:.97rem;
             font-weight:650; border-radius:40px; text-decoration:none; box-shadow:0 6px 21px #5846e328 }
-        a:hover { background:#4632d6 }
+        .cta:hover { background:#4632d6 }
         a:focus-visible { outline:3px solid light-dark(#5642df,#b4abff); outline-offset:4px }
+        @if($missing)
+        main { padding-block:clamp(28px,6svh,78px); max-width:39rem }
+        .brand { margin-bottom:clamp(24px,6.2svh,68px) }
+        .lost { position:relative; margin:0 auto clamp(16px,3.8svh,42px); width:min(73vw,27rem) }
+        .lost svg { display:block; width:100%; overflow:visible }
+        .heart { position:absolute; width:37%; height:auto; top:12.4%; left:31.5%; transform:rotate(-5deg);
+            filter:drop-shadow(0 11px 9px #6240ef26) }
+        .screen-reader { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap }
+        p { max-width:24rem; text-wrap:balance; margin-top:1rem }
+        @media (prefers-reduced-motion:no-preference) {
+            .heart { animation:float 6s ease-in-out infinite }
+            .spark { transform-box:fill-box; transform-origin:center; animation:glint 4s ease-in-out infinite alternate }
+            .second { animation-delay:-2.2s }
+            .cta { transition:transform .2s,box-shadow .2s }
+            .cta:hover { transform:translateY(-2px); box-shadow:0 10px 24px #5846e344 }
+            .cta svg { transition:transform .2s }
+            .cta:hover svg { transform:translateX(3px) }
+            @keyframes float { 50% { transform:translateY(-5%) rotate(2deg) } }
+            @keyframes glint { 0% { opacity:.64; transform:scale(.8) } 60%,100% { opacity:1; transform:scale(1.05) } }
+        }
+        @endif
     </style>
 </head>
 <body>
     <main>
-        <div class="brand"><img alt="" src="/prism.webp" width="49" height="36"> WageWatchers</div>
-        @if($code)<span class="code">{{ $code }}</span>@endif
+        <a class="brand" href="/{{ $locale }}/explore"><img alt="" src="/prism.webp" width="49" height="36"> WageWatchers</a>
+        @if($missing)
+            <span class="screen-reader">{{ $code }}</span>
+            @include('missing-art')
+        @elseif($code)
+            <span class="code">{{ $code }}</span>
+        @endif
         <h1>{{ $heading[$column] }}</h1>
         <p>{{ $message[$column] }}</p>
-        <a id="continue" href="/{{ $locale }}/{{ $path ?? 'explore' }}" data-languages="{{ implode(',', $languages ?? []) }}">
+        <a class="cta" id="continue" href="/{{ $locale }}/{{ $path ?? 'explore' }}" data-languages="{{ implode(',', $languages ?? []) }}">
             {{ $cta[$column] }}
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
         </a>
