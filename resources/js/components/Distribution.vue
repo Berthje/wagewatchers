@@ -27,7 +27,7 @@ function point(e: PointerEvent) {
     active.value = graph.value?.ticks.reduce((a, b) => Math.abs(a.x - at) < Math.abs(b.x - at) ? a : b).key || 'p50'
 }
 function label(value: number) {
-    return value !== 0 && value % 1000 === 0 ? money(value / 1000) + 'k' : money(value, p.digits)
+    return value !== 0 && value % 1000 === 0 && money(1).length <= 3 ? money(value / 1000) + 'k' : money(value, p.digits)
 }
 const legend = computed(() => graph.value?.ticks.filter(tick => ['p25','p50','p75'].includes(tick.key)) || [])
 const tooltip = computed(() => selected.value ? (selected.value.key === 'p50' ? '' : selected.value.key.toUpperCase() + ' · ') + money(selected.value.amount, p.digits) : '')
@@ -35,7 +35,7 @@ const colors = (fill: string) => 'url(#' + id + '-' + fill + ')'
 </script>
 
 <template>
-    <div v-if="graph && selected" class="dist" :class="{ cramped: graph.cramped }">
+    <div v-if="graph && selected" class="dist" :class="{ cramped: graph.cramped || label(graph.high).length > 8 || money(data.p75, digits).length > 8 }">
         <div role="slider" tabindex="0" :aria-label="t.hint" :aria-valuemin="1" :aria-valuemax="graph.ticks.length"
             :aria-valuenow="currentIndex + 1" :aria-valuetext="selected.key.toUpperCase() + ' ' + money(selected.amount, digits)"
             @keydown.left.prevent="move(-1)" @keydown.down.prevent="move(-1)" @keydown.right.prevent="move(1)" @keydown.up.prevent="move(1)"
@@ -68,7 +68,7 @@ const colors = (fill: string) => 'url(#' + id + '-' + fill + ')'
             <i v-for="tick in legend" :key="tick.key" class="dist-line" :style="{ left: tick.x*100+'%' }" />
             <span class="dist-hair" :style="{ left: selected.x*100+'%' }"></span>
             <span class="dist-dot" :style="{ left: selected.x*100+'%', bottom: graph.peak(selected.amount)*99+'%' }"></span>
-            <span class="dist-tooltip num" :style="{ left: 'clamp(68px, '+selected.x*100+'%, 100% - 68px)' }">{{ tooltip }}</span>
+            <span class="dist-tooltip num" :style="{ left: 'clamp(var(--half), '+selected.x*100+'%, 100% - var(--half))', '--half': 'min(49%, ' + Math.max(70, tooltip.length * 5.2 + 19) + 'px)' }">{{ tooltip }}</span>
         </div>
         <div class="dist-ticks" aria-hidden="true">
             <span class="dist-min">{{ label(graph.low) }}</span>
@@ -102,7 +102,9 @@ const colors = (fill: string) => 'url(#' + id + '-' + fill + ')'
 .dist-tick { display: grid; text-align: center; gap: 2px; white-space: nowrap; font-size: 16px; }
 .dist-tick b { font-weight: 715; }
 .dist-tick small { color: var(--muted); font-size: 13.5px; }
-.cramped .dist-ticks { display: flex; justify-content: space-evenly; }
+.cramped .dist-ticks { display: flex; justify-content: space-evenly; gap: 6px; height: auto; min-height: 60px; }
+.cramped .dist-tick { white-space: normal; font-size: clamp(12px, 3.5cqw, 16px); }
+.cramped .dist-tick b { overflow-wrap: anywhere; min-width: 0; }
 .cramped .dist-tick { position: static; transform: none; }
 .cramped :is(.dist-min, .dist-max) { display: none; }
 @container (max-width: 535px) {

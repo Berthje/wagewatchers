@@ -2,17 +2,21 @@
 import { computed, ref, watch } from 'vue'
 import { Check, ChevronDown, Minus, Plus, Search } from '@lucide/vue'
 import { normalize, useUI } from '@/lib/ui'
+import { decimal } from '@/lib/entry'
+import Allocation from './Allocation.vue'
 import type { BenefitAnswer, Input, Labels } from '@/lib/types'
 import SelectBox from '../SelectBox.vue'
 import AmountField from './AmountField.vue'
 
 const data = defineModel<Input>({ required: true })
 const p = defineProps<{ errors: Labels }>()
-const { t, catalog } = useUI({
+const { t, catalog, money } = useUI({
     yes: ['I have this', 'Ik krijg dit', 'Je le reçois', 'Erhalte ich'],
     no: ['No', 'Nee', 'Non', 'Nein'],
     unknown: ['Skip', 'Overslaan', 'Passer', 'Auslassen'],
     optional: ['Optional', 'Optioneel', 'Facultatif', 'Optional'],
+    allowance: ['Report only regular reimbursements outside home working, commuting and mobility. These do not change ordinary net salary.', 'Vul alleen vaste vergoedingen in buiten thuiswerk, woon-werkverkeer en mobiliteit. Je gewone nettoloon blijft gelijk.', 'Indiquez les remboursements réguliers hors télétravail, trajets et mobilité. Le salaire net reste inchangé.', 'Nur regelmäßige Erstattungen abseits von Heimarbeit, Pendeln und Mobilität. Der Nettolohn bleibt gleich.'],
+    deposit: ['Already separated from your bank deposit', 'Al afgesplitst van je storting', 'Déjà déduit du virement', 'Bereits von der Überweisung getrennt'],
     find: ['Find a benefit', 'Zoek een voordeel', 'Chercher un avantage', 'Leistung suchen'],
     more: ['Show all benefits', 'Alle voordelen', 'Tous les avantages', 'Alle Leistungen anzeigen'],
     none: ['No matching benefits', 'Geen passende voordelen', 'Aucun avantage trouvé', 'Keine Treffer'],
@@ -33,7 +37,7 @@ const pack = computed(() => catalog.value.packs[data.value.country])
 const list = computed(() => Object.entries(pack.value.benefits).filter(([, b]) => b.tracks.includes(data.value.track)))
 const visible = computed(() => list.value.filter(([code,b],i) =>
     query.value ? normalize(b.label + ' ' + code).includes(normalize(query.value)) :
-        expanded.value || i < 5 || code in data.value.benefits))
+        expanded.value || i < 5 || code === 'expenses' || code in data.value.benefits))
 const hasExtras = computed(() => Object.values(data.value.benefits).some(v => v.present))
 function line(code: string): BenefitAnswer | undefined { return data.value.benefits[code] }
 function answer(code: string, value: 'yes' | 'no' | 'unknown') {
@@ -46,8 +50,15 @@ function note(code: string) {
     if (['ikb','mobility_budget'].includes(code)) return t.value.budget
     if (code === 'meal_vouchers') return t.value.vouchers
     if (code === 'company_car') return t.value.car
-    if (['expenses','commute','home_office','expat_allowance'].includes(code)) return t.value.context
+    if (code === 'expenses') return t.value.allowance
+    if (['commute','home_office','expat_allowance'].includes(code)) return t.value.context
     return t.value.extra
+}
+function deposited(code: string) {
+    if (data.value.net_basis !== 'deposit') return null
+    const raw = code === 'expenses' ? data.value.included_expenses : code === 'mobility_budget' ? data.value.included_mobility : undefined
+    const amount = decimal(raw)
+    return amount && Number(amount) > 0 ? money(amount, 2) : null
 }
 function keyFor(code:string, name:string) { return 'benefits.'+code+'.'+name }
 function set(code: string, name: string, v: string | number | boolean | undefined) {
@@ -84,6 +95,7 @@ watch(() => p.errors, (issues) => {
                     </div>
                     <template v-if="line(code)?.present">
                         <p class="sub">{{ note(code) }}</p>
+                        <p v-if="deposited(code)" class="sub deposit"><Check :size="16" />{{ t.deposit }} · {{ deposited(code) }}</p>
                         <template v-for="(field, name) in benefit.fields" :key="name">
                             <label v-if="field.type === 'boolean'" class="tick">
                                 <input type="checkbox" :checked="!!line(code)?.[name]" @change="set(code,name,($event.target as HTMLInputElement).checked)" />
@@ -98,7 +110,9 @@ watch(() => p.errors, (issues) => {
                                 :integer="field.type === 'integer'" :unit="field.type === 'money' ? '€' : ''" :placeholder="t.optional"
                                 @update:model-value="v => set(code,name,v)" />
                         </template>
-                        <p class="sub">{{ t.help }}</p>
+                        <Allocation v-if="code === 'ikb' || code === 'mobility_budget'" :code :answer="line(code)!"
+                            @zero="fields => fields.forEach(name => set(code,name,'0'))" />
+                        <p v-else class="sub">{{ t.help }}</p>
                     </template>
                 </div>
             </section>
@@ -132,6 +146,8 @@ watch(() => p.errors, (issues) => {
 .benefit-form .segments { width: fit-content; }
 .benefit-form .segments button { font-size: 13px; padding-inline: 12px; }
 .sub { font-size: 13px; }
+.deposit { display: flex; align-items: flex-start; gap: 7px; color: var(--green); font-weight: 630; }
+.deposit svg { margin-top: 2px; }
 .confirm-extra { padding-block: 18px 0; border-top: 1px solid var(--edge); }
 @media (max-width: 470px) { .benefit-form .segments button { padding-inline: 8px; font-size: 12px; } }
 </style>

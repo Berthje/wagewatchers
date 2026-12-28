@@ -225,13 +225,13 @@ onBeforeUnmount(() => {
             </div>
             <aside class="stack">
                 <section>
-                    <h3 class="row"><ShieldCheck :size="21" />{{ t.safe }}</h3>
+                    <h2 class="row"><ShieldCheck :size="21" />{{ t.safe }}</h2>
                     <p class="sub">{{ t.verification }}</p>
                 </section>
                 <section>
-                    <h3 class="row">
+                    <h2 class="row">
                         <MessageSquareText v-if="tab === 'write'" :size="20" /><KeyRound v-else :size="20" />{{ t.nextSteps }}
-                    </h3>
+                    </h2>
                     <p class="sub">{{ t.nextNote }}</p>
                 </section>
             </aside>
@@ -249,8 +249,8 @@ onBeforeUnmount(() => {
 .feedback-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(250px, 32%); gap: clamp(35px, 7vw, 90px); padding-block: 38px 75px; }
 .forms, .forms > * { min-width: 0; }
 .feedback-body aside { align-self: start; border-left: 1px solid var(--edge); padding-left: clamp(22px, 3vw, 38px); gap: 30px; }
-aside h3 { font-size: 16px; }
-aside h3 svg { color: var(--violet); }
+aside h2 { font-size: 16px; }
+aside h2 svg { color: var(--violet); }
 aside .sub { margin-top: 9px; }
 .field small { color: var(--muted); font-weight: 525; font-size: 12px; }
 .field .sub { font-size: 13px; }

@@ -29,8 +29,8 @@ function changeYear(y: string) {
     <div class="date-row" data-field="effective_month">
         <span>{{ t.title }}</span>
         <div class="row">
-            <SelectBox :model-value="value.slice(5,7)" :label="t.month" :options="months" compact @update:model-value="k => { if (k) value = year+'-'+k }" />
-            <SelectBox :model-value="year" :label="t.year" :options="available" compact @update:model-value="k => k && changeYear(k)" />
+            <SelectBox :model-value="value.slice(5,7)" :label="t.month" :options="months" compact kind="period" order="ascending" @update:model-value="k => { if (k) value = year+'-'+k }" />
+            <SelectBox :model-value="year" :label="t.year" :options="available" compact order="descending" @update:model-value="k => k && changeYear(k)" />
         </div>
     </div>
 </template>

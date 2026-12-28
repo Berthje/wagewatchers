@@ -25,12 +25,15 @@ const suggestion = computed(() => /^\s*\d{1,3}[.,]\d{3}\s*$/.test(String(next.va
 <template>
     <div class="field" :data-field="name">
         <label :for="id">{{ label }}</label>
-        <div class="amount field-input" :class="{ 'is-invalid': issue }">
-            <span v-if="unit === '€'">€</span>
-            <input :id v-model="next" type="text" :inputmode="integer ? 'numeric':'decimal'" :readonly :aria-required="required || undefined"
-                :aria-describedby="issue || hint ? id+'-help' : undefined" :aria-invalid="issue ? true : undefined"
-                :placeholder autocomplete="off" spellcheck="false" maxlength="24" />
-            <span v-if="unit && unit !== '€'">{{ unit }}</span>
+        <div class="row amount-row">
+            <div class="amount field-input" :class="{ 'is-invalid': issue }">
+                <span v-if="unit === '€'">€</span>
+                <input :id v-model="next" type="text" :inputmode="integer ? 'numeric':'decimal'" :readonly :aria-required="required || undefined"
+                    :aria-describedby="issue || hint ? id+'-help' : undefined" :aria-invalid="issue ? true : undefined"
+                    :placeholder autocomplete="off" spellcheck="false" maxlength="24" />
+                <span v-if="unit && unit !== '€'">{{ unit }}</span>
+            </div>
+            <slot />
         </div>
         <p v-if="issue" :id="id+'-help'" class="field-error" role="status">{{ issue }}
             <button v-if="suggestion" type="button" class="underline" @click="next = suggestion">{{ t.mean }} {{ suggestion }}?</button>
@@ -39,7 +42,8 @@ const suggestion = computed(() => /^\s*\d{1,3}[.,]\d{3}\s*$/.test(String(next.va
     </div>
 </template>
 <style scoped>
-.amount { display: flex; align-items: center; gap: 10px; }
+.amount-row { min-width: 0; }
+.amount { display: flex; align-items: center; gap: 10px; flex: 1; }
 .amount span { font-size: 15px; color: var(--muted); font-weight: 630; white-space: nowrap; }
 .amount input { font-size: 16px; height: 100%; min-width: 0; width: 100%; outline: none; font-weight: 625; font-variant-numeric: tabular-nums; }
 .amount input::placeholder { font-size: 15px; font-weight: 490; color: var(--quiet); }

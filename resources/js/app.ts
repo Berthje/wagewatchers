@@ -3,8 +3,10 @@ import { createInertiaApp } from '@inertiajs/vue3'
 import { createApp, createSSRApp, h } from 'vue'
 import { resolve, title } from './inertia'
 import { captureOwnerFragment } from './lib/ownerEdit'
+import { observeModals } from './lib/modalFocus'
 
 captureOwnerFragment()
+observeModals()
 
 void createInertiaApp({
     resolve,

@@ -1,0 +1,18 @@
+export const context = {
+    journey: ['Commute and time off', 'Reistijd en verlof', 'Trajets et congés', 'Arbeitsweg und Urlaub'],
+    remote: ['Work week and balance', 'Werkweek en balans', 'Semaine et équilibre', 'Arbeitswoche und Alltag'],
+    contract: ['Agreement and pay scale', 'Cao en loonschaal', 'Convention et barème', 'Tarifvertrag und Gehaltsstufe'],
+    director: ['Director pay', 'Bedrijfsleidersloon', 'Rémunération de dirigeant', 'Geschäftsführergehalt'],
+    directorPay: ['Gross director pay per month', 'Brutoloon als bedrijfsleider per maand', 'Rémunération brute de dirigeant par mois', 'Bruttogehalt der Geschäftsführung pro Monat'],
+    directorHint: ['Your own salary, excluding dividends. It stays separate from invoices and turnover.', 'Je eigen loon zonder dividenden. Het blijft apart van facturen en omzet.', 'Votre salaire hors dividendes, séparé des factures et du chiffre d’affaires.', 'Dein Gehalt ohne Dividenden. Es bleibt getrennt von Rechnungen und Umsatz.'],
+    agreement: ['Collective agreement', 'Collectieve arbeidsovereenkomst', 'Convention collective', 'Tarifvertrag'],
+    pay_scale: ['Pay scale or grade', 'Loonschaal of barema', 'Échelle ou barème', 'Gehaltsstufe oder Besoldungsgruppe'],
+    working_days: ['Days worked per week', 'Werkdagen per week', 'Jours de travail par semaine', 'Arbeitstage pro Woche'],
+    remote_days: ['Of which at home', 'Waarvan thuis', 'Dont à domicile', 'Davon im Homeoffice'],
+    dayHint: ['Use a typical week. Fill in both amounts or leave both blank.', 'Neem een gewone week. Vul beide getallen in of laat ze allebei leeg.', 'Pour une semaine type. Remplissez les deux cases ou laissez-les vides.', 'Für eine typische Woche. Beide Felder ausfüllen oder beide leer lassen.'],
+    work_life: ['Work-life balance', 'Balans werk en privé', 'Équilibre vie pro et privée', 'Work-Life-Balance'],
+    low: ['Poor', 'Slecht', 'Difficile', 'Schlecht'],
+    high: ['Excellent', 'Uitstekend', 'Excellent', 'Ausgezeichnet'],
+    only: ['Private details', 'Privédetails', 'Détails privés', 'Private Angaben'],
+    privacyHint: ['These details stay out of public statistics and Reddit exports.', 'Deze details blijven uit publieke statistieken en Reddit-teksten.', 'Ces réponses sont exclues des statistiques publiques et de l’export Reddit.', 'Diese Angaben bleiben aus öffentlichen Statistiken und Reddit-Exporten heraus.'],
+} as const

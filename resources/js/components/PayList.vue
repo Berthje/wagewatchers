@@ -179,15 +179,15 @@ tbody tr:hover { background: var(--wash); }
 tbody a { display: block; padding-block: 20px; font-weight: 665; }
 tbody a::after { content: ''; position: absolute; inset: 0; left: 45px; }
 .check { width: 45px; text-align: center; }
-.check input { display: block; cursor: pointer; margin: auto; width: 17px; height: 17px; accent-color: var(--violet); }
+.check input { margin: auto; vertical-align: middle; }
 .check input:disabled { opacity: .4; }
 .tail { text-align: right; color: var(--muted); width: 32px; }
 .col-p25, .col-sample, .col-p50 { white-space: nowrap; }
 td.col-top { font-size: 14px; }
 small { display: none; color: var(--muted); font-size: 12px; font-weight: 535; margin-top: 4px; }
 .method { font-size: 13px; margin-top: 18px; }
-.method a { color: var(--violet); }
-.method a:hover { text-decoration: underline; }
+.method a { color: var(--violet); text-decoration: underline; text-underline-offset: 3px; }
+.method a:hover { text-decoration-thickness: 2px; }
 .empty { padding: 23px 18px; border-radius: 16px; background: var(--wash); color: var(--muted); font-size: 14px; display: grid; justify-items: start; gap: 8px; }
 .comparison-line { margin-bottom: 16px; }
 @media (max-width: 1030px) { .col-top { display: none; } }
@@ -214,6 +214,7 @@ small { display: none; color: var(--muted); font-size: 12px; font-weight: 535; m
     .list-wrap > p { font-size: 14px; }
     tbody a { padding-block: 15px; overflow-wrap: anywhere; }
     td,th { padding-inline: 4px; }
-    .col-p50 small { font-size: 11px; }
+    .col-p50 small { font-size: 11px; max-width: 46vw; margin-left: auto; white-space: normal; text-wrap: balance; }
+    .col-p50 b { font-size: clamp(12px, 3.6vw, 14px); }
 }
 </style>

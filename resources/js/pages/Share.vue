@@ -116,7 +116,7 @@ const summary = computed(() => {
                         </div>
                         <details class="review-lines" open>
                             <summary>{{ t.detailsTitle }} <ChevronDown :size="17" /></summary>
-                            <EntrySummary :entry="preview" />
+                            <EntrySummary :entry="preview" compact />
                             <button type="button" class="text-action mt-4" :disabled="locked" @click="move(1)"><Pencil />{{ t.pay }}</button>
                         </details>
                         <div class="optional-tools">

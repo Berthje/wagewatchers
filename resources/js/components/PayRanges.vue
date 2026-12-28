@@ -39,7 +39,7 @@ const scale = computed(() => {
                         <i v-if="s.p25 !== null" :style="{ left: scale(s.p25)+'%', width: (scale(s.p75)-scale(s.p25))+'%' }" />
                         <b :style="{ left: scale(s.p50)+'%' }" />
                     </span>
-                    <strong class="num">{{ money(s.p50, digits) }}</strong>
+                    <strong class="num" :class="{ wide: money(s.p50, digits).length >= 10 }">{{ money(s.p50, digits) }}</strong>
                     <ChevronRight :size="17" />
                 </button>
             </template>
@@ -68,6 +68,8 @@ const scale = computed(() => {
 .key span:last-child i { width: 17px; background: var(--handle); }
 .range { min-height: 53px; width: 100%; text-align: left; display: grid; grid-template-columns: minmax(105px,19%) minmax(0,1fr) 115px 38px; align-items: center; border-top: 1px solid var(--edge); font-size: 16.5px; font-weight: 555; letter-spacing: -.025em; color: var(--copy); }
 .range strong { font-size: 17px; text-align: right; letter-spacing: -.032em; color: var(--ink); font-weight: 720; }
+.range:has(strong.wide) { grid-template-columns: minmax(78px,19%) minmax(24px,1fr) max-content 24px; }
+.range strong.wide { padding-left: 15px; font-size: clamp(12px,3vw,16px); }
 .range svg { justify-self: end; color: var(--quiet); transition: transform .18s; }
 .range:hover, .range:hover strong { color: var(--violet); }
 .range:hover svg { transform: translateX(2px); color: var(--violet); }

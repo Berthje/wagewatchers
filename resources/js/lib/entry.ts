@@ -5,9 +5,11 @@ export const deductions = ['included_expenses', 'included_mobility', 'included_o
 const quantities = [
     'gross','weekly_hours','full_time_hours','net_amount', ...deductions, 'rate','turnover','hours_per_day',
     'billable_days','award','leave_days','adv_days','commute_km','commute_minutes',
+    'working_days','remote_days','director_gross_month','work_life',
 ]
 const trackSpecific = ['rate','rate_unit','basis','award','hours_per_day','billable_days','turnover','legal_form',
-    'gross','period','weekly_hours','full_time_hours','net_amount','net_basis',...deductions,'package_complete','status']
+    'gross','period','weekly_hours','full_time_hours','net_amount','net_basis',...deductions,'package_complete','status',
+    'agreement','pay_scale','director_gross_month']
 
 /** A single thousands separator can mean a decimal. Never guess which unit someone intended. */
 export function decimal(raw?: string | number): string | null {
@@ -62,12 +64,16 @@ function applyBasis(data: Input) {
 export function changeMarket(old: Input, country: string, track: Track): Input {
     const data = copy(old)
     if (data.country !== country) {
-        for (const k of ['region','city','status','legal_form','package_complete','adv_days']) delete data[k]
+        for (const k of ['region','city','status','legal_form','package_complete','adv_days','agreement','pay_scale']) delete data[k]
         data.benefits = {}
         data.country = country
     }
     if (data.track !== track) {
         for (const k of trackSpecific) delete data[k]
+        if (!['employee','student'].includes(track)) {
+            delete data.leave_days
+            delete data.adv_days
+        }
         data.benefits = {}
         data.track = track
         applyBasis(data)
@@ -88,6 +94,7 @@ export function prepare(input: Input, catalog: Catalog) {
     if (data.net_basis !== 'deposit') for (const k of deductions) delete data[k]
     if (!data.net_basis || data.net_basis === 'unknown') delete data.net_amount
     if (!data.gross) delete data.period
+    if (data.track.startsWith('freelance') && !data.rate) delete data.rate_unit
     if (data.role !== 'other' && !data.raw_title) delete data.raw_title
     const errors: string[] = []
     for (const [k,v] of Object.entries(data)) {

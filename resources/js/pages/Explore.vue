@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, provide, ref, watch } from 'vue'
 import { Link, router } from '@inertiajs/vue3'
 import { ArrowDown, ArrowRight, ArrowUpRight, BriefcaseBusiness, CalendarDays, ChevronDown, Clock3, Factory, Info, ListFilter, Plus, SlidersHorizontal, UsersRound, X } from '@lucide/vue'
 import { explore } from '@/copy/explore'
@@ -7,6 +7,7 @@ import { useUI, asQuery } from '@/lib/ui'
 import { choices, facets, unit, updateFilters } from '@/lib/filters'
 import type { Facet, Filters, Groups, Report, Summary, Track } from '@/lib/types'
 import { profile, percentiles } from '@/lib/distribution'
+import { currencyContext, selectDisplay, type Fixing } from '@/lib/displayCurrency'
 import PrismShell from '@/components/PrismShell.vue'
 import FindOption from '@/components/FindOption.vue'
 import SelectBox from '@/components/SelectBox.vue'
@@ -19,8 +20,15 @@ import PackageDetail from '@/components/PackageDetail.vue'
 import Sheet from '@/components/Sheet.vue'
 import '@/../css/explore.css'
 
-const p = defineProps<{ report: Report, rows: Groups, axes: Facet[], by: Facet | null }>()
-const { t, path, action, catalog, props, money, month } = useUI(explore)
+const p = defineProps<{ report: Report, rows: Groups, axes: Facet[], by: Facet | null, fx: Fixing }>()
+const currency = ref('EUR')
+const display = computed(() => selectDisplay(p.fx, currency.value))
+provide(currencyContext, display)
+const { t, path, action, catalog, props, money, month, locale } = useUI(explore, display)
+const currencies = computed(() => Object.fromEntries(Object.keys(p.fx.rates).map(code => [code, code])))
+const fixingDate = computed(() => p.fx.date ? new Intl.DateTimeFormat(locale.value, {
+    day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC',
+}).format(new Date(p.fx.date+'T00:00:00Z')) : '')
 const filterSheet = ref(false)
 const how = ref(false)
 const loading = ref(false)
@@ -57,7 +65,7 @@ function visit(next: Filters, by?: Facet, resetScroll = false) {
     loading.value = true
     router.get(path('explore') + asQuery({ ...next, by }), {}, {
         preserveScroll: !resetScroll, preserveState: true,
-        only: ['report', 'by', 'rows', 'axes'],
+        only: ['report', 'by', 'rows', 'axes', 'fx'],
         onFinish() { if (id === request) { loading.value = false; pending.value = null } },
     })
 }
@@ -78,7 +86,7 @@ watch(() => p.report.release, () => { detail.value = null })
 
 <template>
     <PrismShell active="explore" :title="t.title">
-        <div class="explore-hero">
+        <div class="explore-hero" :class="{ converted: display.code !== 'EUR' }">
             <div class="wrap">
                 <div class="hero-heading">
                     <h1>
@@ -93,6 +101,9 @@ watch(() => p.report.release, () => { detail.value = null })
                             :options="Object.fromEntries(Object.entries(catalog.countries).map(([k,v]) => [k,v.label]))"
                             @update:model-value="value => update({ country: value })" />
                         <i></i><span><CalendarDays :size="16" />{{ t.last }}</span>
+                        <template v-if="fx.date">
+                            <i></i><SelectBox v-model="currency" plain :label="t.currency" :options="currencies" />
+                        </template>
                     </div>
                 </div>
                 <div class="chip-line">
@@ -119,7 +130,8 @@ watch(() => p.report.release, () => { detail.value = null })
                         <button class="measure-label" type="button" :aria-label="heading + ' · ' + t.numbers" @click="how = true">
                             {{ heading }}<Info :size="16" />
                         </button>
-                        <div class="salary-line" :class="{ 'long-number': money(report.p50, digits).length >= 8 }">
+                        <div class="salary-line" :class="{ 'long-number': money(report.p50, digits).length >= 8 }"
+                            :style="{ '--characters': money(report.p50, digits).length }">
                             <strong>{{ money(report.p50, digits) }}</strong>
                             <span>/ {{ t[unit(f.metric)] }}</span>
                         </div>
@@ -129,6 +141,9 @@ watch(() => p.report.release, () => { detail.value = null })
                             <span v-else>{{ t.protected }}</span>
                         </div>
                         <MetricChooser :filters="selected" @select="metric => update({metric})" />
+                        <button v-if="display.code !== 'EUR'" type="button" class="exchange" @click="how = true">
+                            {{ t.approx }} · ECB · {{ fixingDate }}<Info :size="14" />
+                        </button>
                         <Link class="btn solid large compare-button" :href="path('compare') + asQuery(f)">{{ t.compare }} <ArrowUpRight :size="18" /></Link>
                     </section>
                     <div v-if="hasChart" class="visual">
@@ -136,7 +151,11 @@ watch(() => p.report.release, () => { detail.value = null })
                     </div>
                     <div v-else class="unpublished">
                         <span class="haze-mark" aria-hidden="true"><i v-for="n in 9" :key="n" :style="{ height: (100-Math.abs(5-n)*16)+'%' }"></i></span>
-                        <h2>{{ report.available ? t.limited : t.protected }}</h2>
+                        <h2>{{ report.available ? report.p25 === null ? t.limited : t.tied : t.protected }}</h2>
+                        <div v-if="report.available && report.p25 !== null" class="row num flex-wrap">
+                            <strong>P25 · {{ money(report.p25, digits) }}</strong>
+                            <strong>P75 · {{ money(report.p75, digits) }}</strong>
+                        </div>
                         <p v-if="!report.available">{{ t.private }}</p>
                         <div v-if="!report.available" class="row flex-wrap">
                             <a class="btn primary" :href="action('share')"><Plus :size="17" /> {{ t.share }}</a>
@@ -157,6 +176,7 @@ watch(() => p.report.release, () => { detail.value = null })
         <Sheet v-model:open="how" :title="t.numbers" :description="catalog.metrics[f.metric]">
             <div class="stack">
                 <p>{{ t.howBody }}</p>
+                <p v-if="display.code !== 'EUR'" class="sub">{{ t.conversion }} · ECB {{ fixingDate }} · 1 EUR = {{ display.rate }} {{ display.code }}</p>
                 <p v-if="f.metric.startsWith('net')" class="sub">{{ t.netBody }}</p>
                 <dl>
                     <template v-for="key in percentiles" :key>

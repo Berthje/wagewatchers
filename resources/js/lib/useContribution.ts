@@ -226,7 +226,7 @@ export function useContribution(p: { filters: Filters, compare: boolean }) {
         if (url) window.location.assign(url)
     }
     async function revalidate() {
-        const entry = edit.value?.entry || result.value
+        const entry = result.value || edit.value?.entry
         if (!entry || document.hidden) return
         try {
             const { entries } = await api<{ entries: Entry[] }>(locale.value,'entries')
@@ -242,6 +242,14 @@ export function useContribution(p: { filters: Filters, compare: boolean }) {
             timer = setTimeout(() => { void saveDraft() },1000)
         }
     }, { deep:true, flush:'sync' })
+    watch(() => ({...(sheetInput.value ?? input.value)}), (values, prior) => {
+        const keys = Object.keys(errors.value)
+        if (!keys.length) return
+        for (const key of keys) {
+            if (prior[key] !== values[key] && !key.startsWith('benefits.')) delete errors.value[key]
+        }
+        if (!Object.keys(errors.value).length && !interrupted.value) error.value = ''
+    })
     onMounted(async () => {
         const intent = consumeEdit()
         if (intent && !props.value.preview) {

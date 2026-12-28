@@ -41,7 +41,8 @@ export type Input = {
     'region' | 'city' | 'work_mode' | 'raw_title' | 'company_name' | 'notes' | 'legal_form' | 'period' |
     'gross' | 'net_basis' | 'net_amount' | 'included_expenses' | 'included_mobility' | 'included_other' |
     'rate' | 'rate_unit' | 'turnover' | 'award' | 'basis' | 'weekly_hours' | 'full_time_hours' |
-    'hours_per_day' | 'billable_days' | 'leave_days' | 'adv_days' | 'commute_km' | 'commute_minutes', string>> &
+    'hours_per_day' | 'billable_days' | 'leave_days' | 'adv_days' | 'commute_km' | 'commute_minutes' |
+    'agreement' | 'pay_scale' | 'working_days' | 'remote_days' | 'director_gross_month' | 'work_life', string>> &
     { package_complete?: boolean, [k: string]: Value | Record<string, BenefitAnswer> | undefined }
 export type Preview = {
     input: Input, warnings: string[], metrics: Labels,
@@ -50,6 +51,6 @@ export type Preview = {
         gross_cash_year?: string, revenue_scenario?: string },
 }
 export type Entry = Preview & {
-    series_id: string, observation_id: string, revision: number,
+    series_id: string, observation_id: string, revision: number, outside_metrics?: string[],
     access: { mode: 'owner' | 'temporary', fresh_until: string | null, expires_at: string | null, remembered_until: string | null }
 }

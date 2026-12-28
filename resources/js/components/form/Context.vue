@@ -1,17 +1,20 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { LockKeyhole } from '@lucide/vue'
+import { CalendarDays, LockKeyhole, Route, ScrollText, Wallet } from '@lucide/vue'
+import { context } from '@/copy/context'
 import { filterLabels } from '@/copy/explore'
 import { useUI } from '@/lib/ui'
 import type { Input, Labels } from '@/lib/types'
 import SelectBox from '../SelectBox.vue'
 import FindOption from '../FindOption.vue'
 import AmountField from './AmountField.vue'
+import ContextSection from './ContextSection.vue'
 
-defineProps<{ errors: Labels }>()
+const p = defineProps<{ errors: Labels }>()
 const data = defineModel<Input>({ required: true })
 const { t, catalog } = useUI({
     ...filterLabels,
+    ...context,
     optional: ['Optional', 'Optioneel', 'Facultatif', 'Optional'],
     city: ['City of work', 'Werkstad', 'Ville de travail', 'Arbeitsort'],
     commute: ['One-way commute', 'Enkele reis', 'Trajet aller', 'Einfacher Arbeitsweg'],
@@ -30,6 +33,11 @@ const pack = computed(() => catalog.value.packs[data.value.country])
 const cities = computed(() => catalog.value.countries[data.value.country].cities)
 const places = computed(() => Object.fromEntries(Object.entries(cities.value).filter(([,v]) => v.region === data.value.region).map(([k,v]) => [k,v.label])))
 const keys = ['sector','seniority','company_size','work_mode','status'] as const
+const leave = computed(() => data.value.track === 'employee' || data.value.track === 'student')
+const group = (...names: string[]) => ({
+    filled: names.some(k => data.value[k] !== undefined && data.value[k] !== ''),
+    issue: names.some(k => Boolean(p.errors[k])),
+})
 </script>
 <template>
     <div class="stack">
@@ -47,25 +55,56 @@ const keys = ['sector','seniority','company_size','work_mode','status'] as const
                 <p v-if="errors.city" class="field-error">{{ errors.city }}</p>
             </div>
         </div>
-        <section>
-            <h3>{{ t.commute }}</h3>
-            <div class="two-col mt-4">
+        <div class="panels">
+        <ContextSection :title="leave ? t.journey : t.commute" v-bind="group('commute_km','commute_minutes','leave_days','adv_days')">
+            <template #icon><Route :size="17" /></template>
+            <p class="field-name">{{ t.commute }}</p>
+            <div class="two-col">
                 <AmountField v-model="data.commute_km" :label="t.distance" name="commute_km" :error="errors.commute_km" unit="km" />
                 <AmountField v-model="data.commute_minutes" :label="t.duration" name="commute_minutes" :error="errors.commute_minutes" integer unit="min" />
             </div>
-        </section>
-        <section v-if="data.track === 'employee' || data.track === 'student'">
-            <div class="two-col">
+            <div v-if="leave" class="two-col">
                 <AmountField v-model="data.leave_days" :label="t.leave" name="leave_days" :error="errors.leave_days" :unit="t.days" />
                 <AmountField v-model="data.adv_days" :label="t.adv" name="adv_days" :error="errors.adv_days" :unit="t.days" />
             </div>
-            <p class="sub mt-3">{{ t.tip }}</p>
-        </section>
-        <section class="stack">
-            <div>
-                <h3 class="row"><LockKeyhole :size="17" />{{ t.locked }}</h3>
-                <p class="sub mt-2">{{ t.caution }}</p>
+            <p v-if="leave" class="sub">{{ t.tip }}</p>
+        </ContextSection>
+        <div class="privacy">
+            <h3 class="row"><LockKeyhole :size="16" />{{ t.locked }}</h3>
+            <p class="sub mt-1">{{ t.privacyHint }}</p>
+        </div>
+        <ContextSection :title="t.remote" v-bind="group('remote_days','working_days','work_life')">
+            <template #icon><CalendarDays :size="17" /></template>
+            <div class="two-col">
+                <AmountField v-for="k in (['working_days','remote_days'] as const)" :key="k" v-model="data[k]" :label="t[k]" :name="k" :error="errors[k]" :unit="t.days" />
             </div>
+            <p class="sub">{{ t.dayHint }}</p>
+            <fieldset data-field="work_life">
+                <legend class="field-name">{{ t.work_life }}</legend>
+                <div class="rating">
+                    <button v-for="n in 5" :key="n" type="button" class="choice-key"
+                        :aria-pressed="Number(data.work_life) === n" @click="data.work_life = Number(data.work_life) === n ? '' : String(n)">{{ n }}</button>
+                </div>
+                <div class="between sub mt-1"><span>{{ t.low }}</span><span>{{ t.high }}</span></div>
+                <p v-if="errors.work_life" class="field-error">{{ errors.work_life }}</p>
+            </fieldset>
+        </ContextSection>
+        <ContextSection v-if="data.track === 'employee'" :title="t.contract" v-bind="group('agreement','pay_scale')">
+            <template #icon><ScrollText :size="17" /></template>
+            <div v-for="k in (['agreement','pay_scale'] as const)" :key="k" class="field" :data-field="k">
+                <label :for="k">{{ t[k] }}</label>
+                <input :id="k" v-model="data[k]" class="field-input" type="text" autocomplete="off" maxlength="80" :aria-invalid="Boolean(errors[k])" />
+                <p v-if="errors[k]" class="field-error">{{ errors[k] }}</p>
+            </div>
+        </ContextSection>
+        <ContextSection v-if="data.track === 'freelance_company'" :title="t.director" v-bind="group('director_gross_month')">
+            <template #icon><Wallet :size="17" /></template>
+            <AmountField v-model="data.director_gross_month" name="director_gross_month" unit="€" :label="t.directorPay"
+                :hint="t.directorHint" :error="errors.director_gross_month" />
+        </ContextSection>
+        <ContextSection :title="t.company + ' · ' + t.notes" v-bind="group('company_name','notes')">
+            <template #icon><LockKeyhole :size="17" /></template>
+            <p class="sub">{{ t.caution }}</p>
             <div class="field" data-field="company_name">
                 <label for="employer">{{ t.company }}</label>
                 <input id="employer" v-model="data.company_name" class="field-input" type="text" autocomplete="off" maxlength="120" />
@@ -76,10 +115,16 @@ const keys = ['sector','seniority','company_size','work_mode','status'] as const
                 <textarea id="notes" v-model="data.notes" class="field-input" rows="3" autocomplete="off" maxlength="1500" />
                 <p v-if="errors.notes" class="field-error">{{ errors.notes }}</p>
             </div>
-        </section>
+        </ContextSection>
+        </div>
     </div>
 </template>
 <style scoped>
-section { border-top: 1px solid var(--edge); padding-top: 23px; }
+.panels { display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr); }
+.privacy { padding: 18px 0 6px; }
+.privacy h3 { font-size: 15px; }
+.privacy svg { color: var(--violet); }
+.rating { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 6px; margin-top: 9px; }
+.rating .choice-key { min-height: 41px; }
 .sub { font-size: 13px; }
 </style>

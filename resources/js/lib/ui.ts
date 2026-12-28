@@ -1,6 +1,7 @@
-import { computed } from 'vue'
+import { computed, inject, type ComputedRef } from 'vue'
 import { usePage } from '@inertiajs/vue3'
 import { languages, type Filters, type Locale, type PageData } from './types'
+import { currencyContext, displayValue, type Display } from './displayCurrency'
 
 export type Phrases = Record<string, readonly [string, string, string, string]>
 export function localize<T extends Phrases>(phrases: T, locale: string) {
@@ -14,7 +15,7 @@ export function formatMoney(amount: number | string | null | undefined, locale: 
     if (amount === null || amount === undefined || amount === '' || !Number.isFinite(+amount)) return '—'
     return new Intl.NumberFormat(locales[locale], {
         style: 'currency', currency, maximumFractionDigits: precision,
-        minimumFractionDigits: 0,
+        minimumFractionDigits: precision === 2 && !Number.isInteger(+amount) ? 2 : 0,
     }).format(+amount)
 }
 
@@ -27,7 +28,7 @@ export function asQuery(filters?: Partial<Filters> & { by?: string }) {
     return values.size > 0 ? '?' + values.toString() : ''
 }
 
-export function useUI<T extends Phrases>(copy: T) {
+export function useUI<T extends Phrases>(copy: T, display = inject<ComputedRef<Display> | null>(currencyContext, null)) {
     const page = usePage<PageData>()
     const props = computed(() => page.props)
     const locale = computed(() => page.props.locale)
@@ -35,7 +36,11 @@ export function useUI<T extends Phrases>(copy: T) {
     const t = computed(() => localize(copy, locale.value))
     const path = (pageName: string) => '/' + locale.value + '/' + pageName
     const action = (pageName: string) => page.props.primary + path(pageName)
-    const money = (amount: number | string | null | undefined, digits = 0, currency = 'EUR') => formatMoney(amount, locale.value, digits, currency)
+    const money = (amount: number | string | null | undefined, digits = 0, currency?: string) => {
+        const fx = display?.value
+        if (currency || !fx || fx.code === 'EUR' || amount == null || amount === '') return formatMoney(amount, locale.value, digits, currency)
+        return formatMoney(displayValue(amount, fx.rate, digits), locale.value, digits, fx.code)
+    }
     const month = (value: string) => new Intl.DateTimeFormat(locales[locale.value], {
         month: 'short', year: 'numeric', timeZone: 'UTC',
     }).format(new Date(value + '-01T00:00:00Z'))

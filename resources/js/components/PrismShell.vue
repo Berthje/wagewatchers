@@ -22,6 +22,7 @@ const { props, locale, path, action, page, t } = useUI({
     settings: ['Language & appearance', 'Taal en weergave', 'Langue et apparence', 'Sprache und Anzeige'],
     reset: ['Reset preference', 'Voorkeur herstellen', 'Réinitialiser la préférence', 'Einstellung zurücksetzen'],
     menu: ['Menu', 'Menu', 'Menu', 'Menü'],
+    footer: ['About WageWatchers', 'Over WageWatchers', 'À propos de WageWatchers', 'Über WageWatchers'],
     auto: ['System', 'Systeem', 'Système', 'System'],
     light: ['Light', 'Licht', 'Clair', 'Hell'],
     dark: ['Dark', 'Donker', 'Sombre', 'Dunkel'],
@@ -42,7 +43,7 @@ const sections = computed(() => [
     ['compare', t.value.compare, path('compare')],
     ['wrapped', 'Wrapped', path('wrapped/' + props.value.edition)],
 ])
-const resource = computed(() => page.url.split('?')[0].replace(/^\/(en|nl|fr|de)\//, '/'))
+const resource = computed(() => page.url.split(/[?#]/)[0].replace(/^\/(en|nl|fr|de)\//, '/'))
 const canonical = computed(() => props.value.site + '/' + locale.value + resource.value)
 function changeTheme(mode: keyof typeof modes) {
     theme.value = mode
@@ -79,20 +80,28 @@ onMounted(() => {
         <meta property="og:title" :content="title + ' · WageWatchers'" />
         <meta property="og:description" :content="description || t.about" />
         <meta property="og:url" :content="canonical" />
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="WageWatchers" />
+        <meta v-if="active === 'wrapped'" property="og:image" :content="canonical + '/card.png'" />
+        <meta v-if="active === 'wrapped'" property="og:image:type" content="image/png" />
+        <meta v-if="active === 'wrapped'" property="og:image:width" content="1200" />
+        <meta v-if="active === 'wrapped'" property="og:image:height" content="630" />
+        <meta v-if="active === 'wrapped'" property="og:image:alt" :content="title" />
+        <meta v-if="active === 'wrapped'" name="twitter:card" content="summary_large_image" />
     </Head>
     <a class="skip" href="#content">{{ t.skip }}</a>
     <div class="app-shell">
         <header class="topbar">
             <div class="wrap bar">
                 <Link class="brand" :href="path('explore')" aria-label="WageWatchers"><img alt="" src="/prism.webp" width="49" height="36" /><span>WageWatchers</span></Link>
-                <nav class="tabs">
+                <nav class="tabs" :aria-label="t.menu">
                     <Link v-for="[key, text, url] in sections" :key :href="url" :aria-current="active === key ? 'page' : undefined">
                         {{ text }} <Sparkles v-if="key === 'wrapped'" :size="16" />
                     </Link>
                 </nav>
                 <div class="nav-actions">
                     <PopoverRoot v-model:open="settings">
-                        <PopoverTrigger class="language" :aria-label="t.settings">
+                        <PopoverTrigger class="language" :aria-label="locale.toUpperCase() + ' · ' + t.settings">
                             <Globe2 :size="18" /><span>{{ locale.toUpperCase() }}</span><ChevronDown :size="14" />
                         </PopoverTrigger>
                         <PopoverPortal>
@@ -114,7 +123,7 @@ onMounted(() => {
                 </div>
             </div>
         </header>
-        <div v-if="props.preview" class="demo-strip">
+        <div v-if="props.preview" class="demo-strip" role="region" :aria-label="t.demo">
             <div class="wrap">
                 <strong>{{ t.demo }}</strong>
                 <span>{{ t.notice }}</span>
@@ -125,7 +134,7 @@ onMounted(() => {
         <footer class="footer">
             <div class="wrap">
                 <Link :href="path('explore')" class="footword"><img src="/prism.webp" width="32" height="24" alt="" />WageWatchers</Link>
-                <nav>
+                <nav :aria-label="t.footer">
                     <Link :href="path('method')">{{ t.method }}</Link>
                     <a :href="action('manage')">{{ t.manage }}</a>
                     <a :href="action('feedback')">{{ t.feedback }}</a>

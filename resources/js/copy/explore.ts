@@ -36,6 +36,10 @@ export const filterLabels = {
 } satisfies Phrases
 
 export const explore = {
+    currency: ['Display currency', 'Weergavevaluta', 'Devise d’affichage', 'Anzeigewährung'],
+    conversion: ['Converted from published euro amounts for display only. Comparisons and entries use euros.', 'Alleen de weergave is omgerekend. Vergelijkingen en bijdragen blijven in euro.', 'Conversion des euros publiés pour l’affichage. Les comparaisons et les saisies restent en euros.', 'Umrechnung der Eurobeträge nur zur Anzeige. Vergleiche und Einträge bleiben in Euro.'],
+    approx: ['Approximate', 'Bij benadering', 'Estimation', 'Näherungswert'],
+    tied: ['Some rounded percentiles coincide.', 'Sommige afgeronde percentielen zijn gelijk.', 'Certains centiles arrondis coïncident.', 'Einige gerundete Perzentile fallen zusammen.'],
     ...filterLabels,
     title: ['Explore salaries', 'Lonen verkennen', 'Explorer les salaires', 'Gehälter erkunden'],
     in: ['in', 'in', 'en', 'in'],

@@ -1,5 +1,5 @@
 .wrap { width: min(1232px, calc(100% - var(--gutter) * 2)); margin-inline: auto; }
-.skip { position: fixed; top: -60px; padding: 10px 20px; background: var(--ink); color: var(--paper); z-index: 99; }
+.skip { position: fixed; top: 5px; left: -100%; padding: 10px 20px; background: var(--ink); color: var(--paper); z-index: 99; border-radius: 12px; }
 .skip:focus { top: 5px; left: 10px; }
 .app-shell { min-height: 100dvh; display: flex; flex-direction: column; }
 .app-shell main { flex-grow: 1; }

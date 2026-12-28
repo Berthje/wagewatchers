@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, watch } from 'vue'
 import { Check, ChevronDown, CircleHelp, ReceiptText, Wallet } from '@lucide/vue'
 import { decimal, deductions, netReceipt } from '@/lib/entry'
 import { useUI } from '@/lib/ui'
 import type { Input, Labels } from '@/lib/types'
 import AmountField from './AmountField.vue'
 
-defineProps<{ errors: Labels }>()
+const p = defineProps<{ errors: Labels }>()
 const data = defineModel<Input>({ required: true })
 const { t, money } = useUI({
     title: ['Monthly net pay', 'Maandelijks nettoloon', 'Salaire net mensuel', 'Monatlicher Nettolohn'],
@@ -34,6 +34,9 @@ const { t, money } = useUI({
 const choices = { salary_only: ReceiptText, deposit: Wallet, unknown: CircleHelp }
 const net = computed(() => netReceipt(data.value))
 const open = defineModel<boolean>('open', { required: true })
+watch(() => p.errors, issues => {
+    if (['net_basis','net_amount', ...deductions].some(k => issues[k])) open.value = true
+})
 function switchBasis(basis: string) {
     if (basis === data.value.net_basis) return
     const old = data.value.net_basis
@@ -71,11 +74,10 @@ const prior: Record<string, string | undefined> = {}
                     <h3>{{ t.receipt }}</h3>
                     <p class="sub mt-2">{{ t.note }}</p>
                 </div>
-                <div v-for="key in deductions" :key class="deduct">
-                    <AmountField v-model="data[key]" :name="key" :error="errors[key]" required :label="t[key]" unit="€" />
+                <AmountField v-for="key in deductions" :key v-model="data[key]" :name="key" :error="errors[key]" required :label="t[key]" unit="€">
                     <button type="button" class="zero" :aria-label="t[key] + ' · ' + t.none"
                         :aria-pressed="Boolean(data[key] && +data[key]! === 0)" @click="data[key] = '0'">{{ t.none }}</button>
-                </div>
+                </AmountField>
                 <div class="receipt" aria-live="polite">
                     <p v-if="net === null" class="sub">{{ t.missing }}</p>
                     <p v-else-if="net <= 0" class="field-error">{{ t.negative }}</p>
@@ -105,10 +107,8 @@ const prior: Record<string, string | undefined> = {}
 .net-bases button, .zero { background: var(--surface); display: flex; color: var(--copy); border: 1px solid var(--line); font-size: 13px; font-weight: 655; letter-spacing: -.012em; border-radius: 12px; flex-direction: column; justify-content: center; align-items: center; min-height: 47px; padding: 11px 6px; gap: 6px; }
 .net-bases button:hover, .zero:hover { border-color: var(--active); }
 .net-bases [aria-pressed=true], .zero[aria-pressed=true] { color: var(--violet); background: var(--tint); border-color: var(--violet); }
-.deduction h3, .deductions h3 { font-size: 16px; }
-.deduct { position: relative; }
-.deduct :deep(.amount) { margin-right: 89px; width: calc(100% - 89px); }
-.deduct .zero { position: absolute; right: 0; top: 28px; min-width: 79px; }
+.deductions h3 { font-size: 16px; }
+.zero { min-width: 76px; }
 .net-good { display: flex; align-items: start; gap: 8px; color: var(--green); font-size: 13px; }
 .receipt { border-top: 1px dashed var(--line); padding-top: 17px; }
 .receipt strong { color: var(--green); font-size: 23px; letter-spacing: -.04em; }
@@ -118,6 +118,5 @@ const prior: Record<string, string | undefined> = {}
     .net-content { padding-inline: 14px; }
     .net-bases button { font-size: 12px; overflow-wrap: anywhere; }
     .net-bases { gap: 5px; }
-    .deduct .zero { top: auto; bottom: 0; }
 }
 </style>

@@ -76,6 +76,14 @@
 .share-consent .website { position: absolute; left: -10000px; height: 1px; width: 1px; overflow: hidden; }
 .form-frame.has-result { max-width: 720px; grid-template-columns: minmax(0,1fr); }
 .stopped { display: grid; gap: 30px; justify-items: start; max-width: 735px; margin-top: 50px; }
+@media (min-width: 851px) and (max-height: 950px) {
+    .contribution { padding-top: 26px; }
+    .form-steps { margin-top: 16px; }
+    .form-frame { row-gap: 21px; }
+    .form-card { padding-block: 25px; }
+    .form-title { margin-bottom: 20px; }
+    .form-actions { margin-top: 21px; padding-top: 18px; }
+}
 @media (max-width: 1030px) {
     .form-frame { gap: 25px 22px; grid-template-columns: minmax(0,1.55fr) minmax(290px,1fr); }
     .form-card { padding: 26px; }

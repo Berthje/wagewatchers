@@ -1,15 +1,20 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { ChevronDown } from '@lucide/vue'
+import { ChartNoAxesColumn, ChevronDown } from '@lucide/vue'
+import { context } from '@/copy/context'
 import { filterLabels } from '@/copy/explore'
 import { useUI } from '@/lib/ui'
 import { deductions } from '@/lib/entry'
 import type { Entry, Preview } from '@/lib/types'
 import MarkdownExport from './MarkdownExport.vue'
 
-const p = defineProps<{ entry: Preview | Entry, allowExport?: boolean }>()
-const { t, money, catalog } = useUI({
+const p = defineProps<{ entry: Preview | Entry, allowExport?: boolean, compact?: boolean }>()
+const { t, money, catalog, path } = useUI({
     ...filterLabels,
+    ...context,
+    unusual: ['Outside the usual range', 'Buiten het gebruikelijke bereik', 'Hors de la plage habituelle', 'Außerhalb des üblichen Bereichs'],
+    outlier: ['Your entry is saved. The default comparison omits the amounts below. People can choose to include statistical outliers.', 'Je bijdrage is bewaard. De standaardvergelijking slaat deze bedragen over. Bezoekers kunnen statistische uitschieters meenemen.', 'Votre contribution est enregistrée. Ces montants sont exclus par défaut. Les visiteurs peuvent inclure les valeurs atypiques.', 'Dein Eintrag bleibt gespeichert. Die folgenden Beträge sind standardmäßig ausgeblendet. Besucher können statistische Ausreißer einbeziehen.'],
+    how: ['How we compare', 'Hoe we vergelijken', 'Méthode de comparaison', 'Wie wir vergleichen'],
     receipt: ['Monthly salary receipt', 'Maandelijks loonoverzicht', 'Décompte mensuel', 'Monatsabrechnung'],
     paid: ['Bank deposit', 'Bankstorting', 'Virement reçu', 'Überweisung'],
     included_expenses: ['Expenses & allowances', 'Onkosten en vergoedingen', 'Frais et indemnités', 'Auslagen und Zulagen'],
@@ -44,6 +49,10 @@ const pack = computed(() => catalog.value.packs[d.value.country])
 const area = computed(() => catalog.value.countries[d.value.country])
 const dimensions = ['experience','age','education','sector','seniority','work_mode','company_size','status'] as const
 const receipt = computed(() => p.entry.receipt)
+const paidDeductions = computed(() => deductions.filter(k => Number(receipt.value?.deductions[k]) > 0))
+const isExtra = (key: string) => !!p.compact && d.value.track === 'employee' && !['gross_month', 'tc_year'].includes(key)
+const main = computed(() => Object.entries(p.entry.metrics).filter(([k]) => !isExtra(k)))
+const extra = computed(() => Object.entries(p.entry.metrics).filter(([k]) => isExtra(k)))
 const b = computed(() => p.entry.breakdown)
 const full = computed(() => 'access' in p.entry ? p.entry as Entry : null)
 const amountLabel = computed(() => {
@@ -56,8 +65,14 @@ const paidBenefits = computed(() => Object.keys(d.value.benefits || {}).filter(k
 </script>
 <template>
     <div class="entry-summary">
+        <details v-if="full?.outside_metrics?.length" class="unusual">
+            <summary><span class="row"><ChartNoAxesColumn :size="17" />{{ t.unusual }}</span><ChevronDown :size="16" /></summary>
+            <p class="sub">{{ t.outlier }}</p>
+            <ul><li v-for="key in full.outside_metrics" :key>{{ catalog.metrics[key] }}</li></ul>
+            <a class="text-action" :href="path('method')">{{ t.how }}</a>
+        </details>
         <dl class="measures">
-            <div v-for="(v,k) in entry.metrics" :key="k">
+            <div v-for="[k,v] in main" :key="k">
                 <dt>{{ catalog.metrics[k] }}</dt><dd class="num">{{ money(v,2) }}</dd>
             </div>
             <div v-if="b.revenue_scenario"><dt>{{ t.estimate }}</dt><dd>{{ money(b.revenue_scenario,2) }}</dd></div>
@@ -67,13 +82,13 @@ const paidBenefits = computed(() => Object.keys(d.value.benefits || {}).filter(k
             <dl v-if="receipt.basis !== 'unknown'">
                 <template v-if="receipt.basis === 'deposit'">
                     <div><dt>{{ t.paid }}</dt><dd>{{ money(receipt.amount,2) }}</dd></div>
-                    <div v-for="k in deductions" :key="k"><dt>{{ t[k] }}</dt><dd>− {{ money(receipt.deductions[k],2) }}</dd></div>
+                    <div v-for="k in paidDeductions" :key="k"><dt>{{ t[k] }}</dt><dd>− {{ money(receipt.deductions[k],2) }}</dd></div>
                 </template>
                 <div class="net"><dt>{{ t.net }}</dt><dd>{{ money(receipt.net,2) }}</dd></div>
             </dl>
             <p v-else class="sub">{{ t.excluded }}</p>
         </div>
-        <div v-if="paidBenefits.length || b.gross_cash_year" class="values">
+        <div v-if="paidBenefits.length || (!compact && b.gross_cash_year)" class="values">
             <h3>{{ t.package }}</h3>
             <dl>
                 <div v-for="key of paidBenefits" :key>
@@ -88,6 +103,7 @@ const paidBenefits = computed(() => Object.keys(d.value.benefits || {}).filter(k
             <summary><span>{{ t.details }}</span><ChevronDown :size="17" /></summary>
             <dl>
                 <div v-if="amountLabel"><dt>{{ t.basis }}</dt><dd>{{ amountLabel }}</dd></div>
+                <div v-for="[k,v] in extra" :key="k"><dt>{{ catalog.metrics[k] }}</dt><dd>{{ money(v,2) }}</dd></div>
                 <div><dt>{{ t.country }}</dt><dd>{{ area.label }}</dd></div>
                 <div v-if="d.region"><dt>{{ t.region }}</dt><dd>{{ area.regions[d.region] }}</dd></div>
                 <div v-if="d.city"><dt>{{ t.city }}</dt><dd>{{ area.cities[d.city]?.label }}</dd></div>
@@ -102,6 +118,12 @@ const paidBenefits = computed(() => Object.keys(d.value.benefits || {}).filter(k
                 <div v-if="d.billable_days"><dt>{{ t.rate }}</dt><dd>{{ +d.billable_days }}</dd></div>
                 <div v-if="d.leave_days"><dt>{{ t.vacation }}</dt><dd>{{ +d.leave_days }}</dd></div>
                 <div v-if="d.adv_days"><dt>ADV / RTT</dt><dd>{{ +d.adv_days }}</dd></div>
+                <div v-if="d.working_days"><dt>{{ t.working_days }}</dt><dd>{{ +d.working_days }}</dd></div>
+                <div v-if="d.remote_days !== undefined"><dt>{{ t.remote_days }}</dt><dd>{{ Number(d.remote_days) }}</dd></div>
+                <div v-if="d.work_life"><dt>{{ t.work_life }}</dt><dd>{{ d.work_life }} / 5</dd></div>
+                <div v-if="d.director_gross_month !== undefined"><dt>{{ t.directorPay }}</dt><dd>{{ money(d.director_gross_month,2) }}</dd></div>
+                <div v-if="d.agreement"><dt>{{ t.agreement }}</dt><dd>{{ d.agreement }}</dd></div>
+                <div v-if="d.pay_scale"><dt>{{ t.pay_scale }}</dt><dd>{{ d.pay_scale }}</dd></div>
                 <div v-if="d.commute_minutes !== undefined || d.commute_km"><dt>{{ t.commute }}</dt>
                     <dd>{{ [d.commute_km && +d.commute_km+' km',d.commute_minutes !== undefined && d.commute_minutes+' min'].filter(Boolean).join(' · ') }}</dd>
                 </div>
@@ -134,7 +156,11 @@ h3 { font-size: 16px; margin-bottom: 5px; }
 .net dd,.net dt { color: var(--green); font-weight: 710; }
 summary { display: flex; align-items: center; justify-content: space-between; padding-block: 10px; font-size: 15px; color: var(--violet); font-weight: 680; }
 summary::-webkit-details-marker { display:none; }
-details[open] svg { transform: rotate(180deg); }
+details[open] > summary > svg { transform: rotate(180deg); }
+.unusual { border-radius: 15px; padding: 2px 16px; background: var(--wash); }
+.unusual summary { font-size: 13px; color: var(--copy); }
+.unusual ul { font-size: 14px; padding-left: 17px; list-style: disc; margin-top: 6px; }
+.unusual a { margin-block: 4px 8px; }
 .entry-summary > button { justify-self: start; }
 @media (max-width: 485px) { dl > div { font-size: 13px; flex-wrap: wrap; } .measures dd { font-size: 15px; } .pay-receipt { padding: 15px; } }
 </style>
