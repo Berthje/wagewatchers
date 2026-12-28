@@ -81,7 +81,7 @@ final readonly class EntryService
 
             $this->writer->write($observation, $number, $result);
             if ($observationId !== null) {
-                ReleaseService::invalidate();
+                ReleaseService::invalidate($observation->submitted_at);
             }
 
             return $result + [
@@ -107,8 +107,10 @@ final readonly class EntryService
     public function deleteSeries(string $seriesId): void
     {
         DB::transaction(function () use ($seriesId): void {
-            $this->lockedSeries($seriesId)->delete();
-            ReleaseService::invalidate();
+            $series = $this->lockedSeries($seriesId);
+            $firstSubmitted = $series->observations()->min('submitted_at');
+            $series->delete();
+            ReleaseService::invalidate($firstSubmitted);
         }, 3);
     }
 
@@ -125,7 +127,7 @@ final readonly class EntryService
 
             $previous?->update(['ends_before' => $observation->ends_before]);
             $observation->delete();
-            ReleaseService::invalidate();
+            ReleaseService::invalidate($observation->submitted_at);
         }, 3);
     }
 

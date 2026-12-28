@@ -17,13 +17,24 @@ final class PublicationStore
             ?? throw new RuntimeException('The publication barrier is unavailable.');
     }
 
-    public function revoke(): void
+    public function revoke(?string $firstSubmitted = null): void
     {
-        DB::transaction(function () {
+        DB::transaction(function () use ($firstSubmitted) {
             $state = DB::table('publication_state')->where('id', 1)->lockForUpdate()->first()
                 ?? throw new RuntimeException('The publication barrier is unavailable.');
-            DB::table('publication_state')->where('id', 1)->increment('epoch', 1, ['active_id' => null]);
+            $changes = [];
             if ($state->active_id !== null) {
+                $cutoff = DB::table('publication_batches')->useWritePdo()->where('id', $state->active_id)->value('as_of')
+                    ?? throw new RuntimeException('The active publication cutoff is unavailable.');
+                // Both fact queries exclude late arrivals. An edit or deletion
+                // of a later submission cannot remove an unrelated live page.
+                if ($firstSubmitted === null || CarbonImmutable::parse($firstSubmitted)->lte(CarbonImmutable::parse($cutoff))) {
+                    $changes = ['active_id' => null, 'refresh_cutoff' => $cutoff];
+                }
+            }
+            // Still invalidate concurrent builds, even if they include newer records.
+            DB::table('publication_state')->where('id', 1)->increment('epoch', 1, $changes);
+            if ($changes) {
                 DB::table('publication_snapshots')->where('id', $state->active_id)->delete();
             }
         });
@@ -87,7 +98,7 @@ final class PublicationStore
             $this->insert('publication_members', $ledger->memberships());
 
             $changed = DB::table('publication_state')->where('id', 1)->where('epoch', $initial->epoch)
-                ->increment('epoch', 1, ['active_id' => $projection === null ? null : $id, 'last_id' => $id]);
+                ->increment('epoch', 1, ['active_id' => $projection === null ? null : $id, 'last_id' => $id, 'refresh_cutoff' => null]);
             if ($changed !== 1) {
                 throw new RuntimeException('The publication changed during the build. Start a new batch.');
             }

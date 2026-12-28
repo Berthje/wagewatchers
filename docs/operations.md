@@ -11,7 +11,7 @@ The production stack is independent of the development Compose file. Build it fr
 | `ssr` | The Node 24 Inertia renderer only shares a private network with PHP. The same build supplies the browser, PHP and SSR assets. A failed render falls back to the browser bundle after a bounded request. |
 | `postgres` | PostgreSQL 18 persists the cluster in the project’s `pg_data` volume at `/var/lib/postgresql`. `ww_owner` owns schema objects. `ww_runtime` has application DML without schema creation, truncation or policy edits. `ww_backup` is read only. The administrator credential stays with PostgreSQL. |
 | `sessions` and `cache` | Separate password-protected Redis processes with independent memory limits, no eviction and no disk persistence. Session payloads are encrypted. Losing a session forces recovery. PostgreSQL retains accepted entries, revocations and queue records. |
-| `worker` and `scheduler` | One database worker and one UTC scheduler share the PHP image. The queue retries after 120 seconds and worker timeout is 90 seconds. Hourly pruning, weekday currency refresh at 17:15 Brussels time and Monday publication at 02:15 UTC use overlap locks. Only the scheduler and Caddy have outbound routes, on separate networks. |
+| `worker` and `scheduler` | One database worker and one UTC scheduler share the PHP image. The queue retries after 120 seconds and worker timeout is 90 seconds. The scheduler prunes hourly, refreshes exchange rates at 17:15 Brussels time on weekdays and publishes on Mondays at 02:15 UTC. Every five minutes it checks for a revoked release to rebuild with the original cutoff. All four commands use overlap locks. Only the scheduler and Caddy have outbound routes, on separate networks. |
 | `migrate`, `backup`, `restore` and `triage` | Short-lived operator jobs. Explicitly target one service. Avoid starting the entire `ops` profile. Only triage receives the operator password hashes. |
 
 Processes run as non-root users. The root filesystems are read-only, capabilities are dropped and privilege escalation is disabled. PHP writes config, route and view caches to container-local tmpfs. Docker also manages Caddy's `tls_data` and `tls_config` volumes. Protect these volumes as private key material. No Docker socket or backend port is exposed. Host root and Docker operators can read mounted secrets, so restrict both.
@@ -97,6 +97,8 @@ sh scripts/ops/verify.sh ww-stack-rehearsal /srv/ww-private/drill.env
 ```
 
 Trust the temporary CA only for the test client. Confirm only loopback 8198 is published. Stop SSR briefly and check that HTML still contains the client bundle. Restart SSR. Stop the session store and verify private reads fail closed. Restart it and repeat the health checks. Remove only the confirmed disposable project and its temporary secrets after the restore exercise.
+
+A non-null `publication_state.refresh_cutoff` means a previously active generation needs a rebuild. A scheduler check runs every five minutes. If two checks have passed without clearing the flag, inspect the scheduler's health, logs and memory usage. Once the fault is fixed, `stack exec -T scheduler php artisan wagewatchers:publish --if-revoked` retries without moving the publication cutoff forward. An unavailable group after a successful rebuild can be normal when a change leaves too small a safe group. Recovery explicitly clears the pending flag and active release. Keep all workers and the scheduler stopped while a restored cluster awaits review.
 
 ## Encrypted backups and isolated recovery
 

@@ -150,3 +150,78 @@ it('never accepts a warm cache without its authoritative state row', function ()
         ->and($this->releases->wrapped(2026)['locations'])->toBe([])
         ->and(fn () => $this->releases->publish())->toThrow(RuntimeException::class, 'barrier');
 });
+
+it('keeps current releases online for later submissions while fencing concurrent work', function () {
+    Synthetic::employees(30);
+    $id = $this->releases->publish();
+    $before = DB::table('publication_state')->first();
+    $this->travel(3)->minutes();
+    $late = Synthetic::employees(1)[0];
+    $this->entries->save(['gross' => '4150'] + $late['input'], 'website', $late['series_id'], $late['observation_id'], 1);
+    expect($this->releases->isCurrent($id))->toBeTrue();
+    $this->entries->deleteSeries($late['series_id']);
+    $state = DB::table('publication_state')->first();
+    expect($state->epoch)->toBe($before->epoch + 2)
+        ->and($state->refresh_cutoff)->toBeNull()
+        ->and($this->releases->explore()['release'])->toBe($id)
+        ->and($this->releases->rebuildRevoked())->toBeNull();
+});
+
+it('repairs unaffected groups at the old cutoff and keeps new contributions on the weekly schedule', function () {
+    $former = Synthetic::employees(30);
+    Synthetic::employees(30, fn () => ['country' => 'NL', 'region' => 'north_holland', 'city' => 'amsterdam']);
+    $first = $this->releases->publish();
+    $cutoff = DB::table('publication_batches')->where('id', $first)->value('as_of');
+    $nl = ['country' => 'NL'];
+    expect($this->releases->explore($nl)['available'])->toBeTrue();
+    $this->travel(5)->minutes();
+    $late = Synthetic::employees(25, fn () => ['role' => 'teacher']);
+    $this->entries->deleteSeries($former[0]['series_id']);
+    expect($this->releases->isCurrent($first))->toBeFalse()
+        ->and($this->releases->explore($nl)['available'])->toBeFalse()
+        ->and(DB::table('publication_state')->value('refresh_cutoff'))->toBe($cutoff);
+    $this->entries->deleteSeries($former[1]['series_id']);
+    $this->travel(5)->minutes();
+    $this->artisan('wagewatchers:publish --if-revoked')->assertSuccessful();
+    $state = DB::table('publication_state')->first();
+    expect($state->active_id)->not->toBeNull()->not->toBe($first)
+        ->and($state->refresh_cutoff)->toBeNull()
+        ->and(DB::table('publication_batches')->where('id', $state->active_id)->value('as_of'))->toBe($cutoff)
+        ->and($this->releases->explore($nl)['available'])->toBeTrue()
+        ->and($this->releases->explore()['available'])->toBeFalse()
+        ->and($this->releases->explore(['role' => 'teacher'])['available'])->toBeFalse()
+        ->and(DB::table('publication_scores')->where('observation_id', $late[0]['observation_id'])->exists())->toBeFalse()
+        ->and($this->releases->rebuildRevoked())->toBeNull()
+        ->and(DB::table('publication_batches')->count())->toBe(2);
+
+    $this->releases->publish();
+    expect(DB::table('publication_scores')->where('observation_id', $late[0]['observation_id'])->exists())->toBeTrue();
+});
+
+it('does not republish a deliberately empty or fenced site', function () {
+    expect($this->releases->rebuildRevoked())->toBeNull();
+    $id = $this->releases->publish();
+    ReleaseService::invalidate();
+    expect($this->releases->rebuildRevoked())->toBeNull()
+        ->and(DB::table('publication_state')->value('last_id'))->toBe($id);
+    $this->artisan('wagewatchers:publish --if-revoked --demo')->assertFailed();
+});
+
+it('preserves a pending repair after a failed rebuild and clears it on a successful retry', function () {
+    Synthetic::employees(30);
+    $this->releases->publish();
+    ReleaseService::invalidate();
+    $changed = false;
+    DB::listen(static function (QueryExecuted $query) use (&$changed) {
+        if (! $changed && str_contains($query->sql, 'pg_try_advisory_xact_lock')) {
+            $changed = true;
+            DB::table('publication_state')->increment('epoch');
+        }
+    });
+    expect(fn () => $this->releases->rebuildRevoked())->toThrow(RuntimeException::class, 'changed during the build');
+    expect(DB::table('publication_state')->value('refresh_cutoff'))->not->toBeNull()
+        ->and($this->releases->explore()['available'])->toBeFalse();
+    $this->releases->rebuildRevoked();
+    expect($this->releases->explore()['available'])->toBeTrue()
+        ->and(DB::table('publication_state')->value('refresh_cutoff'))->toBeNull();
+});

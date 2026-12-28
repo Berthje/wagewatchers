@@ -19,7 +19,7 @@ BEGIN
 END $$;
 
 -- Fence the site before applying withdrawals. Retain the disclosure history.
-UPDATE publication_state SET active_id = NULL, epoch = epoch + 1 WHERE id = 1;
+UPDATE publication_state SET active_id = NULL, refresh_cutoff = NULL, epoch = epoch + 1 WHERE id = 1;
 DELETE FROM publication_snapshots;
 DELETE FROM publication_scores;
 DELETE FROM entry_grants;

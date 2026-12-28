@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Domain\Publications;
 
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use RuntimeException;
@@ -13,12 +14,22 @@ final class ReleaseService
     public function __construct(private readonly SnapshotReader $reader) {}
 
     /** Called inside the correction or deletion transaction, before commit. */
-    public static function invalidate(): void
+    public static function invalidate(?string $firstSubmitted = null): void
     {
-        (new PublicationStore)->revoke();
+        (new PublicationStore)->revoke($firstSubmitted);
     }
 
     public function publish(bool $demo = false): string
+    {
+        return $this->build($demo, false) ?? throw new RuntimeException('Publication skipped.');
+    }
+
+    public function rebuildRevoked(): ?string
+    {
+        return $this->build(false, true);
+    }
+
+    private function build(bool $demo, bool $revokedOnly): ?string
     {
         $source = $demo ? 'demo' : 'website';
         if ($this->allowedSource() !== $source) {
@@ -26,21 +37,30 @@ final class ReleaseService
         }
         $store = new PublicationStore;
         $id = (string) Str::uuid();
-        $asOf = now('UTC')->toImmutable();
-        $read = static function () use ($store, $asOf, $source, $demo) {
+        $read = static function () use ($store, $source, $demo, $revokedOnly) {
+            $initial = $store->state();
+            if ($revokedOnly && $initial->refresh_cutoff === null) {
+                return null;
+            }
+            // A withdrawal must not accelerate the weekly release for newer submissions.
+            $asOf = $revokedOnly ? CarbonImmutable::parse($initial->refresh_cutoff) : now('UTC')->toImmutable();
             if ($demo && DB::table('observations')->useWritePdo()->where('source', '<>', 'demo')->exists()) {
                 throw new RuntimeException('A preview requires an isolated, demo-only database.');
             }
 
-            return [$store->state(), $store->history(), (new FactReader($asOf, $source))->load()];
+            return [$initial, $asOf, $store->history(), (new FactReader($asOf, $source))->load()];
         };
         // The schedule runs outside an existing transaction. Keep a single
         // PostgreSQL snapshot for its inputs, then release it before fitting.
-        [$initial, $ledger, $input] = DB::transactionLevel() > 0 ? $read() : DB::transaction(static function () use ($read) {
+        $batch = DB::transactionLevel() > 0 ? $read() : DB::transaction(static function () use ($read) {
             DB::statement('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY');
 
             return $read();
         });
+        if ($batch === null) {
+            return null;
+        }
+        [$initial, $asOf, $ledger, $input] = $batch;
         $scores = new ScoredBatch($input, $id, $initial->last_id);
         $compiler = new ReleaseCompiler($ledger);
         $projection = $compiler->compile($input, $scores);
