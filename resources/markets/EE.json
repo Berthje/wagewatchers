@@ -1,0 +1,114 @@
+{
+  "country": "EE",
+  "currency": "EUR",
+  "period": "month",
+  "pay_hint": [
+    "Enter your regular gross pay (töötasu) for a full month. Exclude board fees and dividends from your OÜ.",
+    "Vul je gebruikelijke brutoloon (töötasu) voor een volledige maand in. Laat bestuurdersvergoedingen en dividenden uit je OÜ weg.",
+    "Indiquez votre salaire brut habituel (töötasu) pour un mois complet. Excluez les rémunérations de dirigeant et les dividendes versés par votre OÜ.",
+    "Gib dein reguläres Bruttogehalt (töötasu) für einen vollen Monat an. Lass Geschäftsführervergütungen und Dividenden aus deiner OÜ weg."
+  ],
+  "sole": [
+    "Füüsilisest isikust ettevõtja (FIE)"
+  ],
+  "company": [
+    "Osaühing (OÜ)",
+    "Aktsiaselts (AS)"
+  ],
+  "benefits": [
+    {
+      "key": "wellness",
+      "local": "Tervise- ja spordikulud",
+      "kind": "funded",
+      "labels": [
+        "Health and sports allowance",
+        "Bijdrage voor gezondheid en sport",
+        "Participation aux frais de santé et de sport",
+        "Zuschuss für Gesundheit und Sport"
+      ],
+      "help": [
+        "Enter what your employer paid over the year for services such as gym memberships or dental care. Report premiums only under insurance.",
+        "Vul in wat je werkgever dit jaar betaalde voor bijvoorbeeld je sportabonnement of tandzorg. Geef premies alleen op bij verzekeringen.",
+        "Indiquez la part annuelle de l’employeur pour des services comme la salle de sport ou les soins dentaires. Déclarez les primes uniquement à la rubrique assurance.",
+        "Gib an, was dein Arbeitgeber im Jahr etwa für Fitnessstudio oder Zahnbehandlungen gezahlt hat. Erfasse Versicherungsbeiträge nur unter Versicherungen."
+      ],
+      "source": 0
+    },
+    {
+      "key": "pension",
+      "local": "Tööandja sissemaksed III sambasse",
+      "kind": "funded",
+      "labels": [
+        "Employer contributions to the third pension pillar",
+        "Werkgeversbijdrage aan de derde pensioenpijler",
+        "Cotisations patronales au troisième pilier de retraite",
+        "Arbeitgeberbeiträge zur dritten Säule der Altersvorsorge"
+      ],
+      "help": [
+        "Enter only what your employer added to your third pillar over the year. Exclude salary deductions and second pillar contributions.",
+        "Vul alleen in wat je werkgever dit jaar extra in de derde pijler heeft gestort. Laat inhoudingen op je loon en bijdragen aan de tweede pijler weg.",
+        "Indiquez uniquement les versements annuels de l’employeur au troisième pilier, hors retenues sur salaire et cotisations au deuxième pilier.",
+        "Gib nur den jährlichen Zuschuss deines Arbeitgebers zur dritten Säule an. Lass Gehaltsabzüge und Beiträge zur zweiten Säule weg."
+      ],
+      "source": 1
+    },
+    {
+      "key": "home_office",
+      "local": "Kodukontori kommunaalteenused",
+      "kind": "expense",
+      "labels": [
+        "Home office utility costs",
+        "Energie- en internetkosten bij thuiswerk",
+        "Frais d’énergie et d’internet en télétravail",
+        "Strom- und Internetkosten im Homeoffice"
+      ],
+      "help": [
+        "Enter only the monthly reimbursement for work use of home electricity, internet and other utilities. Exclude personal use.",
+        "Vul alleen de maandelijkse vergoeding in voor het zakelijke gebruik van stroom, internet en andere voorzieningen thuis. Laat privégebruik weg.",
+        "Indiquez le remboursement mensuel de la part professionnelle des factures d’électricité, d’internet et autres charges du domicile. Excluez l’usage privé.",
+        "Gib nur die monatliche Erstattung für den beruflichen Anteil an Strom, Internet und weiteren Nebenkosten zu Hause an. Lass den privaten Anteil weg."
+      ],
+      "source": 2
+    },
+    {
+      "key": "business_mileage",
+      "local": "Isikliku sõiduauto kasutamise hüvitis",
+      "kind": "expense",
+      "labels": [
+        "Mileage reimbursement for a private car",
+        "Kilometervergoeding voor de privéauto",
+        "Indemnités kilométriques pour voiture personnelle",
+        "Kilometergeld für Dienstfahrten im Privatwagen"
+      ],
+      "help": [
+        "Enter the monthly amount reimbursed for business trips in a private car. Exclude commuting and trips already listed under expenses.",
+        "Vul de maandelijkse vergoeding voor zakelijke ritten met een privéauto in. Laat woon-werkverkeer en al opgegeven onkosten weg.",
+        "Indiquez le montant mensuel remboursé pour les déplacements professionnels en voiture personnelle. Excluez les trajets domicile-travail et les frais déjà déclarés.",
+        "Gib die monatliche Erstattung für Dienstfahrten im Privatwagen an. Lass den Arbeitsweg und bereits erfasste Fahrtkosten weg."
+      ],
+      "source": 3
+    }
+  ],
+  "sources": [
+    {
+      "name": "Estonian Tax and Customs Board · Health and sports expenses",
+      "url": "https://www.emta.ee/en/business-client/taxes-and-payment/income-and-social-taxes/fringe-benefits/health-and-sports-expenses"
+    },
+    {
+      "name": "Pensionikeskus · Employer contributions to the third pillar",
+      "url": "https://www.pensionikeskus.ee/en/accounting/iii-pillar/"
+    },
+    {
+      "name": "Estonian Tax and Customs Board · Home office utilities",
+      "url": "https://www.emta.ee/en/business-client/taxes-and-payment/income-and-social-taxes/fringe-benefits/home-office-utility-expenses"
+    },
+    {
+      "name": "Estonian Tax and Customs Board · Private car use for work",
+      "url": "https://www.emta.ee/en/business-client/taxes-and-payment/income-and-social-taxes/fringe-benefits/compensation-use-personal-cars"
+    },
+    {
+      "name": "Estonian Tax and Customs Board · Salary, board fees and dividends",
+      "url": "https://emta.ee/en/business-client/e-services-training-courses/advice/about-payment-labour-taxes"
+    }
+  ]
+}

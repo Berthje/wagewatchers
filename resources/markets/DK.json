@@ -1,0 +1,129 @@
+{
+  "country": "DK",
+  "currency": "DKK",
+  "period": "month",
+  "pay_hint": [
+    "Enter your gross monthly salary before your own pension deduction. Report employer pension contributions and fritvalg separately.",
+    "Vul je brutomaandloon in vóór aftrek van je eigen pensioenpremie. Geef de pensioenbijdrage van je werkgever en fritvalg apart op.",
+    "Indiquez votre salaire mensuel brut avant déduction de votre cotisation retraite. Déclarez séparément la part patronale et le fritvalg.",
+    "Gib dein Bruttomonatsgehalt vor Abzug deines eigenen Rentenbeitrags an. Erfasse den Arbeitgeberanteil zur Altersvorsorge und Fritvalg separat."
+  ],
+  "sole": [
+    "Enkeltmandsvirksomhed",
+    "Personligt ejet mindre virksomhed (PMV)"
+  ],
+  "company": [
+    "Anpartsselskab (ApS)",
+    "Aktieselskab (A/S)"
+  ],
+  "benefits": [
+    {
+      "key": "pension",
+      "local": "Arbejdsmarkedspension",
+      "kind": "funded",
+      "labels": [
+        "Employer pension contribution",
+        "Werkgeversbijdrage aan het pensioen",
+        "Part patronale de la retraite complémentaire",
+        "Arbeitgeberanteil zur Betriebsrente"
+      ],
+      "help": [
+        "Enter your employer’s annual contribution. Exclude ATP, your own share and transfers from fritvalg.",
+        "Vul de jaarlijkse bijdrage van je werkgever in. Laat ATP, je eigen bijdrage en overboekingen uit fritvalg weg.",
+        "Indiquez la cotisation annuelle de votre employeur, hors ATP, part salariale et transferts du compte fritvalg.",
+        "Gib den Jahresbeitrag deines Arbeitgebers ohne ATP, Eigenanteil und Überweisungen vom Fritvalg-Konto an."
+      ],
+      "source": 0
+    },
+    {
+      "key": "fritvalg",
+      "local": "Fritvalgs Lønkonto",
+      "kind": "funded",
+      "labels": [
+        "Optional pay account",
+        "Individueel keuzebudget",
+        "Compte de rémunération flexible",
+        "Flexibles Entgeltkonto"
+      ],
+      "help": [
+        "Enter the employer’s extra annual credits. Count them once, whether used for cash, leave or pension.",
+        "Vul de extra jaarlijkse storting van je werkgever in. Tel die één keer mee, ook bij uitbetaling, verlof of pensioen.",
+        "Indiquez le supplément annuel versé par l’employeur. Comptez-le une seule fois, même en cas de retrait, de congé ou de transfert vers la retraite.",
+        "Gib den zusätzlichen Jahresbeitrag deines Arbeitgebers an. Zähle ihn bei Auszahlung, Freizeit oder Altersvorsorge nur einmal."
+      ],
+      "source": 1
+    },
+    {
+      "key": "holiday_supplement",
+      "local": "Ferietillæg",
+      "kind": "cash",
+      "labels": [
+        "Holiday supplement",
+        "Vakantietoeslag",
+        "Prime de vacances",
+        "Zusätzliches Urlaubsgeld"
+      ],
+      "help": [
+        "If your salary continues during leave, enter only the extra gross supplement for the year. Exclude feriepenge.",
+        "Krijg je tijdens je vakantie loon doorbetaald? Vul alleen de extra brutotoeslag voor het jaar in, zonder feriepenge.",
+        "Si votre salaire est maintenu pendant les congés, indiquez uniquement la prime annuelle brute, hors feriepenge.",
+        "Wenn dein Gehalt im Urlaub weiterläuft, gib nur den jährlichen Bruttozuschlag ohne Feriepenge an."
+      ],
+      "source": 2
+    },
+    {
+      "key": "feriepenge",
+      "local": "Feriepenge",
+      "kind": "context",
+      "labels": [
+        "Holiday allowance in place of salary",
+        "Vakantievergoeding ter vervanging van loon",
+        "Indemnité de congés en remplacement du salaire",
+        "Urlaubsvergütung als Lohnersatz"
+      ],
+      "help": [
+        "Select this if feriepenge replaces your salary during leave. Count it once in annual base pay.",
+        "Vink dit aan als feriepenge je loon tijdens de vakantie vervangt. Tel het één keer mee in je basisjaarloon.",
+        "Cochez cette case si les feriepenge remplacent votre salaire pendant les congés. Incluez-les une seule fois dans le salaire annuel de base.",
+        "Wähle dies, wenn du im Urlaub Feriepenge als Lohnersatz erhältst. Rechne den Betrag einmal ins Jahresgrundgehalt ein."
+      ],
+      "source": 2
+    },
+    {
+      "key": "extra_leave",
+      "local": "Feriefridage",
+      "kind": "context",
+      "labels": [
+        "Extra days off under an agreement",
+        "Bovenwettelijke vakantiedagen",
+        "Jours de congé supplémentaires",
+        "Zusätzliche vereinbarte Urlaubstage"
+      ],
+      "help": [
+        "Select only extra days you can take as leave. Exclude ordinary holidays and days exchanged for fritvalg credits.",
+        "Vink dit aan voor extra dagen die je kunt opnemen. Laat wettelijke vakantiedagen en voor fritvalg ingeruilde dagen weg.",
+        "Cochez cette case pour les jours supplémentaires que vous pouvez prendre. Excluez les jours convertis en crédits fritvalg.",
+        "Wähle dies nur für zusätzliche freie Tage, die du nehmen kannst. Lass Tage weg, die du in Fritvalg-Guthaben umgewandelt hast."
+      ],
+      "source": 1
+    }
+  ],
+  "sources": [
+    {
+      "name": "Borger.dk · Occupational pensions",
+      "url": "https://www.borger.dk/pension-og-efterloen/Pensionssystemet-i-Danmark/Arbejdsmarkedspensioner"
+    },
+    {
+      "name": "Danish Industry · Optional pay accounts and extra leave",
+      "url": "https://www.danskindustri.dk/vi-radgiver-dig/personale/fritvalg-og-seniorordning/fritvalgs-lonkonto/"
+    },
+    {
+      "name": "Borger.dk · Holiday allowance and paid leave",
+      "url": "https://www.borger.dk/arbejde-dagpenge-ferie/Oversigt-ferie/Loenmodtager-og-ferie"
+    },
+    {
+      "name": "Virksomhedsguiden · Danish business forms",
+      "url": "https://virksomhedsguiden.dk/content/ydelser/faa-overblik-over-virksomhedsformer/1669d3e5-d022-4c85-99b4-e4369c235593/"
+    }
+  ]
+}

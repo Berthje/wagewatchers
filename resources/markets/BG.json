@@ -1,0 +1,129 @@
+{
+  "country": "BG",
+  "currency": "EUR",
+  "period": "month",
+  "pay_hint": [
+    "Enter your regular gross monthly pay in euros. Ignore any BGN equivalent on your payslip.",
+    "Vul je gebruikelijke brutomaandloon in euro’s in. Laat het eventuele bedrag in BGN op je loonstrook buiten beschouwing.",
+    "Indiquez votre salaire mensuel brut habituel en euros. Ignorez la contre-valeur en BGN si elle figure sur votre fiche de paie.",
+    "Gib dein reguläres Bruttomonatsgehalt in Euro an. Lass den Gegenwert in BGN weg, falls er auf der Abrechnung steht."
+  ],
+  "sole": [
+    "Едноличен търговец (ЕТ)"
+  ],
+  "company": [
+    "ЕООД",
+    "ООД",
+    "АД"
+  ],
+  "benefits": [
+    {
+      "key": "lunch",
+      "local": "Ваучери за храна на електронен носител",
+      "kind": "funded",
+      "labels": [
+        "Electronic meal vouchers",
+        "Elektronische maaltijdcheques",
+        "Titres-restaurant électroniques",
+        "Elektronische Essensgutscheine"
+      ],
+      "help": [
+        "Add up the meal credits your employer funded during the year. Exclude any balance carried over from last year.",
+        "Tel de bedragen op die je werkgever dit jaar op je maaltijdchequekaart heeft gestort. Laat het saldo van vorig jaar weg.",
+        "Additionnez les rechargements de l’année financés par votre employeur. Excluez le solde reporté de l’année précédente.",
+        "Zähle die Gutschriften zusammen, die dein Arbeitgeber im Laufe des Jahres für Mahlzeiten finanziert hat. Lass Restguthaben aus dem Vorjahr weg."
+      ],
+      "source": 0
+    },
+    {
+      "key": "seniority",
+      "local": "Добавка за трудов стаж и професионален опит",
+      "kind": "cash",
+      "labels": [
+        "Seniority supplement",
+        "Anciënniteitstoeslag",
+        "Prime d’ancienneté",
+        "Erfahrungszulage"
+      ],
+      "help": [
+        "Enter the gross total of your monthly seniority supplements for the year only if your regular gross pay excludes them.",
+        "Vul het bruto jaartotaal van je maandelijkse anciënniteitstoeslagen alleen in als ze nog niet in je brutoloon zitten.",
+        "Indiquez le total brut annuel des primes mensuelles d’ancienneté uniquement si votre salaire brut habituel les exclut.",
+        "Gib die Bruttosumme der monatlichen Erfahrungszulagen für das Jahr nur an, wenn sie im regulären Bruttogehalt fehlen."
+      ],
+      "source": 1
+    },
+    {
+      "key": "night_work",
+      "local": "Доплащане за нощен труд",
+      "kind": "cash",
+      "labels": [
+        "Night work premium",
+        "Nachttoeslag",
+        "Majoration pour travail de nuit",
+        "Nachtzuschlag"
+      ],
+      "help": [
+        "Enter only the extra gross pay for night hours over the year. Exclude ordinary wages and any premium already in your monthly pay.",
+        "Vul alleen de bruto nachttoeslagen over het jaar in. Laat het gewone loon en toeslagen die al in je maandloon zitten weg.",
+        "Indiquez le total brut annuel des majorations de nuit. Excluez le salaire de base et les majorations déjà comprises dans votre salaire mensuel.",
+        "Gib nur die Bruttosumme der Nachtzuschläge für das Jahr an. Lass den Grundlohn und bereits im Monatsgehalt enthaltene Zuschläge weg."
+      ],
+      "source": 1
+    },
+    {
+      "key": "profit_share",
+      "local": "Участие в печалбата",
+      "kind": "cash",
+      "labels": [
+        "Employee profit sharing",
+        "Winstdeling voor werknemers",
+        "Participation aux bénéfices",
+        "Gewinnbeteiligung für Beschäftigte"
+      ],
+      "help": [
+        "Enter your gross share of profits paid through payroll over the year. Exclude dividends and any amount already listed as a bonus.",
+        "Vul de bruto winstdeling in die je dit jaar via je loon kreeg. Laat dividend en bedragen die je al als bonus opgaf weg.",
+        "Indiquez le montant brut annuel de votre part des bénéfices versée avec la paie. Excluez les dividendes et les sommes déjà déclarées en prime.",
+        "Gib die im Jahr über die Lohnabrechnung ausgezahlte Gewinnbeteiligung brutto an. Lass Dividenden und bereits als Bonus erfasste Beträge weg."
+      ],
+      "source": 1
+    },
+    {
+      "key": "insurance",
+      "local": "Доброволно здравно осигуряване и застраховка „Живот“",
+      "kind": "funded",
+      "labels": [
+        "Supplementary health and life insurance",
+        "Aanvullende zorg- en levensverzekering",
+        "Complémentaire santé et assurance vie",
+        "Krankenzusatz- und Lebensversicherung"
+      ],
+      "help": [
+        "Enter the annual premiums your employer paid for your extra cover. Exclude statutory contributions and your own share.",
+        "Vul de jaarpremies in die je werkgever voor je extra dekking betaalde. Laat wettelijke bijdragen en je eigen aandeel weg.",
+        "Indiquez les primes annuelles versées par votre employeur pour ces garanties. Excluez les cotisations obligatoires et votre part personnelle.",
+        "Gib die Jahresbeiträge deines Arbeitgebers für diesen zusätzlichen Schutz an. Lass Pflichtbeiträge und deinen Eigenanteil weg."
+      ],
+      "source": 0
+    }
+  ],
+  "sources": [
+    {
+      "name": "Ministry of Finance · Meal vouchers and voluntary insurance",
+      "url": "https://www.minfin.bg/bg/776"
+    },
+    {
+      "name": "Ministry of Labour and Social Policy · Pay supplements and profit sharing",
+      "url": "https://www.mlsp.government.bg/uploads/37/politiki/trud/zakonodatelstvo/2024/naredba-za-strukturata-i-organizaciqta-na-rabotnata-zaplata21.pdf"
+    },
+    {
+      "name": "Ministry of Economy · Business forms",
+      "url": "https://www.mi.government.bg/business-handbook-for-sme/izbor-na-pravna-forma-dokumenti-i-protsedura-po-registratsiya/"
+    },
+    {
+      "name": "European Central Bank · Bulgaria adopts the euro",
+      "url": "https://www.ecb.europa.eu/press/pr/date/2026/html/ecb.pr260101~c830245e42.en.html"
+    }
+  ]
+}

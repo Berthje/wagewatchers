@@ -1,0 +1,132 @@
+{
+  "country": "TR",
+  "currency": "TRY",
+  "period": "month",
+  "pay_hint": [
+    "Enter your gross monthly base pay. Report prim and ikramiye as bonuses only if paid on top of that amount.",
+    "Vul je bruto basisloon per maand in. Geef prim en ikramiye alleen apart op bij de bonussen als je ze extra krijgt.",
+    "Indiquez votre salaire mensuel brut de base. Ajoutez les primes (prim et ikramiye) uniquement si elles sont versées en plus.",
+    "Gib dein monatliches Bruttogrundgehalt an. Erfasse prim und ikramiye nur als Boni, wenn du sie zusätzlich erhältst."
+  ],
+  "sole": [
+    "Gerçek kişi ticari işletmesi (şahıs işletmesi)"
+  ],
+  "company": [
+    "Limited şirket (Ltd. Şti.)",
+    "Anonim şirket (A.Ş.)"
+  ],
+  "benefits": [
+    {
+      "key": "lunch",
+      "local": "Yemek kartı veya çeki",
+      "kind": "funded",
+      "labels": [
+        "Meal card or vouchers",
+        "Maaltijdkaart of maaltijdcheques",
+        "Carte ou titres-restaurant",
+        "Essenskarte oder Essensgutscheine"
+      ],
+      "help": [
+        "Add up the meal card credits and vouchers for the year. Deduct your own share and leave out cash allowances.",
+        "Vul de jaarbijdrage van je werkgever aan je maaltijdkaart of maaltijdcheques in. Laat uitbetaalde maaltijdvergoedingen weg.",
+        "Indiquez la part annuelle des titres-restaurant financée par votre employeur, sur carte ou sur papier. Excluez les indemnités de repas.",
+        "Addiere die Aufladungen und den Gutscheinwert für das Jahr. Ziehe deinen Eigenanteil ab und lass ausgezahlte Essenszuschüsse weg."
+      ],
+      "source": 0
+    },
+    {
+      "key": "meal_cash",
+      "local": "Nakdi yemek yardımı",
+      "kind": "cash",
+      "labels": [
+        "Cash meal allowance",
+        "Maaltijdvergoeding in geld",
+        "Indemnité de repas",
+        "Ausgezahlter Essenszuschuss"
+      ],
+      "help": [
+        "Enter the gross meal allowance paid on top of your base pay over the year. Exclude meal cards and vouchers.",
+        "Vul de bruto maaltijdvergoeding in die je dit jaar boven op je basisloon kreeg. Laat de maaltijdkaart en maaltijdcheques weg.",
+        "Indiquez le montant brut annuel des indemnités de repas versées en plus du salaire de base. Excluez les cartes et titres-restaurant.",
+        "Gib den im Jahr zusätzlich zum Grundgehalt ausgezahlten Essenszuschuss brutto an. Lass Essenskarten und Gutscheine weg."
+      ],
+      "source": 0
+    },
+    {
+      "key": "staff_shuttle",
+      "local": "Personel servisi",
+      "kind": "context",
+      "labels": [
+        "Staff shuttle",
+        "Personeelsbus",
+        "Navette du personnel",
+        "Werksbus"
+      ],
+      "help": [
+        "Select this if your employer provides a shuttle to work. Leave its value out of commuting reimbursements.",
+        "Vink dit aan als je werkgever een personeelsbus inzet voor het woon-werkverkeer. Tel de waarde niet mee bij je reiskostenvergoeding.",
+        "Cochez cette case si votre employeur organise une navette pour les trajets domicile-travail. Excluez sa valeur des frais de transport remboursés.",
+        "Wähle dies aus, wenn dein Arbeitgeber einen Bus für den Arbeitsweg stellt. Rechne seinen Wert nicht zur Fahrtkostenerstattung hinzu."
+      ],
+      "source": 1
+    },
+    {
+      "key": "family_allowance",
+      "local": "Aile ve çocuk yardımı",
+      "kind": "cash",
+      "labels": [
+        "Family and child supplements",
+        "Gezins- en kindertoelagen",
+        "Suppléments pour conjoint et enfants",
+        "Familien- und Kinderzuschläge"
+      ],
+      "help": [
+        "Enter the gross supplements your employer paid for your spouse or children over the year. Exclude state benefits and amounts in base pay.",
+        "Vul het bruto jaarbedrag in dat je werkgever extra betaalde voor je partner of kinderen. Laat overheidsuitkeringen en je basisloon weg.",
+        "Indiquez le total brut annuel versé en plus par l’employeur pour votre conjoint ou vos enfants. Excluez les aides publiques et le salaire de base.",
+        "Gib den Bruttojahresbetrag der Zuschläge für Ehepartner oder Kinder an. Lass staatliche Leistungen und Beträge im Grundgehalt weg."
+      ],
+      "source": 0
+    },
+    {
+      "key": "pension",
+      "local": "İşveren BES katkı payı",
+      "kind": "funded",
+      "labels": [
+        "Employer BES pension contribution",
+        "Werkgeversbijdrage aan het BES-pensioen",
+        "Cotisation patronale au régime de retraite BES",
+        "Arbeitgeberbeitrag zur BES-Altersvorsorge"
+      ],
+      "help": [
+        "Enter your employer’s contributions to your voluntary BES plan for the year. Exclude payroll deductions and state contributions.",
+        "Vul de jaarbijdrage van je werkgever aan je vrijwillige BES-pensioen in. Laat inhoudingen op je loon en overheidsbijdragen weg.",
+        "Indiquez la cotisation annuelle de l’employeur à votre régime volontaire BES. Excluez les retenues sur salaire et les contributions de l’État.",
+        "Gib den Jahresbeitrag deines Arbeitgebers zur freiwilligen BES-Altersvorsorge an. Lass Gehaltsabzüge und staatliche Zuschüsse weg."
+      ],
+      "source": 2
+    }
+  ],
+  "sources": [
+    {
+      "name": "Social Security Institution · Bonuses, meals and family allowances",
+      "url": "https://www.sgk.gov.tr/Content/Post/2e0c9e1a-2cfe-4456-af10-49d3de0c58ba/Prime-Esas-Kazanc-Miktarlari-2026-01-14-10-35-39"
+    },
+    {
+      "name": "Revenue Administration · Employer transport and transit cards",
+      "url": "https://intvrg.gib.gov.tr/hazirbeyan/assets/pdf/DUYURU_UNIVERSAL_2026_2026_Ucret_Geliri.pdf#page=8"
+    },
+    {
+      "name": "Pension Monitoring Center · Employer guide to voluntary BES plans",
+      "url": "https://www.egm.org.tr/isverenler/isveren-bilgilendirme-rehberi/"
+    },
+    {
+      "name": "Istanbul Chamber of Commerce · Sole proprietorships",
+      "url": "https://ito.org.tr/tr/hizmetler/ticaret-sicili-islemleri/tescil-islemleri/gercek-kisi-ticari-isletmesi"
+    },
+    {
+      "name": "Ministry of Trade · Company forms in Türkiye",
+      "url": "https://ticaret.gov.tr/data/5d91b56113b876a92027f05e/rehber_Tur%20guncel.pdf#page=5"
+    }
+  ]
+}

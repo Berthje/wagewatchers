@@ -1,0 +1,132 @@
+{
+  "country": "PL",
+  "currency": "PLN",
+  "period": "month",
+  "pay_hint": [
+    "Enter your regular gross monthly pay under your employment contract (umowa o pracę). Exclude umowa zlecenia fees and B2B invoices.",
+    "Vul je vaste brutomaandloon uit je arbeidsovereenkomst (umowa o pracę) in. Laat vergoedingen voor een umowa zlecenia en B2B-facturen weg.",
+    "Indiquez le salaire mensuel brut habituel de votre contrat de travail (umowa o pracę). Excluez les honoraires liés à une umowa zlecenia et les factures B2B.",
+    "Gib dein reguläres Bruttomonatsgehalt laut Arbeitsvertrag (umowa o pracę) an. Lass Honorare aus einer umowa zlecenia und B2B-Rechnungen weg."
+  ],
+  "sole": [
+    "Jednoosobowa działalność gospodarcza (JDG)"
+  ],
+  "company": [
+    "Spółka z ograniczoną odpowiedzialnością (sp. z o.o.)",
+    "Spółka akcyjna (S.A.)"
+  ],
+  "benefits": [
+    {
+      "key": "pension",
+      "local": "Pracownicze Plany Kapitałowe (PPK)",
+      "kind": "funded",
+      "labels": [
+        "Employer contributions to PPK",
+        "Werkgeversbijdrage aan het PPK",
+        "Versements de l’employeur au PPK",
+        "Arbeitgeberbeiträge zum PPK"
+      ],
+      "help": [
+        "Add up your employer’s basic and extra PPK contributions for the year. Exclude your own payments and state top-ups.",
+        "Tel de basisbijdrage en de extra inleg van je werkgever voor het hele jaar bij elkaar op. Laat je eigen inleg en overheidsbijdragen weg.",
+        "Additionnez les versements de base et les versements supplémentaires de l’employeur sur l’année. Excluez vos versements et ceux de l’État.",
+        "Addiere die Grund- und Zusatzbeiträge deines Arbeitgebers für das Jahr. Lass eigene Beiträge und staatliche Zuschüsse weg."
+      ],
+      "source": 0
+    },
+    {
+      "key": "medical_package",
+      "local": "Pakiet medyczny",
+      "kind": "funded",
+      "labels": [
+        "Private healthcare subscription",
+        "Abonnement op particuliere zorg",
+        "Abonnement aux soins privés",
+        "Private Gesundheitsversorgung"
+      ],
+      "help": [
+        "Enter your employer’s annual share. Exclude your own payments, occupational health checks and amounts already counted under insurance.",
+        "Vul de jaarlijkse werkgeversbijdrage in. Laat je eigen bijdrage, medische keuringen voor je werk en al bij verzekeringen opgegeven bedragen weg.",
+        "Indiquez la part annuelle de l’employeur. Excluez votre part, la médecine du travail et les montants déjà déclarés au titre de l’assurance.",
+        "Gib den jährlichen Arbeitgeberanteil an. Lass deinen Eigenanteil, betriebsärztliche Untersuchungen und bereits erfasste Versicherungsbeiträge weg."
+      ],
+      "source": 1
+    },
+    {
+      "key": "sports_card",
+      "local": "Karta sportowa",
+      "kind": "funded",
+      "labels": [
+        "Sports pass",
+        "Sportpas",
+        "Pass sportif",
+        "Sportpass"
+      ],
+      "help": [
+        "Add up your employer’s monthly subsidies for your sports pass over the year. Exclude your own share and any extra passes you paid for.",
+        "Tel de maandelijkse werkgeversbijdragen voor je sportpas over het hele jaar op. Laat je eigen bijdrage en zelf betaalde extra passen weg.",
+        "Additionnez les participations mensuelles de l’employeur à votre pass sur l’année. Excluez votre part et les pass supplémentaires payés par vos soins.",
+        "Addiere die monatlichen Arbeitgeberzuschüsse zu deinem Sportpass für das ganze Jahr. Lass deinen Eigenanteil und selbst bezahlte Zusatzkarten weg."
+      ],
+      "source": 1
+    },
+    {
+      "key": "year_end",
+      "local": "Dodatkowe wynagrodzenie roczne (trzynastka)",
+      "kind": "cash",
+      "labels": [
+        "Public sector 13th month’s pay",
+        "Dertiende maand bij de overheid",
+        "Treizième mois dans le secteur public",
+        "13. Monatsgehalt im öffentlichen Dienst"
+      ],
+      "help": [
+        "Enter the actual gross annual payment. Leave out any amount already included in base pay or bonuses.",
+        "Vul het werkelijk uitbetaalde brutojaarbedrag in. Laat bedragen weg die al in je basisloon of bonussen zitten.",
+        "Indiquez le montant brut effectivement versé pour l’année. Excluez les sommes déjà comprises dans le salaire de base ou les primes.",
+        "Gib den tatsächlich gezahlten Bruttojahresbetrag an. Lass Beträge weg, die schon im Grundgehalt oder in den Boni enthalten sind."
+      ],
+      "source": 2
+    },
+    {
+      "key": "holiday_pay",
+      "local": "Wczasy pod gruszą (ZFŚS)",
+      "kind": "cash",
+      "labels": [
+        "Holiday subsidy from the workplace social fund",
+        "Vakantiebijdrage uit het sociaal fonds van je werkgever",
+        "Aide aux vacances du fonds social de l’entreprise",
+        "Urlaubszuschuss aus dem betrieblichen Sozialfonds"
+      ],
+      "help": [
+        "Enter the gross holiday subsidy paid to you by the ZFŚS for the year. Exclude your regular pay during leave.",
+        "Vul de bruto vakantiebijdrage uit het ZFŚS voor het hele jaar in. Laat het doorbetaalde loon tijdens je vakantie weg.",
+        "Indiquez le montant brut de l’aide aux vacances versée par le ZFŚS sur l’année. Excluez le salaire maintenu pendant vos congés.",
+        "Gib den Bruttobetrag an, den du im Jahr als Urlaubszuschuss aus dem ZFŚS erhalten hast. Lass das im Urlaub weitergezahlte Gehalt weg."
+      ],
+      "source": 3
+    }
+  ],
+  "sources": [
+    {
+      "name": "PFR Portal PPK · Employer, employee and state contributions",
+      "url": "https://mojeppk.pl/poznaj-ppk"
+    },
+    {
+      "name": "Polish Agency for Enterprise Development · Medical packages and sports passes",
+      "url": "https://www.parp.gov.pl/component/content/article/86300:benefity-pracownicze-w-kontekscie-podatkowym"
+    },
+    {
+      "name": "Zielona Góra Tax Administration Chamber · Civil service annual pay and benefits",
+      "url": "https://www.gov.pl/web/ias-zielona-gora/co-oferujemy"
+    },
+    {
+      "name": "Polish Civil Service · Holiday subsidies from the workplace social fund",
+      "url": "https://www.gov.pl/web/sluzbacywilna/dofinansowanie-do-wypoczynku-wczasy-pod-grusza"
+    },
+    {
+      "name": "Polish Ministry of Labour · Civil contracts and fees",
+      "url": "https://www.gov.pl/web/rodzina/minimalna-stawka-godzinowa"
+    }
+  ]
+}

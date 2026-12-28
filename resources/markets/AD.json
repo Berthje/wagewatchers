@@ -1,0 +1,124 @@
+{
+  "country": "AD",
+  "currency": "EUR",
+  "period": "month",
+  "pay_hint": [
+    "Enter your gross monthly base pay (salari base, SBA) before CASS deductions. Report variable pay and benefits in kind separately.",
+    "Vul je bruto basisloon per maand (salari base, SBA) in vóór de CASS-inhoudingen. Geef variabel loon en voordelen in natura apart op.",
+    "Indiquez votre salaire mensuel brut de base (salari base, SBA) avant les retenues de la CASS. Déclarez séparément la part variable et les avantages en nature.",
+    "Gib dein monatliches Bruttogrundgehalt (salari base, SBA) vor Abzug der CASS-Beiträge an. Erfasse variable Vergütung und Sachbezüge separat."
+  ],
+  "sole": [
+    "Empresari persona física"
+  ],
+  "company": [
+    "Societat de responsabilitat limitada (SL)",
+    "Societat anònima (SA)"
+  ],
+  "benefits": [
+    {
+      "key": "extra_payments",
+      "local": "Pagues extraordinàries",
+      "kind": "cash",
+      "labels": [
+        "Extra salary payments",
+        "Extra salarisbetalingen",
+        "Versements de salaire supplémentaires",
+        "Sonderzahlungen"
+      ],
+      "help": [
+        "Enter the gross total of extra salary payments for the year. Exclude amounts already in your base pay or bonuses.",
+        "Vul het bruto jaartotaal van je extra salarisbetalingen in. Laat bedragen weg die je al als basisloon of bonus hebt opgegeven.",
+        "Indiquez le total brut annuel des versements supplémentaires. Excluez les montants déjà compris dans le salaire de base ou les primes.",
+        "Gib die Bruttosumme aller Sonderzahlungen im Jahr an. Lass Beträge weg, die du schon als Grundgehalt oder Bonus erfasst hast."
+      ],
+      "source": 0
+    },
+    {
+      "key": "overtime",
+      "local": "Hores extraordinàries",
+      "kind": "cash",
+      "labels": [
+        "Overtime pay",
+        "Overwerkvergoeding",
+        "Heures supplémentaires rémunérées",
+        "Überstundenvergütung"
+      ],
+      "help": [
+        "Enter gross overtime pay for the year, including overtime premiums. Exclude hours compensated with time off.",
+        "Vul de bruto jaarvergoeding voor overwerk in, inclusief overwerktoeslag. Laat uren die je in vrije tijd hebt opgenomen weg.",
+        "Indiquez le montant brut annuel des heures supplémentaires, majorations comprises. Excluez les heures compensées par du repos.",
+        "Gib die jährliche Bruttovergütung für Überstunden inklusive Überstundenzuschlägen an. Lass durch Freizeit ausgeglichene Stunden weg."
+      ],
+      "source": 0
+    },
+    {
+      "key": "night_work",
+      "local": "Plus de nocturnitat",
+      "kind": "cash",
+      "labels": [
+        "Night work premium",
+        "Nachttoeslag",
+        "Majoration pour travail de nuit",
+        "Nachtzuschlag"
+      ],
+      "help": [
+        "Enter only the gross night premiums paid over the year. Exclude any share already in base or overtime pay.",
+        "Vul alleen de bruto nachttoeslagen voor het hele jaar in. Laat het deel weg dat al in je basisloon of overwerkvergoeding zit.",
+        "Indiquez uniquement les majorations brutes de nuit de l’année. Excluez la part déjà comprise dans le salaire de base ou les heures supplémentaires.",
+        "Gib nur die Bruttosumme der Nachtzuschläge im Jahr an. Lass Anteile weg, die schon im Grundgehalt oder in der Überstundenvergütung stecken."
+      ],
+      "source": 0
+    },
+    {
+      "key": "lunch",
+      "local": "Pensió alimentària",
+      "kind": "funded",
+      "labels": [
+        "Meals provided at work",
+        "Maaltijden op het werk",
+        "Repas fournis sur le lieu de travail",
+        "Verpflegung am Arbeitsplatz"
+      ],
+      "help": [
+        "Enter the annual value of staff meals your employer covers. Exclude your own share and travel allowances.",
+        "Vul het jaarbedrag in dat je werkgever aan personeelsmaaltijden bijdraagt. Laat je eigen bijdrage en reisvergoedingen weg.",
+        "Indiquez la part annuelle des repas du personnel financée par votre employeur. Excluez votre participation et les indemnités de déplacement.",
+        "Gib den jährlichen Arbeitgeberanteil an der Verpflegung an. Lass deinen Eigenanteil und Reisekostenerstattungen weg."
+      ],
+      "source": 1
+    },
+    {
+      "key": "housing_support",
+      "local": "Allotjament",
+      "kind": "funded",
+      "labels": [
+        "Staff accommodation",
+        "Personeelshuisvesting",
+        "Logement du personnel",
+        "Personalunterkunft"
+      ],
+      "help": [
+        "Enter the annual value of accommodation your employer covers. Exclude meals and rent you pay yourself.",
+        "Vul het jaarbedrag in dat je werkgever aan huisvesting bijdraagt. Laat maaltijden en de huur die je zelf betaalt weg.",
+        "Indiquez la valeur annuelle du logement prise en charge par votre employeur. Excluez les repas et votre part du loyer.",
+        "Gib den jährlichen Arbeitgeberanteil an den Unterkunftskosten an. Lass Verpflegung und selbst gezahlte Miete weg."
+      ],
+      "source": 1
+    }
+  ],
+  "sources": [
+    {
+      "name": "Government of Andorra · Pay, overtime and night work",
+      "url": "https://www.govern.ad/ca/tematiques/ocupacio-i-treball/servei-inspeccio-treball/preguntes-frequents/condicions-generals"
+    },
+    {
+      "name": "CASS · Payroll codes, staff meals and accommodation",
+      "url": "https://www.cass.ad/cotitzacions-recarrecs-sancions"
+    },
+    {
+      "name": "Government of Andorra · Business forms and annual accounts",
+      "url": "https://www.govern.ad/ca/tematiques/empresa-i-emprenedoria/creacio-i-modificacio-d-empreses/punt-empresa/diposit-de-comptes"
+    }
+  ]
+}

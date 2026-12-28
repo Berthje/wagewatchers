@@ -1,0 +1,132 @@
+{
+  "country": "GE",
+  "currency": "GEL",
+  "period": "month",
+  "pay_hint": [
+    "Enter your gross monthly base pay in GEL. Report extra pay for work on public holidays under overtime.",
+    "Geef je bruto basisloon per maand op in GEL. Tel extra loon voor werk op feestdagen mee bij overwerk.",
+    "Indiquez votre salaire mensuel brut de base en GEL. Déclarez le supplément pour les jours fériés travaillés avec les heures supplémentaires.",
+    "Gib dein monatliches Bruttogrundgehalt in GEL an. Erfasse die zusätzliche Vergütung für Feiertagsarbeit bei den Überstunden."
+  ],
+  "sole": [
+    "ინდივიდუალური მეწარმე (ინდმეწარმე)"
+  ],
+  "company": [
+    "შეზღუდული პასუხისმგებლობის საზოგადოება (შპს)",
+    "სააქციო საზოგადოება (სს)"
+  ],
+  "benefits": [
+    {
+      "key": "overtime",
+      "local": "ზეგანაკვეთური სამუშაოს ანაზღაურება",
+      "kind": "cash",
+      "labels": [
+        "Overtime and public holiday pay",
+        "Overwerk en werk op feestdagen",
+        "Heures supplémentaires et jours fériés travaillés",
+        "Überstunden und Feiertagsarbeit"
+      ],
+      "help": [
+        "Enter the gross amount paid above base pay for the year. Exclude hours compensated with time off.",
+        "Vul het bruto jaarbedrag boven op je basisloon in. Laat uren die je in vrije tijd hebt opgenomen buiten beschouwing.",
+        "Indiquez le montant brut versé en plus du salaire de base sur l’année. Excluez les heures compensées par du repos.",
+        "Gib den jährlichen Bruttobetrag zusätzlich zum Grundgehalt an. Lass Stunden mit Freizeitausgleich weg."
+      ],
+      "source": 0
+    },
+    {
+      "key": "expenses",
+      "local": "მივლინების ხარჯების ანაზღაურება",
+      "kind": "expense",
+      "labels": [
+        "Business travel reimbursements",
+        "Vergoeding voor dienstreizen",
+        "Remboursement des déplacements professionnels",
+        "Reisekostenerstattung für Dienstreisen"
+      ],
+      "help": [
+        "Enter your average monthly reimbursement for business trips. Exclude commuting and costs your employer paid directly.",
+        "Vul in hoeveel je gemiddeld per maand terugkrijgt voor dienstreizen. Laat woon-werkverkeer en rechtstreeks door je werkgever betaalde kosten weg.",
+        "Indiquez le remboursement mensuel moyen des déplacements professionnels. Excluez les trajets domicile-travail et les frais réglés directement par l’employeur.",
+        "Gib die durchschnittliche monatliche Erstattung für Dienstreisen an. Lass den Arbeitsweg und direkt vom Arbeitgeber bezahlte Kosten weg."
+      ],
+      "source": 0
+    },
+    {
+      "key": "parental_leave_top_up",
+      "local": "შვებულების დამატებითი ანაზღაურება",
+      "kind": "context",
+      "labels": [
+        "Employer top-up during family leave",
+        "Aanvulling bij gezinsverlof",
+        "Complément employeur pour congé familial",
+        "Zuschuss bei Mutterschutz oder Elternzeit"
+      ],
+      "help": [
+        "Select if your employer supplements state benefits during maternity, parental or adoption leave.",
+        "Vink aan als je werkgever de overheidsuitkering aanvult tijdens zwangerschaps-, bevallings-, ouderschaps- of adoptieverlof.",
+        "Cochez si votre employeur complète les prestations publiques pendant un congé de maternité, parental ou d’adoption.",
+        "Wähle diese Option, wenn dein Arbeitgeber staatliche Leistungen bei Mutterschutz, Elternzeit oder Adoptionsurlaub aufstockt."
+      ],
+      "source": 0
+    },
+    {
+      "key": "civil_service_grade",
+      "local": "საკლასო დანამატი",
+      "kind": "cash",
+      "labels": [
+        "Civil service grade supplement",
+        "Rangtoelage voor ambtenaren",
+        "Supplément de grade des fonctionnaires",
+        "Dienstgradzulage im öffentlichen Dienst"
+      ],
+      "help": [
+        "Enter the annual gross supplement for your civil service grade. Exclude any amount already in base pay and separate performance awards.",
+        "Vul de bruto jaartoelage voor je ambtelijke rang in. Laat bedragen die al in je basisloon zitten en aparte prestatiebonussen weg.",
+        "Indiquez le supplément annuel brut lié à votre grade. Excluez les montants déjà compris dans le traitement de base et les primes de performance.",
+        "Gib die jährliche Bruttozulage für deinen Dienstgrad an. Lass Beträge im Grundgehalt und gesonderte Leistungsprämien weg."
+      ],
+      "source": 1
+    },
+    {
+      "key": "highland_teaching",
+      "local": "მაღალმთიანი სკოლის მასწავლებლის დანამატი",
+      "kind": "cash",
+      "labels": [
+        "Teaching allowance for mountain schools",
+        "Toelage voor lesgeven in berggebieden",
+        "Indemnité d’enseignement en haute montagne",
+        "Zulage für Unterricht im Hochgebirge"
+      ],
+      "help": [
+        "Enter the annual gross supplement for teaching at a public school in a designated mountain settlement. Exclude amounts already in base pay.",
+        "Vul de bruto jaartoelage in voor lesgeven op een openbare school in een aangewezen berggebied. Laat bedragen die al in je basisloon zitten weg.",
+        "Indiquez l’indemnité annuelle brute pour l’enseignement dans une école publique située dans une localité classée en haute montagne. Excluez la part déjà comprise dans le salaire de base.",
+        "Gib die jährliche Bruttozulage für den Unterricht an einer öffentlichen Schule in einem anerkannten Bergort an. Lass Beträge weg, die bereits im Grundgehalt stecken."
+      ],
+      "source": 2
+    }
+  ],
+  "sources": [
+    {
+      "name": "Matsne · Labour Code, Articles 21, 27, 30 and 39",
+      "url": "https://matsne.gov.ge/ka/document/view/1155567"
+    },
+    {
+      "name": "Matsne · Remuneration in Public Institutions, Article 10",
+      "url": "https://matsne.gov.ge/ka/document/view/3971683"
+    },
+    {
+      "name": "Matsne · Development of High Mountainous Regions, Article 4",
+      "url": "https://matsne.gov.ge/ka/document/view/2924386"
+    },
+    {
+      "name": "Matsne · Law on Entrepreneurs",
+      "url": "https://matsne.gov.ge/ka/document/view/5230186"
+    },
+    {
+      "name": "Geostat · Earnings statistics methodology",
+      "url": "https://www.geostat.ge/media/80100/geostat_wages_methodology_en.html"
+    }
+  ]
+}

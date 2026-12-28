@@ -1,0 +1,125 @@
+{
+  "country": "MK",
+  "currency": "MKD",
+  "period": "month",
+  "pay_hint": [
+    "Enter your regular gross monthly pay in denars. Report K-15 and any 13th month separately.",
+    "Geef je gebruikelijke brutomaandloon op in denar. Vermeld K-15 en een eventuele dertiende maand apart.",
+    "Indiquez votre salaire mensuel brut habituel en denars. Déclarez séparément la prime K-15 et un éventuel treizième mois.",
+    "Gib dein reguläres Bruttomonatsgehalt in Denar an. Erfasse K-15 und ein etwaiges 13. Monatsgehalt separat."
+  ],
+  "sole": [
+    "Трговец поединец (ТП)"
+  ],
+  "company": [
+    "ДООЕЛ",
+    "ДОО",
+    "АД"
+  ],
+  "benefits": [
+    {
+      "key": "holiday_pay",
+      "local": "Регрес за годишен одмор (К-15)",
+      "kind": "cash",
+      "labels": [
+        "K-15 holiday allowance",
+        "Vakantietoeslag K-15",
+        "Prime de vacances K-15",
+        "Urlaubsgeld K-15"
+      ],
+      "help": [
+        "Enter the gross K-15 payment for the year. Exclude your regular pay during leave.",
+        "Vul de bruto K-15-uitkering voor het jaar in. Laat je gewone loon tijdens je vakantie weg.",
+        "Indiquez le montant brut de la prime K-15 versée dans l’année. Excluez le salaire habituel versé pendant vos congés.",
+        "Gib den Bruttobetrag der K-15-Zahlung für das Jahr an. Lass das reguläre Gehalt während des Urlaubs weg."
+      ],
+      "source": 0
+    },
+    {
+      "key": "year_end",
+      "local": "13-та плата",
+      "kind": "cash",
+      "labels": [
+        "13th month’s pay",
+        "Dertiende maand",
+        "Treizième mois",
+        "13. Monatsgehalt"
+      ],
+      "help": [
+        "Enter the extra gross amount paid for the year. Skip it if you already included it in salary or bonuses.",
+        "Vul het extra brutobedrag over het jaar in. Sla dit over als je het al bij je loon of bonussen hebt opgegeven.",
+        "Indiquez le supplément brut versé dans l’année. Omettez-le si vous l’avez déjà inclus dans votre salaire ou vos primes.",
+        "Gib den zusätzlichen Bruttobetrag für das Jahr an. Lass ihn weg, wenn du ihn schon im Gehalt oder als Bonus erfasst hast."
+      ],
+      "source": 1
+    },
+    {
+      "key": "lunch",
+      "local": "Организирана исхрана",
+      "kind": "funded",
+      "labels": [
+        "Employer-provided meals",
+        "Maaltijden via de werkgever",
+        "Repas fournis par l’employeur",
+        "Verpflegung durch den Arbeitgeber"
+      ],
+      "help": [
+        "Enter your employer’s annual share of meals provided at work. Exclude your own payments and amounts included in pay.",
+        "Vul de jaarbijdrage van je werkgever voor maaltijden op het werk in. Laat je eigen bijdrage en bedragen in je loon weg.",
+        "Indiquez la part annuelle de l’employeur pour les repas au travail. Excluez votre part et les montants compris dans le salaire.",
+        "Gib an, wie viel dein Arbeitgeber im Jahr für deine Mahlzeiten im Betrieb zahlt. Lass deinen Eigenanteil und im Gehalt enthaltene Beträge weg."
+      ],
+      "source": 1
+    },
+    {
+      "key": "service_award",
+      "local": "Јубилејна награда",
+      "kind": "cash",
+      "labels": [
+        "Long-service award",
+        "Jubileumuitkering",
+        "Prime de jubilé",
+        "Jubiläumsprämie"
+      ],
+      "help": [
+        "Enter the gross award only in the year of payment. Leave out regular seniority supplements.",
+        "Vul de bruto jubileumuitkering alleen in voor het jaar van uitbetaling. Laat vaste anciënniteitstoeslagen weg.",
+        "Indiquez la prime brute uniquement l’année du versement. Excluez les primes d’ancienneté régulières.",
+        "Gib die Bruttoprämie nur im Jahr der Auszahlung an. Lass laufende Dienstalterszulagen weg."
+      ],
+      "source": 2
+    },
+    {
+      "key": "field_allowance",
+      "local": "Теренски додаток",
+      "kind": "expense",
+      "labels": [
+        "Fieldwork allowance",
+        "Vergoeding voor werk op locatie",
+        "Indemnité de terrain",
+        "Aufwandsentschädigung für Außeneinsätze"
+      ],
+      "help": [
+        "Enter the monthly allowance for fieldwork costs. Leave out travel per diems and expenses already reported elsewhere.",
+        "Vul de maandelijkse vergoeding voor kosten op locatie in. Laat dagvergoedingen voor dienstreizen en al opgegeven kosten weg.",
+        "Indiquez l’indemnité mensuelle pour frais de terrain. Excluez les indemnités journalières de déplacement et les frais déjà déclarés.",
+        "Gib die monatliche Erstattung für Außeneinsätze an. Lass Tagegelder für Dienstreisen und bereits erfasste Kosten weg."
+      ],
+      "source": 2
+    }
+  ],
+  "sources": [
+    {
+      "name": "Federation of Trade Unions of Macedonia · K-15 in collective agreements",
+      "url": "https://www.ssm.org.mk/mk/k-15-e-pravo-obezbedeno-od-ssm-vo-kolektivnite-dogovori"
+    },
+    {
+      "name": "Official Gazette · Labour Relations Act, articles 105–113",
+      "url": "https://portal.mdt.gov.mk/post-body-files/zakoni-met-file-wMgk.pdf"
+    },
+    {
+      "name": "Official Gazette · Public sector collective agreement, articles 20–21",
+      "url": "https://portal.mdt.gov.mk/post-body-files/legislativa-mod-file-w4sE.pdf"
+    }
+  ]
+}

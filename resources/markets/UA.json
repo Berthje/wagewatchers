@@ -1,0 +1,131 @@
+{
+  "country": "UA",
+  "currency": "UAH",
+  "period": "month",
+  "pay_hint": [
+    "Enter your regular gross pay for a full month in UAH. The advance for the first half of the month (аванс) is already included.",
+    "Vul je gebruikelijke brutomaandloon in UAH in. Het voorschot voor de eerste helft van de maand (аванс) zit daar al in.",
+    "Indiquez votre salaire mensuel brut habituel en UAH. L’acompte pour la première quinzaine (аванс) est déjà compris dans ce montant.",
+    "Gib dein reguläres Bruttomonatsgehalt in UAH an. Die Abschlagszahlung für die erste Monatshälfte (аванс) ist darin schon enthalten."
+  ],
+  "sole": [
+    "Фізична особа-підприємець (ФОП)"
+  ],
+  "company": [
+    "Товариство з обмеженою відповідальністю (ТОВ)"
+  ],
+  "benefits": [
+    {
+      "key": "recovery_allowance",
+      "local": "Матеріальна допомога на оздоровлення",
+      "kind": "cash",
+      "labels": [
+        "Cash allowance for rest and recovery",
+        "Toelage voor rust en herstel",
+        "Allocation de repos et de récupération",
+        "Erholungszuschuss"
+      ],
+      "help": [
+        "Enter the gross cash allowance paid for recovery over the year. Exclude regular pay during leave and holiday vouchers.",
+        "Vul het bruto jaarbedrag van de hersteltoelage in. Laat je gewone loon tijdens verlof en vakantiecheques weg.",
+        "Indiquez le montant brut annuel de l’allocation de repos. Excluez le salaire versé pendant les congés et les bons de séjour.",
+        "Gib die Bruttosumme der im Jahr ausgezahlten Erholungszuschüsse an. Lass das reguläre Gehalt im Urlaub und Reisegutscheine weg."
+      ],
+      "source": 0
+    },
+    {
+      "key": "seniority",
+      "local": "Щорічна винагорода за вислугу років",
+      "kind": "cash",
+      "labels": [
+        "Annual long-service bonus",
+        "Jaarlijkse anciënniteitspremie",
+        "Prime annuelle d’ancienneté",
+        "Jahresprämie für Dienstjahre"
+      ],
+      "help": [
+        "Enter the separate gross annual award for years of service. Exclude monthly supplements and any amount already reported as a bonus.",
+        "Vul de aparte bruto jaarpremie voor je dienstjaren in. Laat maandelijkse toeslagen en al opgegeven bonussen weg.",
+        "Indiquez le montant brut de la prime annuelle d’ancienneté. Excluez les majorations mensuelles et les primes déjà déclarées.",
+        "Gib die gesonderte Jahresprämie für deine Dienstjahre brutto an. Lass monatliche Zulagen und bereits erfasste Boni weg."
+      ],
+      "source": 0
+    },
+    {
+      "key": "holiday_vouchers",
+      "local": "Путівки на відпочинок, оздоровлення та лікування",
+      "kind": "funded",
+      "labels": [
+        "Vouchers for holidays or treatment stays",
+        "Bonnen voor vakanties of kuurverblijven",
+        "Bons pour séjours de vacances ou de soins",
+        "Gutscheine für Urlaubs- oder Kuraufenthalte"
+      ],
+      "help": [
+        "Enter the value of the vouchers your employer provided over the year. Deduct what you paid for them.",
+        "Vul de jaarwaarde in van de bonnen die je van je werkgever kreeg. Trek je eigen bijdrage ervan af.",
+        "Indiquez la valeur totale des bons fournis par votre employeur dans l’année. Déduisez votre participation.",
+        "Gib den Gesamtwert der Gutscheine an, die du im Jahr von deinem Arbeitgeber erhalten hast. Ziehe deinen Eigenanteil ab."
+      ],
+      "source": 1
+    },
+    {
+      "key": "pension",
+      "local": "Внески до недержавного пенсійного фонду (НПФ)",
+      "kind": "funded",
+      "labels": [
+        "Employer contributions to a private pension fund",
+        "Werkgeversbijdrage aan een privépensioenfonds",
+        "Cotisations patronales à un fonds de pension privé",
+        "Arbeitgeberbeiträge zu einem privaten Pensionsfonds"
+      ],
+      "help": [
+        "Enter what your employer paid into your private pension fund over the year. Exclude your own payments and compulsory social contributions.",
+        "Vul in wat je werkgever dit jaar in je privépensioenfonds stortte. Laat je eigen inleg en verplichte sociale bijdragen weg.",
+        "Indiquez les versements annuels de votre employeur au fonds de pension privé. Excluez vos versements et les cotisations sociales obligatoires.",
+        "Gib den Jahresbeitrag deines Arbeitgebers zum privaten Pensionsfonds an. Lass eigene Zahlungen und gesetzliche Sozialabgaben weg."
+      ],
+      "source": 0
+    },
+    {
+      "key": "home_office",
+      "local": "Компенсація за використання власного обладнання",
+      "kind": "expense",
+      "labels": [
+        "Use of personal equipment for remote work",
+        "Gebruik van eigen apparatuur bij thuiswerk",
+        "Utilisation de matériel personnel en télétravail",
+        "Nutzung eigener Geräte im Homeoffice"
+      ],
+      "help": [
+        "Enter the monthly reimbursement for using your own equipment to work remotely. Exclude company equipment and costs already listed under expenses.",
+        "Vul de maandelijkse vergoeding in voor het gebruik van eigen apparatuur bij thuiswerk. Laat apparatuur van je werkgever en al opgegeven kosten weg.",
+        "Indiquez le remboursement mensuel pour l’utilisation de votre matériel en télétravail. Excluez le matériel fourni par l’employeur et les frais déjà déclarés.",
+        "Gib die monatliche Erstattung für die Nutzung eigener Geräte im Homeoffice an. Lass Firmengeräte und bereits erfasste Kosten weg."
+      ],
+      "source": 2
+    }
+  ],
+  "sources": [
+    {
+      "name": "Mykolaiv Statistics Office · Annual awards, recovery allowances and private pensions",
+      "url": "https://www.mk.ukrstat.gov.ua/text_to_video/1-rs.htm"
+    },
+    {
+      "name": "State Tax Service in Rivne · Employer-funded holiday and treatment vouchers",
+      "url": "https://rv.tax.gov.ua/media-ark/news-ark/979111.html"
+    },
+    {
+      "name": "State Labour Service · Equipment costs for remote work",
+      "url": "https://dsp.gov.ua/podolannia-nelehalnoi-zainiatosti/dystantsiina-robota-pro-shcho-treba-znaty-robotodavtsiu/"
+    },
+    {
+      "name": "State Labour Service · Payslips and salary advances",
+      "url": "https://dp.dsp.gov.ua/novyny/roz-iasneno-neobkhidnist-vydachi-rozrakhunkovykh-lystkiv/"
+    },
+    {
+      "name": "Diia · Sole trader and company registration",
+      "url": "https://diia.gov.ua/services/e-pidpriyemec"
+    }
+  ]
+}

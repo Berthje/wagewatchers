@@ -1,0 +1,132 @@
+{
+  "country": "ES",
+  "currency": "EUR",
+  "period": "year",
+  "pay_hint": [
+    "Enter your gross annual base pay, whether paid in 12 or 14 instalments. Use the amount before exchanging salary for benefits (retribución flexible).",
+    "Vul je bruto basisloon per jaar in, of je het nu in 12 of 14 termijnen krijgt. Neem het bedrag vóór eventuele loonruil (retribución flexible).",
+    "Indiquez votre salaire de base annuel brut avant toute conversion en avantages (retribución flexible). Le total annuel reste le même en 12 ou 14 versements.",
+    "Gib dein jährliches Bruttogrundgehalt vor der Gehaltsumwandlung (retribución flexible) an, egal ob du es in 12 oder 14 Raten erhältst."
+  ],
+  "sole": [
+    "Autónomo (empresario individual)"
+  ],
+  "company": [
+    "Sociedad Limitada (SL)",
+    "Sociedad Anónima (SA)"
+  ],
+  "benefits": [
+    {
+      "key": "extra_payments",
+      "local": "Pagas extraordinarias",
+      "kind": "cash",
+      "labels": [
+        "13th and 14th salary payments",
+        "Dertiende en veertiende maand",
+        "13e et 14e mois",
+        "13. und 14. Gehalt"
+      ],
+      "help": [
+        "Enter only the gross amount paid on top of your base pay for the year. Exclude any share already in your monthly pay (prorrata).",
+        "Vul alleen het brutobedrag in dat je over het jaar boven op je basisloon krijgt. Laat bedragen weg die al als prorrata in je maandloon zitten.",
+        "Indiquez le total brut annuel versé en plus du salaire de base. Excluez les montants déjà intégrés au salaire mensuel sous la mention prorrata.",
+        "Gib nur den jährlichen Bruttobetrag an, der zum Grundgehalt hinzukommt. Lass bereits im Monatsgehalt enthaltene Anteile (prorrata) weg."
+      ],
+      "source": 0
+    },
+    {
+      "key": "lunch",
+      "local": "Vales de comida y tarjeta restaurante",
+      "kind": "funded",
+      "labels": [
+        "Meal vouchers and cards",
+        "Maaltijdcheques en maaltijdkaarten",
+        "Titres-restaurant papier et dématérialisés",
+        "Essensgutscheine und Essenskarten"
+      ],
+      "help": [
+        "Enter the annual value of vouchers and card top-ups paid by your employer. Exclude any amount funded from your salary.",
+        "Vul het jaarbedrag in dat je werkgever aan maaltijdcheques en kaarttegoed bijdraagt. Laat het deel dat je uit je eigen loon betaalt weg.",
+        "Indiquez la part annuelle des titres financée par votre employeur. Excluez toute somme prélevée sur votre salaire.",
+        "Gib den jährlichen Arbeitgeberanteil an Gutscheinen und Kartenguthaben an. Lass den aus deinem Gehalt finanzierten Teil weg."
+      ],
+      "source": 1
+    },
+    {
+      "key": "childcare",
+      "local": "Servicio de guardería",
+      "kind": "funded",
+      "labels": [
+        "Employer contribution to nursery fees",
+        "Bijdrage voor kinderopvang",
+        "Participation aux frais de crèche",
+        "Zuschuss zu den Krippenkosten"
+      ],
+      "help": [
+        "Enter your employer’s annual contribution to nursery fees. Exclude your own payments, including any salary exchanged for childcare.",
+        "Vul de jaarlijkse werkgeversbijdrage voor de kinderopvang in. Laat je eigen betalingen en het loon dat je voor opvang inruilt weg.",
+        "Indiquez la participation annuelle de votre employeur aux frais de crèche. Excluez votre part, y compris le salaire converti en frais de garde.",
+        "Gib den jährlichen Arbeitgeberzuschuss zu den Krippenkosten an. Lass eigene Zahlungen und umgewandeltes Gehalt weg."
+      ],
+      "source": 2
+    },
+    {
+      "key": "insurance",
+      "local": "Seguro médico privado",
+      "kind": "funded",
+      "labels": [
+        "Private health insurance",
+        "Particuliere ziektekostenverzekering",
+        "Assurance santé privée",
+        "Private Krankenversicherung"
+      ],
+      "help": [
+        "Enter the annual premium your employer pays for you and any covered family members. Exclude premiums deducted from your pay.",
+        "Vul de jaarpremie in die je werkgever voor jou en meeverzekerde gezinsleden betaalt. Laat op je loon ingehouden premies weg.",
+        "Indiquez la cotisation annuelle versée par votre employeur pour vous et vos proches assurés. Excluez les retenues sur salaire.",
+        "Gib den Jahresbeitrag an, den dein Arbeitgeber für dich und mitversicherte Angehörige zahlt. Lass Gehaltsabzüge weg."
+      ],
+      "source": 2
+    },
+    {
+      "key": "commute",
+      "local": "Abono de transporte",
+      "kind": "expense",
+      "labels": [
+        "Public transport pass for commuting",
+        "Ov-abonnement voor woon-werkverkeer",
+        "Abonnement de transport domicile-travail",
+        "ÖPNV-Abo für den Arbeitsweg"
+      ],
+      "help": [
+        "Enter your employer’s monthly contribution to your travel pass. Exclude your own payments and any salary exchanged for the pass.",
+        "Vul de maandelijkse werkgeversbijdrage aan je ov-abonnement in. Laat het deel weg dat je zelf betaalt of waarvoor je loon inruilt.",
+        "Indiquez la part mensuelle de l’abonnement financée par votre employeur. Excluez votre contribution, même si elle est prélevée sur votre salaire.",
+        "Gib den monatlichen Arbeitgeberzuschuss zum Abo an. Lass eigene Zahlungen und umgewandeltes Gehalt weg."
+      ],
+      "source": 3
+    }
+  ],
+  "sources": [
+    {
+      "name": "BOE · Workers’ Statute, article 31 on extra salary payments",
+      "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2015-11430#a31"
+    },
+    {
+      "name": "Spanish Tax Agency · Meal vouchers and cards",
+      "url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c03-rendimientos-trabajo/rendimientos-trabajo-especie/rendimientos-trabajo-especie-exentos/entregas-productos-rebajados-comedores-economatos-comida.html"
+    },
+    {
+      "name": "BOE · Income Tax Act, article 42 on childcare and health cover",
+      "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2006-20764#a42"
+    },
+    {
+      "name": "Spanish Tax Agency · Public transport passes for employees",
+      "url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c03-rendimientos-trabajo/rendimientos-trabajo-especie/rendimientos-trabajo-especie-exentos/transporte-colectivo-empleados.html"
+    },
+    {
+      "name": "Spanish Tax Agency · Flexible pay and salary exchange",
+      "url": "https://sede.agenciatributaria.gob.es/Sede/ayuda/manuales-videos-folletos/manuales-practicos/irpf-2025/c03-rendimientos-trabajo/rendimientos-trabajo-especie/concepto.html"
+    }
+  ]
+}

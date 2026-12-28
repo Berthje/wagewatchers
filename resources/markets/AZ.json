@@ -1,0 +1,133 @@
+{
+  "country": "AZ",
+  "currency": "AZN",
+  "period": "month",
+  "pay_hint": [
+    "Enter your regular gross monthly pay in manat (AZN). If you receive an advance (avans), it is already part of that month’s pay.",
+    "Vul je gebruikelijke brutomaandloon in manat (AZN) in. Een voorschot (avans) maakt al deel uit van het loon voor die maand.",
+    "Indiquez votre salaire mensuel brut habituel en manats (AZN). Tout acompte (avans) fait déjà partie du salaire du mois.",
+    "Gib dein reguläres Bruttomonatsgehalt in Manat (AZN) an. Ein Vorschuss (avans) gehört bereits zum Gehalt für diesen Monat."
+  ],
+  "sole": [
+    "Fərdi sahibkar"
+  ],
+  "company": [
+    "Məhdud məsuliyyətli cəmiyyət (MMC)",
+    "Açıq səhmdar cəmiyyəti (ASC)",
+    "Qapalı səhmdar cəmiyyəti (QSC)"
+  ],
+  "benefits": [
+    {
+      "key": "holiday_pay",
+      "local": "Məzuniyyət zamanı sosial-məişət müavinəti",
+      "kind": "cash",
+      "labels": [
+        "Additional annual leave allowance",
+        "Extra vakantietoeslag",
+        "Prime de vacances",
+        "Zusätzliches Urlaubsgeld"
+      ],
+      "help": [
+        "Enter the year’s gross total of extra cash allowances for leave. Exclude regular pay during leave and any resort costs.",
+        "Vul het bruto jaarbedrag van de extra vakantietoeslag in. Laat je gewone loon tijdens je vakantie en de kosten van een kuurverblijf weg.",
+        "Indiquez le montant brut annuel de la prime de vacances. Excluez le salaire maintenu pendant les congés et les frais de cure.",
+        "Gib das zusätzliche Urlaubsgeld für das Jahr brutto an. Lass das während des Urlaubs weitergezahlte Gehalt und Kurkosten weg."
+      ],
+      "source": 0
+    },
+    {
+      "key": "shift_premium",
+      "local": "Gecə işinə və çoxnövbəli iş rejiminə görə əlavə",
+      "kind": "cash",
+      "labels": [
+        "Night and shift premiums",
+        "Nacht- en ploegentoeslagen",
+        "Primes de nuit et de travail posté",
+        "Nacht- und Schichtzuschläge"
+      ],
+      "help": [
+        "Add up the gross night and shift premiums for the year. Leave out regular hourly pay and premiums already in your monthly pay.",
+        "Tel de bruto nacht- en ploegentoeslagen voor het jaar op. Laat je gewone uurloon en toeslagen die al in je maandloon zitten weg.",
+        "Additionnez les primes brutes de nuit et de travail posté de l’année. Excluez le salaire horaire de base et les primes déjà comprises dans le salaire mensuel.",
+        "Addiere die Bruttobeträge der Nacht- und Schichtzuschläge für das Jahr. Lass den Grundlohn und im Monatsgehalt enthaltene Zuschläge weg."
+      ],
+      "source": 0
+    },
+    {
+      "key": "hazard_pay",
+      "local": "Xüsusi əmək şəraitinə görə artım",
+      "kind": "cash",
+      "labels": [
+        "Hardship and climate premiums",
+        "Toeslag voor zware werkomstandigheden",
+        "Primes pour conditions de travail difficiles",
+        "Erschwernis- und Klimazulagen"
+      ],
+      "help": [
+        "Enter the extra gross pay for arduous work, harmful exposure or harsh climates over the year. Exclude increases already built into your monthly rate.",
+        "Vul de bruto jaartoeslag in voor zwaar of schadelijk werk of werk in een extreem klimaat. Laat verhogingen weg die al in je maandloon zitten.",
+        "Indiquez le supplément brut annuel pour travail pénible, insalubre ou en climat difficile. Excluez les majorations déjà intégrées au salaire mensuel.",
+        "Gib die Bruttozulagen für schwere oder gesundheitsschädliche Arbeit oder extreme Klimabedingungen für das Jahr an. Lass im Monatslohn enthaltene Zuschläge weg."
+      ],
+      "source": 0
+    },
+    {
+      "key": "lunch",
+      "local": "Yemək xərclərinin əvəzi",
+      "kind": "expense",
+      "labels": [
+        "Meal reimbursement",
+        "Maaltijdvergoeding",
+        "Remboursement des repas",
+        "Erstattung von Verpflegungskosten"
+      ],
+      "help": [
+        "Enter the monthly amount paid directly to you for meals on workdays. Exclude catered meals and travel allowances.",
+        "Vul de maandelijkse vergoeding in die je zelf ontvangt voor maaltijden op werkdagen. Laat verstrekte maaltijden en reisvergoedingen weg.",
+        "Indiquez le remboursement mensuel que vous recevez pour les repas des jours travaillés. Excluez les repas fournis et les indemnités de déplacement.",
+        "Gib die monatliche Erstattung an, die du direkt für Mahlzeiten an Arbeitstagen erhältst. Lass gestellte Mahlzeiten und Reisekostenerstattungen weg."
+      ],
+      "source": 1
+    },
+    {
+      "key": "health_resort",
+      "local": "Sanatoriya-kurort müalicəsi",
+      "kind": "context",
+      "labels": [
+        "Employer-funded health resort stay",
+        "Kuurverblijf via de werkgever",
+        "Séjour en cure financé par l’employeur",
+        "Kuraufenthalt mit Arbeitgeberzuschuss"
+      ],
+      "help": [
+        "Select this if your employer covers all or part of a health resort stay during leave. Exclude stays funded solely by social insurance.",
+        "Kies dit als je werkgever tijdens je vakantie een kuurverblijf geheel of deels betaalt. Laat verblijven weg die alleen de sociale verzekering vergoedt.",
+        "Cochez cette case si votre employeur finance tout ou partie d’une cure pendant vos congés. Excluez les séjours financés uniquement par la sécurité sociale.",
+        "Wähle dies, wenn dein Arbeitgeber eine Kur im Urlaub ganz oder teilweise bezahlt. Lass Kuren weg, die allein die Sozialversicherung finanziert."
+      ],
+      "source": 0
+    }
+  ],
+  "sources": [
+    {
+      "name": "E-Qanun · Labour Code, articles 141, 145, 157, 159, 166 and 172",
+      "url": "https://frameworks.e-qanun.az/46/f_46943.html"
+    },
+    {
+      "name": "Cabinet of Ministers · Employee meal expenses, Decision 492, section 2",
+      "url": "https://www.nk.gov.az/uploads/doc/docs/6741ac3a7987a.pdf#page=1"
+    },
+    {
+      "name": "State Tax Service · Individual entrepreneurship",
+      "url": "https://www.taxes.gov.az/az/page/biznese-nece-baslamali"
+    },
+    {
+      "name": "E-Qanun · Civil Code, articles 87, 99 and 100",
+      "url": "https://frameworks.e-qanun.az/46/f_46944.html"
+    },
+    {
+      "name": "Central Bank of Azerbaijan · Manat in circulation",
+      "url": "https://www.cbar.az/page-28/currency-in-circulation?language=en"
+    }
+  ]
+}

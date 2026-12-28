@@ -1,0 +1,128 @@
+{
+  "country": "AL",
+  "currency": "ALL",
+  "period": "month",
+  "pay_hint": [
+    "Enter your regular gross monthly pay in lek (ALL). Divide by ten only if the amount was quoted in “old lek”.",
+    "Vul je gebruikelijke brutomaandloon in lek (ALL) in. Deel het bedrag alleen door tien als het in ‘oude lek’ is opgegeven.",
+    "Indiquez votre salaire mensuel brut habituel en leks (ALL). Divisez le montant par dix uniquement s’il est exprimé en « anciens leks ».",
+    "Gib dein reguläres Bruttomonatsgehalt in Lek (ALL) an. Teile den Betrag nur dann durch zehn, wenn er in „alten Lek“ angegeben wurde."
+  ],
+  "sole": [
+    "Person fizik"
+  ],
+  "company": [
+    "Shoqëri me përgjegjësi të kufizuar (sh.p.k.)",
+    "Shoqëri aksionare (sh.a.)"
+  ],
+  "benefits": [
+    {
+      "key": "year_end",
+      "local": "Shpërblimi i fundvitit",
+      "kind": "cash",
+      "labels": [
+        "Year-end bonus",
+        "Eindejaarsuitkering",
+        "Prime de fin d’année",
+        "Jahresendprämie"
+      ],
+      "help": [
+        "Enter the gross year-end bonus paid on top of regular pay. Leave out any amount already reported as a bonus or profit share.",
+        "Vul de bruto eindejaarsuitkering boven op je gewone loon in. Laat bedragen weg die je al als bonus of winstdeling hebt opgegeven.",
+        "Indiquez le montant brut de la prime de fin d’année versée en plus du salaire habituel. Excluez les primes et participations déjà déclarées.",
+        "Gib die zusätzliche Jahresendprämie brutto an. Lass Beträge weg, die du schon als Bonus oder Gewinnbeteiligung erfasst hast."
+      ],
+      "source": 0
+    },
+    {
+      "key": "profit_share",
+      "local": "Pjesëmarrja në rezultate",
+      "kind": "cash",
+      "labels": [
+        "Share of annual profits",
+        "Jaarlijkse winstdeling",
+        "Participation aux bénéfices annuels",
+        "Jährliche Gewinnbeteiligung"
+      ],
+      "help": [
+        "Enter the gross amount paid for the year under your profit-sharing agreement. Exclude dividends and bonuses already entered.",
+        "Vul het bruto jaarbedrag in dat je volgens je winstdelingsregeling kreeg. Laat dividend en al opgegeven bonussen weg.",
+        "Indiquez le montant brut annuel versé au titre de votre accord de participation. Excluez les dividendes et les primes déjà saisies.",
+        "Gib deine vertragliche Gewinnbeteiligung für das Jahr brutto an. Lass Dividenden und bereits erfasste Prämien weg."
+      ],
+      "source": 0
+    },
+    {
+      "key": "night_work",
+      "local": "Shtesa për punën e mbrëmjes dhe të natës",
+      "kind": "cash",
+      "labels": [
+        "Evening and night premiums",
+        "Avond- en nachttoeslagen",
+        "Majorations du soir et de nuit",
+        "Abend- und Nachtzuschläge"
+      ],
+      "help": [
+        "Add up the gross evening and night premiums for the year. Exclude ordinary wages and premiums already in your monthly pay.",
+        "Tel de bruto avond- en nachttoeslagen over het jaar op. Laat het gewone loon en toeslagen die al in je maandloon zitten weg.",
+        "Additionnez les majorations brutes du soir et de nuit sur l’année. Excluez le salaire de base et les majorations déjà incluses dans le salaire mensuel.",
+        "Addiere die Bruttobeträge der Abend- und Nachtzuschläge für das Jahr. Lass Grundlohn und im Monatsgehalt enthaltene Zuschläge weg."
+      ],
+      "source": 0
+    },
+    {
+      "key": "workplace_meals",
+      "local": "Ushqimi në vendin e punës",
+      "kind": "context",
+      "labels": [
+        "Meals at work",
+        "Maaltijden op het werk",
+        "Repas sur le lieu de travail",
+        "Verpflegung am Arbeitsplatz"
+      ],
+      "help": [
+        "Select this if your employer provides free or subsidised meals at work. Leave out cash meal allowances.",
+        "Kies dit als je werkgever op het werk gratis of goedkopere maaltijden aanbiedt. Laat geldelijke maaltijdvergoedingen weg.",
+        "Cochez cette case si votre employeur offre ou subventionne des repas sur place. Excluez les indemnités de repas en espèces.",
+        "Wähle dies, wenn dein Arbeitgeber am Arbeitsplatz kostenlose oder vergünstigte Mahlzeiten anbietet. Lass ausgezahltes Essensgeld weg."
+      ],
+      "source": 1
+    },
+    {
+      "key": "pension",
+      "local": "Kontributi i punëdhënësit në fondin e pensionit privat",
+      "kind": "funded",
+      "labels": [
+        "Employer contribution to a private pension fund",
+        "Werkgeversbijdrage aan een particulier pensioenfonds",
+        "Cotisation patronale à un fonds de pension privé",
+        "Arbeitgeberbeitrag zum privaten Pensionsfonds"
+      ],
+      "help": [
+        "Enter your employer’s payments into your private pension fund for the year. Exclude mandatory contributions and your own payments.",
+        "Vul in hoeveel je werkgever dit jaar in je particuliere pensioenfonds heeft gestort. Laat verplichte premies en je eigen inleg weg.",
+        "Indiquez les versements annuels de votre employeur à votre fonds de pension privé. Excluez les cotisations obligatoires et vos propres versements.",
+        "Gib den Jahresbeitrag deines Arbeitgebers zum privaten Pensionsfonds an. Lass Pflichtbeiträge und eigene Einzahlungen weg."
+      ],
+      "source": 1
+    }
+  ],
+  "sources": [
+    {
+      "name": "State Labour Inspectorate · Labour Code, articles 81 and 113–116",
+      "url": "https://inspektoriatipunes.gov.al/wp-content/uploads/2024/08/Kodi-i-punes-perditesuar-2024.pdf"
+    },
+    {
+      "name": "Albanian Tax Administration · Income Tax Law, articles 12 and 20",
+      "url": "https://tatime.gov.al/wp-content/uploads/2026/09/Ligj-Nr.-29-2023-Per-Tatimin-mbi-te-Ardhurat-i-ndryshuar.pdf"
+    },
+    {
+      "name": "Bank of Albania · The lek and the old denomination",
+      "url": "https://www.bankofalbania.org/rc/doc/Revista_BANKINGU_QENDROR_6M_II_2021_ENG_21043.pdf#page=3"
+    },
+    {
+      "name": "National Business Center · Business forms in Albania",
+      "url": "https://qkb.gov.al/biznesi-ne-shqiperi/"
+    }
+  ]
+}

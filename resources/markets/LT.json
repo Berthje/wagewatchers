@@ -1,0 +1,133 @@
+{
+  "country": "LT",
+  "currency": "EUR",
+  "period": "month",
+  "pay_hint": [
+    "Enter your gross monthly base pay (ant popieriaus). Į rankas means take-home pay. Report supplements and bonuses separately.",
+    "Vul je bruto basisloon per maand in (ant popieriaus). Į rankas betekent nettoloon. Geef toeslagen en bonussen apart op.",
+    "Indiquez votre salaire mensuel brut de base (ant popieriaus). Į rankas désigne le salaire net. Déclarez les compléments et primes séparément.",
+    "Gib dein monatliches Bruttogrundgehalt an (ant popieriaus). Į rankas bedeutet Nettogehalt. Erfasse Zulagen und Prämien separat."
+  ],
+  "sole": [
+    "Individuali veikla pagal pažymą",
+    "Verslo liudijimas"
+  ],
+  "company": [
+    "Mažoji bendrija (MB)",
+    "Uždaroji akcinė bendrovė (UAB)"
+  ],
+  "benefits": [
+    {
+      "key": "qualification_allowance",
+      "local": "Priedas už įgytą kvalifikaciją",
+      "kind": "cash",
+      "labels": [
+        "Qualification allowance",
+        "Kwalificatietoeslag",
+        "Prime de qualification",
+        "Qualifikationszulage"
+      ],
+      "help": [
+        "Enter the gross supplement paid for your qualifications over the year. Exclude any amount already in your base pay.",
+        "Tel de bruto kwalificatietoeslagen van het jaar op. Laat bedragen die al in je basisloon zitten weg.",
+        "Indiquez le total brut des primes de qualification versées dans l’année, hors montants déjà inclus dans le salaire de base.",
+        "Gib die Bruttosumme deiner Qualifikationszulagen für das Jahr an. Lass Beträge weg, die schon im Grundgehalt enthalten sind."
+      ],
+      "source": 0
+    },
+    {
+      "key": "extra_duties",
+      "local": "Priemoka už papildomą darbą",
+      "kind": "cash",
+      "labels": [
+        "Extra duties allowance",
+        "Toeslag voor extra taken",
+        "Prime pour fonctions supplémentaires",
+        "Zulage für zusätzliche Aufgaben"
+      ],
+      "help": [
+        "Enter the gross amount paid on top of base pay for extra duties during the year. Leave out overtime pay.",
+        "Vul in hoeveel je dat jaar bruto boven op je basisloon kreeg voor extra taken. Laat de overwerkvergoeding weg.",
+        "Indiquez le total brut des primes reçues dans l’année pour des tâches en plus de vos fonctions habituelles. Excluez les heures supplémentaires.",
+        "Gib an, wie viel du im Jahr für zusätzliche Aufgaben brutto zum Grundgehalt erhalten hast. Lass Überstundenvergütungen weg."
+      ],
+      "source": 0
+    },
+    {
+      "key": "insurance",
+      "local": "Papildomas sveikatos draudimas",
+      "kind": "funded",
+      "labels": [
+        "Supplementary health insurance",
+        "Aanvullende zorgverzekering",
+        "Complémentaire santé",
+        "Krankenzusatzversicherung"
+      ],
+      "help": [
+        "Enter your employer’s share of the annual premium. Exclude compulsory health contributions (PSD) and the policy’s coverage limit.",
+        "Vul het werkgeversdeel van de jaarpremie in. Laat de verplichte zorgbijdragen (PSD) en het maximale vergoedingsbedrag weg.",
+        "Indiquez la part de la prime annuelle payée par l’employeur. Excluez les cotisations obligatoires (PSD) et le plafond de remboursement.",
+        "Gib den Arbeitgeberanteil am Jahresbeitrag an. Lass Pflichtbeiträge (PSD) und die Deckungssumme weg."
+      ],
+      "source": 1
+    },
+    {
+      "key": "pension",
+      "local": "Įmokos į III pakopos pensijų fondą",
+      "kind": "funded",
+      "labels": [
+        "Third-pillar pension contributions",
+        "Pensioenbijdragen in de derde pijler",
+        "Cotisations de retraite du troisième pilier",
+        "Rentenbeiträge zur dritten Säule"
+      ],
+      "help": [
+        "Enter your employer’s extra contributions for the year. Exclude your own payments and any salary or bonus transferred to the fund.",
+        "Vul de extra jaarbijdrage van je werkgever in. Tel je eigen inleg en bedragen uit je loon of bonus niet mee.",
+        "Indiquez les versements supplémentaires de l’employeur sur l’année. Excluez vos cotisations et les sommes prélevées sur votre salaire ou vos primes.",
+        "Gib die zusätzlichen Beiträge deines Arbeitgebers für das Jahr an. Lass Eigenbeiträge und umgewandelte Gehaltsanteile oder Prämien weg."
+      ],
+      "source": 2
+    },
+    {
+      "key": "commute",
+      "local": "Viešojo transporto bilietai į darbą ir iš jo",
+      "kind": "expense",
+      "labels": [
+        "Public transport to work",
+        "Woon-werkverkeer met het ov",
+        "Transports en commun domicile-travail",
+        "Öffentliche Verkehrsmittel für den Arbeitsweg"
+      ],
+      "help": [
+        "Enter your employer’s monthly share of bus, trolleybus or train fares for your commute. Exclude business trips.",
+        "Vul in wat je werkgever per maand betaalt voor je woon-werkverkeer per bus, trolleybus of trein. Laat dienstreizen weg.",
+        "Indiquez la part mensuelle de l’employeur pour vos trajets domicile-travail en bus, trolleybus ou train. Excluez les déplacements professionnels.",
+        "Gib den monatlichen Arbeitgeberanteil für deinen Arbeitsweg mit Bus, O-Bus oder Bahn an. Lass Dienstreisen weg."
+      ],
+      "source": 3
+    }
+  ],
+  "sources": [
+    {
+      "name": "State Labour Inspectorate · Base pay, allowances and bonuses",
+      "url": "https://vdi.lrv.lt/lt/administracine-informacija/darbo-apmokejimas/"
+    },
+    {
+      "name": "VMI · Supplementary health insurance premiums",
+      "url": "https://www.vmi.lt/evmi/del-darbuotojo-naudai-sumoketu-papildomo-savanorisko-sveikatos-draudimo-imoku-apmokestinimo-nuo-2026-m."
+    },
+    {
+      "name": "VMI · Employer payments into third-pillar pension funds",
+      "url": "https://www.vmi.lt/evmi/documents/20142/737112/AVMI_Darbdavio_imokos_DU_R-2285_paskelbti.pdf#page=1"
+    },
+    {
+      "name": "VMI · Employer-paid commuting tickets",
+      "url": "https://www.vmi.lt/evmi/del-darbdavio-automobilio-naudojimo"
+    },
+    {
+      "name": "Innovation Agency Lithuania · Self-employment and company forms",
+      "url": "https://www.inovacijuagentura.lt/informacija-verslui/pradek-ir-vystyk/"
+    }
+  ]
+}

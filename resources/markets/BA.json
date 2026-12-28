@@ -1,0 +1,134 @@
+{
+  "country": "BA",
+  "currency": "BAM",
+  "period": "month",
+  "pay_hint": [
+    "Enter your regular gross monthly pay in KM. Add topli obrok and regres only if your employer pays them on top of that amount.",
+    "Vul je vaste brutomaandloon in KM in. Geef topli obrok en regres alleen apart op als je ze boven op dat loon ontvangt.",
+    "Indiquez votre salaire mensuel brut habituel en KM. Ajoutez le topli obrok et le regres uniquement si vous les percevez en plus de ce salaire.",
+    "Gib dein reguläres Bruttomonatsgehalt in KM an. Erfasse topli obrok und regres nur, wenn du sie zusätzlich zum Gehalt erhältst."
+  ],
+  "sole": [
+    "Obrt",
+    "Samostalni preduzetnik (s.p.)"
+  ],
+  "company": [
+    "Društvo s ograničenom odgovornošću (d.o.o.)",
+    "Dioničko društvo (d.d.)",
+    "Akcionarsko društvo (a.d.)"
+  ],
+  "benefits": [
+    {
+      "key": "meal_cash",
+      "local": "Topli obrok",
+      "kind": "cash",
+      "labels": [
+        "Cash meal allowance",
+        "Maaltijdvergoeding in geld",
+        "Indemnité de repas",
+        "Ausgezahlter Essenszuschuss"
+      ],
+      "help": [
+        "Add up the gross meal allowances paid for days worked during the year. Exclude meals provided at work and travel per diems.",
+        "Tel de bruto maaltijdvergoedingen voor alle gewerkte dagen van het jaar op. Laat verstrekte maaltijden en dagvergoedingen voor dienstreizen weg.",
+        "Additionnez les indemnités brutes de repas des jours travaillés dans l’année. Excluez les repas fournis et les indemnités de déplacement.",
+        "Addiere die ausgezahlten Essenszuschüsse für alle Arbeitstage des Jahres brutto. Lass gestellte Mahlzeiten und Tagegelder für Dienstreisen weg."
+      ],
+      "source": 0
+    },
+    {
+      "key": "holiday_pay",
+      "local": "Regres za godišnji odmor",
+      "kind": "cash",
+      "labels": [
+        "Annual leave bonus",
+        "Vakantietoeslag",
+        "Prime de vacances",
+        "Urlaubsgeld"
+      ],
+      "help": [
+        "Enter the extra gross holiday allowance paid for the year. Exclude your regular pay during leave.",
+        "Vul de extra bruto vakantietoeslag voor het jaar in. Laat je gewone loon tijdens je vakantie weg.",
+        "Indiquez le montant brut annuel de la prime de vacances. Excluez le salaire maintenu pendant les congés.",
+        "Gib das zusätzliche Urlaubsgeld für das Jahr brutto an. Lass das während des Urlaubs weitergezahlte Gehalt weg."
+      ],
+      "source": 0
+    },
+    {
+      "key": "commute",
+      "local": "Naknada troškova prijevoza na posao i s posla",
+      "kind": "expense",
+      "labels": [
+        "Commuting reimbursement",
+        "Vergoeding voor woon-werkverkeer",
+        "Remboursement des trajets domicile-travail",
+        "Fahrtkostenerstattung für den Arbeitsweg"
+      ],
+      "help": [
+        "Enter the monthly amount reimbursed for commuting by public transport or your own car. Exclude business trips.",
+        "Vul de maandelijkse vergoeding voor woon-werkverkeer met het openbaar vervoer of je eigen auto in. Laat dienstreizen weg.",
+        "Indiquez le remboursement mensuel des trajets domicile-travail en transport en commun ou en voiture personnelle. Excluez les missions.",
+        "Gib die monatliche Erstattung für deinen Arbeitsweg mit Bus, Bahn oder eigenem Auto an. Lass Dienstreisen weg."
+      ],
+      "source": 1
+    },
+    {
+      "key": "field_allowance",
+      "local": "Terenski dodatak",
+      "kind": "expense",
+      "labels": [
+        "Field assignment allowance",
+        "Vergoeding voor werk op locatie",
+        "Indemnité de terrain",
+        "Auslöse für auswärtige Einsätze"
+      ],
+      "help": [
+        "Enter the monthly field allowance for extended work away from your usual workplace. Exclude business trip per diems.",
+        "Vul de maandelijkse vergoeding in voor langdurig werk buiten je vaste werkplek. Laat dagvergoedingen voor dienstreizen weg.",
+        "Indiquez l’indemnité mensuelle pour une affectation prolongée hors de votre lieu de travail habituel. Excluez les indemnités journalières de mission.",
+        "Gib die monatliche Auslöse für längere Einsätze außerhalb deines üblichen Arbeitsorts an. Lass Tagegelder für Dienstreisen weg."
+      ],
+      "source": 1
+    },
+    {
+      "key": "living_away",
+      "local": "Naknada za odvojeni život od porodice",
+      "kind": "expense",
+      "labels": [
+        "Family separation allowance",
+        "Vergoeding voor verblijf elders",
+        "Indemnité d’éloignement familial",
+        "Trennungsgeld"
+      ],
+      "help": [
+        "Enter the monthly allowance for living away from your family for work. Exclude separate housing reimbursements.",
+        "Vul de maandelijkse vergoeding in die je krijgt als je voor je werk apart van je gezin woont. Laat aparte huisvestingsvergoedingen weg.",
+        "Indiquez l’indemnité mensuelle versée si votre travail vous oblige à vivre loin de votre famille. Excluez les remboursements de logement distincts.",
+        "Gib das monatliche Trennungsgeld an, wenn du beruflich getrennt von deiner Familie wohnst. Lass separat erstattete Unterkunftskosten weg."
+      ],
+      "source": 0
+    }
+  ],
+  "sources": [
+    {
+      "name": "FBiH Ministry of Culture and Sport · Staff allowances, Articles 15–18",
+      "url": "https://fmks.gov.ba/wp-content/uploads/2026/01/Pravilnik-o-placama-2026.pdf#page=8"
+    },
+    {
+      "name": "FBiH Ministry of Finance · Meals, commuting and field assignments",
+      "url": "https://www.fmf.gov.ba/Content/Open/102413?n=Op%C4%87e_porezno_mi%C5%A1ljenje_-_isplata_tolog_obroka.pdf#page=2"
+    },
+    {
+      "name": "Republika Srpska · Education and culture pay law, Articles 4–5",
+      "url": "https://vladars.rs/sr-SP-Cyrl/Vlada/Ministarstva/mpk/Documents/Zakon%20o%20platama.pdf#page=1"
+    },
+    {
+      "name": "Foreign Investment Promotion Agency of BiH · Company forms",
+      "url": "https://fipa.gov.ba/publikacije_materijali/brosure/Starting%20and%20operating%20business%20in%20BiH%202025.pdf#page=5"
+    },
+    {
+      "name": "Central Bank of Bosnia and Herzegovina · Convertible mark",
+      "url": "https://www.cbbh.ba/currencyexchange/"
+    }
+  ]
+}

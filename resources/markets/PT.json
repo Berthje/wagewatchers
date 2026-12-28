@@ -1,0 +1,130 @@
+{
+  "country": "PT",
+  "currency": "EUR",
+  "period": "month",
+  "pay_hint": [
+    "Enter your gross monthly base pay (retribuição base). Report holiday and Christmas supplements separately, even if paid monthly (duodécimos).",
+    "Vul je bruto basisloon per maand in (retribuição base). Geef vakantie- en kerstgeld apart op, ook bij maandelijkse uitbetaling (duodécimos).",
+    "Indiquez le salaire de base mensuel brut (retribuição base). Saisissez à part les primes de vacances et de Noël, même mensualisées (duodécimos).",
+    "Gib dein monatliches Bruttogrundgehalt (retribuição base) an. Erfasse Urlaubs- und Weihnachtsgeld separat, auch bei monatlicher Auszahlung (duodécimos)."
+  ],
+  "sole": [
+    "Trabalhador independente (recibos verdes)",
+    "Empresário em nome individual"
+  ],
+  "company": [
+    "Sociedade unipessoal por quotas",
+    "Sociedade por quotas",
+    "Sociedade anónima"
+  ],
+  "benefits": [
+    {
+      "key": "holiday_pay",
+      "local": "Subsídio de férias",
+      "kind": "cash",
+      "labels": [
+        "Holiday supplement",
+        "Vakantiegeld",
+        "Prime de vacances",
+        "Urlaubsgeld"
+      ],
+      "help": [
+        "Enter the gross supplement for the year. Exclude regular pay during leave and any instalments already counted in base pay.",
+        "Vul je bruto vakantiegeld voor het jaar in. Laat je gewone loon tijdens je vakantie en termijnen die al in je basisloon zitten weg.",
+        "Indiquez le montant brut annuel de la prime. Excluez le salaire versé pendant les congés et les fractions déjà incluses dans le salaire de base.",
+        "Gib das Bruttourlaubsgeld für das Jahr an. Lass das laufende Gehalt im Urlaub und bereits im Grundgehalt erfasste Teilbeträge weg."
+      ],
+      "source": 0
+    },
+    {
+      "key": "year_end",
+      "local": "Subsídio de Natal",
+      "kind": "cash",
+      "labels": [
+        "Christmas supplement",
+        "Kerstgeld",
+        "Prime de Noël",
+        "Weihnachtsgeld"
+      ],
+      "help": [
+        "Add up the gross Christmas payments for the year. Count each instalment once and exclude amounts already in base pay.",
+        "Tel alle brutobetalingen van je kerstgeld voor het jaar op. Tel elke termijn één keer mee en laat bedragen die al in je basisloon zitten weg.",
+        "Indiquez le total brut des versements de la prime de Noël sur l’année. Excluez les montants déjà inclus dans le salaire de base.",
+        "Addiere die Bruttobeträge des Weihnachtsgelds für das Jahr. Zähle jede Rate nur einmal und lass bereits im Grundgehalt erfasste Beträge weg."
+      ],
+      "source": 0
+    },
+    {
+      "key": "meal_cash",
+      "local": "Subsídio de refeição em dinheiro",
+      "kind": "cash",
+      "labels": [
+        "Meal allowance paid with salary",
+        "Maaltijdvergoeding bij je loon",
+        "Indemnité de repas versée avec le salaire",
+        "Mit dem Gehalt ausgezahlter Essenszuschuss"
+      ],
+      "help": [
+        "Enter the gross allowance paid with your salary for the year. Count only days covered and exclude meal cards and vouchers.",
+        "Vul de bruto maaltijdvergoeding in die je dat jaar bij je loon kreeg. Tel alleen vergoede dagen mee en laat maaltijdkaarten en cheques weg.",
+        "Indiquez le total brut versé avec le salaire pour les jours indemnisés dans l’année. Excluez les cartes et les titres-restaurant.",
+        "Gib den jährlichen Bruttobetrag für die Tage an, für die du den Zuschuss mit dem Gehalt erhalten hast. Lass Essenskarten und Gutscheine weg."
+      ],
+      "source": 1
+    },
+    {
+      "key": "lunch",
+      "local": "Cartão ou vale de refeição",
+      "kind": "funded",
+      "labels": [
+        "Meal card or vouchers",
+        "Maaltijdkaart of maaltijdcheques",
+        "Carte ou titres-restaurant",
+        "Essenskarte oder Essensgutscheine"
+      ],
+      "help": [
+        "Enter your employer’s share of card top-ups and vouchers for the year. Exclude any meal allowance paid with your salary.",
+        "Vul de jaarbijdrage van je werkgever aan kaarttegoed en maaltijdcheques in. Laat de maaltijdvergoeding die je bij je loon kreeg weg.",
+        "Indiquez la part annuelle des rechargements et des titres financée par votre employeur. Excluez les indemnités versées avec le salaire.",
+        "Gib den jährlichen Arbeitgeberanteil an Kartenaufladungen und Gutscheinen an. Lass mit dem Gehalt ausgezahlte Essenszuschüsse weg."
+      ],
+      "source": 1
+    },
+    {
+      "key": "home_office",
+      "local": "Compensação de despesas de teletrabalho",
+      "kind": "expense",
+      "labels": [
+        "Remote work expenses",
+        "Thuiswerkvergoeding",
+        "Remboursement des frais de télétravail",
+        "Kostenerstattung fürs Homeoffice"
+      ],
+      "help": [
+        "Enter the monthly reimbursement for electricity, internet or use of your own computer. Exclude amounts reported under other expenses.",
+        "Vul de maandelijkse vergoeding voor stroom, internet of het gebruik van je eigen computer in. Laat bedragen weg die je al bij andere kosten opgaf.",
+        "Indiquez le remboursement mensuel pour l’électricité, internet ou l’usage de votre ordinateur personnel. Excluez les frais déjà déclarés ailleurs.",
+        "Gib die monatliche Erstattung für Strom, Internet oder die Nutzung deines eigenen Computers an. Lass bereits erfasste Kosten weg."
+      ],
+      "source": 2
+    }
+  ],
+  "sources": [
+    {
+      "name": "Gov.pt · Holiday and Christmas supplements",
+      "url": "https://www.gov.pt/guias/estagiar-e-trabalhar"
+    },
+    {
+      "name": "Portuguese Tax Authority · Meal allowances, cards and vouchers",
+      "url": "https://info.portaldasfinancas.gov.pt/pt/informacao_fiscal/informacoes_vinculativas/CIRS/PIV_29006.pdf"
+    },
+    {
+      "name": "Diário da República · Remote work expenses",
+      "url": "https://diariodarepublica.pt/dr/detalhe/portaria/292-a-2023-222239472"
+    },
+    {
+      "name": "Gov.pt · Self-employment and company forms",
+      "url": "https://www.gov.pt/guias/trabalhar-por-conta-propria"
+    }
+  ]
+}

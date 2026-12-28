@@ -1,0 +1,128 @@
+{
+  "country": "SI",
+  "currency": "EUR",
+  "period": "month",
+  "pay_hint": [
+    "Enter your regular gross monthly pay. Report the holiday and winter allowances separately, along with any meal and commuting reimbursements.",
+    "Vul je gewone brutomaandloon in. Geef vakantiegeld, de wintertoeslag en vergoedingen voor maaltijden en woon-werkverkeer apart op.",
+    "Indiquez votre salaire mensuel brut habituel. Saisissez à part les primes de vacances et d’hiver ainsi que les frais de repas et de transport remboursés.",
+    "Gib dein reguläres Bruttomonatsgehalt an. Erfasse Urlaubs- und Wintergeld sowie Erstattungen für Mahlzeiten und den Arbeitsweg separat."
+  ],
+  "sole": [
+    "Samostojni podjetnik (s.p.)"
+  ],
+  "company": [
+    "Družba z omejeno odgovornostjo (d.o.o.)",
+    "Delniška družba (d.d.)"
+  ],
+  "benefits": [
+    {
+      "key": "holiday_pay",
+      "local": "Regres za letni dopust",
+      "kind": "cash",
+      "labels": [
+        "Holiday allowance",
+        "Vakantiegeld",
+        "Prime de vacances",
+        "Urlaubsgeld"
+      ],
+      "help": [
+        "Enter the gross allowance this employer paid for the year. Exclude your regular pay during leave.",
+        "Vul het bruto vakantiegeld van deze werkgever voor het jaar in. Laat het doorbetaalde loon tijdens je vakantie weg.",
+        "Indiquez la prime brute versée par cet employeur pour l’année. Excluez le salaire maintenu pendant vos congés.",
+        "Gib das von diesem Arbeitgeber für das Jahr gezahlte Urlaubsgeld brutto an. Lass das im Urlaub weitergezahlte Gehalt weg."
+      ],
+      "source": 0
+    },
+    {
+      "key": "winter_allowance",
+      "local": "Zimski regres",
+      "kind": "cash",
+      "labels": [
+        "Winter allowance",
+        "Wintertoeslag",
+        "Prime d’hiver",
+        "Wintergeld"
+      ],
+      "help": [
+        "Enter the gross winter allowance this employer paid for the year. Exclude any separate Christmas or performance bonus.",
+        "Vul de bruto wintertoeslag van deze werkgever voor het jaar in. Laat aparte kerst- en prestatiebonussen weg.",
+        "Indiquez la prime d’hiver brute versée par cet employeur pour l’année. Excluez les primes de Noël et de performance versées en plus.",
+        "Gib das von diesem Arbeitgeber für das Jahr gezahlte Wintergeld brutto an. Lass zusätzliches Weihnachtsgeld und Leistungsprämien weg."
+      ],
+      "source": 1
+    },
+    {
+      "key": "bonus",
+      "local": "Poslovna uspešnost, božičnica, 13. plača",
+      "kind": "cash",
+      "labels": [
+        "Bonuses and 13th month",
+        "Bonussen en dertiende maand",
+        "Primes et treizième mois",
+        "Prämien und 13. Gehalt"
+      ],
+      "help": [
+        "Enter the gross annual total of bonuses and any 13th month paid on top of base pay. Count each payment once and exclude zimski regres.",
+        "Vul het bruto jaartotaal in van bonussen en een eventuele dertiende maand boven op je basisloon. Tel elk bedrag één keer en laat de wintertoeslag weg.",
+        "Indiquez le total brut annuel des primes et du treizième mois en plus du salaire de base. Comptez chaque versement une fois et excluez la prime d’hiver.",
+        "Gib die Bruttojahressumme der Prämien und eines zusätzlichen 13. Gehalts an. Zähle jede Zahlung nur einmal und lass das Wintergeld weg."
+      ],
+      "source": 1
+    },
+    {
+      "key": "lunch",
+      "local": "Prehrana med delom",
+      "kind": "expense",
+      "labels": [
+        "Meal reimbursement",
+        "Maaltijdvergoeding",
+        "Remboursement des repas",
+        "Erstattung von Verpflegungskosten"
+      ],
+      "help": [
+        "Enter the monthly amount reimbursed for meals at work. Exclude meals on business trips.",
+        "Vul de maandelijkse vergoeding voor maaltijden op het werk in. Laat maaltijden op dienstreis weg.",
+        "Indiquez le montant mensuel remboursé pour les repas au travail. Excluez les repas pris en déplacement professionnel.",
+        "Gib die monatliche Erstattung für Mahlzeiten am Arbeitsplatz an. Lass Mahlzeiten auf Dienstreisen weg."
+      ],
+      "source": 2
+    },
+    {
+      "key": "commute",
+      "local": "Prevoz na delo in z dela",
+      "kind": "expense",
+      "labels": [
+        "Commuting reimbursement",
+        "Vergoeding voor woon-werkverkeer",
+        "Remboursement des trajets domicile-travail",
+        "Fahrtkostenerstattung für den Arbeitsweg"
+      ],
+      "help": [
+        "Enter the monthly reimbursement for travel between home and work. Exclude business trips.",
+        "Vul de maandelijkse vergoeding voor woon-werkverkeer in. Laat dienstreizen weg.",
+        "Indiquez le montant mensuel remboursé pour les trajets domicile-travail. Excluez les déplacements professionnels.",
+        "Gib die monatliche Erstattung für Fahrten zwischen Wohnung und Arbeitsplatz an. Lass Dienstreisen weg."
+      ],
+      "source": 2
+    }
+  ],
+  "sources": [
+    {
+      "name": "Slovenian Labour Inspectorate · Annual leave allowance",
+      "url": "https://www.gov.si/novice/2026-07-01-1-julij-je-skrajni-rok-za-izplacilo-regresa-za-letni-dopust/"
+    },
+    {
+      "name": "Slovenian Labour Inspectorate · Winter allowance and separate bonuses",
+      "url": "https://www.gov.si/novice/2026-12-14-inspektorat-za-delo-ponovno-opozarja-na-pravico-do-zimskega-regresa-in-obveznosti-delodajalcev/"
+    },
+    {
+      "name": "SPOT · Pay and expense reimbursements",
+      "url": "https://spot.gov.si/sl/poslovanje/zaposlovanje-in-delovno-razmerje/delovno-razmerje/delovni-pogoji-pri-delovnem-razmerju"
+    },
+    {
+      "name": "SPOT · Business structures",
+      "url": "https://spot.gov.si/sl/poslovanje/pravnoorganizacijske-oblike-in-nacini-opravljanja-dejavnosti-2"
+    }
+  ]
+}

@@ -1,0 +1,133 @@
+{
+  "country": "MC",
+  "currency": "EUR",
+  "period": "month",
+  "pay_hint": [
+    "Enter your usual gross monthly base pay. Add Monaco’s minimum pay supplement separately only if your base pay excludes it.",
+    "Vul je vaste bruto basisloon per maand in. Geef de Monegaskische minimumloontoeslag alleen apart op als die buiten je basisloon valt.",
+    "Indiquez votre salaire mensuel brut de base. Ajoutez l’indemnité exceptionnelle monégasque uniquement si elle n’y figure pas déjà.",
+    "Gib dein monatliches Bruttogrundgehalt an. Erfasse den monegassischen Mindestlohnzuschlag nur separat, wenn er darin noch nicht enthalten ist."
+  ],
+  "sole": [
+    "Activité en nom personnel"
+  ],
+  "company": [
+    "SARL",
+    "SURL",
+    "SAM"
+  ],
+  "benefits": [
+    {
+      "key": "minimum_pay_supplement",
+      "local": "Indemnité exceptionnelle monégasque",
+      "kind": "cash",
+      "labels": [
+        "Monaco minimum pay supplement",
+        "Monegaskische minimumloontoeslag",
+        "Indemnité exceptionnelle monégasque",
+        "Monegassischer Mindestlohnzuschlag"
+      ],
+      "help": [
+        "Add up the gross supplements shown separately on your payslips for the year. Exclude amounts already in base pay.",
+        "Tel de brutobedragen van deze toeslag op je loonstroken over het jaar op. Laat bedragen die al in je basisloon zitten weg.",
+        "Indiquez le total brut annuel de cette indemnité d’après vos fiches de paie. Excluez la part déjà comprise dans le salaire de base.",
+        "Addiere die Bruttobeträge dieser Zulage auf deinen Abrechnungen für das Jahr. Lass Beträge weg, die bereits im Grundgehalt enthalten sind."
+      ],
+      "source": 0
+    },
+    {
+      "key": "year_end",
+      "local": "Prime de 13e mois",
+      "kind": "cash",
+      "labels": [
+        "13th month’s pay",
+        "Dertiende maand",
+        "Prime de 13e mois",
+        "13. Monatsgehalt"
+      ],
+      "help": [
+        "Enter the extra gross amount your employer paid for the year. Exclude the CCSS year-end family benefit.",
+        "Vul het extra brutobedrag in dat je werkgever over het jaar betaalde. Laat de eindejaarsuitkering voor gezinnen van de CCSS weg.",
+        "Indiquez le montant brut versé en plus par votre employeur pour l’année. Excluez la prime de fin d’année de la CCSS.",
+        "Gib den zusätzlichen Bruttobetrag deines Arbeitgebers für das Jahr an. Lass die Jahresendzahlung der CCSS für Familien weg."
+      ],
+      "source": 1
+    },
+    {
+      "key": "seniority",
+      "local": "Prime d’ancienneté",
+      "kind": "cash",
+      "labels": [
+        "Seniority supplement",
+        "Anciënniteitstoeslag",
+        "Prime d’ancienneté",
+        "Dienstalterszulage"
+      ],
+      "help": [
+        "Enter the gross total of seniority payments for the year. Exclude any pay rises already reflected in your base rate.",
+        "Vul het brutototaal van je anciënniteitstoeslagen over het jaar in. Laat loonsverhogingen die al in je basisloon zitten weg.",
+        "Indiquez le total brut des primes d’ancienneté de l’année. Excluez les augmentations déjà intégrées au salaire de base.",
+        "Gib die Bruttosumme der Dienstalterszulagen für das Jahr an. Lass Gehaltserhöhungen weg, die bereits im Grundgehalt enthalten sind."
+      ],
+      "source": 2
+    },
+    {
+      "key": "lunch",
+      "local": "Titres-restaurant",
+      "kind": "funded",
+      "labels": [
+        "Meal vouchers",
+        "Maaltijdcheques",
+        "Titres-restaurant",
+        "Essensgutscheine"
+      ],
+      "help": [
+        "Enter the value of the year’s meal vouchers minus your own share. Exclude meal expenses reimbursed separately.",
+        "Vul de jaarwaarde van je maaltijdcheques in na aftrek van je eigen bijdrage. Laat apart vergoede maaltijden weg.",
+        "Indiquez la valeur annuelle des titres après déduction de votre part. Excluez les repas remboursés à part.",
+        "Gib den Jahreswert der Gutscheine abzüglich deines Eigenanteils an. Lass separat erstattete Mahlzeiten weg."
+      ],
+      "source": 2
+    },
+    {
+      "key": "commute",
+      "local": "Indemnité de transport",
+      "kind": "expense",
+      "labels": [
+        "Commuting allowance",
+        "Vergoeding woon-werkverkeer",
+        "Indemnité de transport",
+        "Fahrtkostenzuschuss"
+      ],
+      "help": [
+        "Enter your employer’s monthly reimbursement for travel between home and work in Monaco. Exclude business trips.",
+        "Vul de maandelijkse vergoeding voor woon-werkverkeer naar Monaco in. Laat dienstreizen weg.",
+        "Indiquez le remboursement mensuel de vos trajets entre votre domicile et votre lieu de travail à Monaco. Excluez les déplacements professionnels.",
+        "Gib die monatliche Erstattung deines Arbeitgebers für den Weg zur Arbeit in Monaco und zurück an. Lass Dienstreisen weg."
+      ],
+      "source": 2
+    }
+  ],
+  "sources": [
+    {
+      "name": "Journal de Monaco · Minimum pay supplement",
+      "url": "https://journaldemonaco.gouv.mc/Journaux/2026/Journal-8828/Circulaire-n-2026-17-du-26-novembre-2026-relative-au-S.M.I.C.-Salaire-Minimum-Interprofessionnel-de-Croissance-applicable-a-compter-du-1er-decembre-2026"
+    },
+    {
+      "name": "Monaco Labour Court · Banking agreement on 13th month pay",
+      "url": "https://legimonaco.mc/jurisprudence/tribunal-travail/2021/01-07-19553/?V=pdf&contentName=tribunal-travail+n%C2%B0+19553+%282021-01-07%29.pdf#page=10"
+    },
+    {
+      "name": "Monaco CCSS · Seniority pay, meal vouchers and commuting",
+      "url": "https://www.caisses-sociales.mc/content/download/2235/12475?version=32"
+    },
+    {
+      "name": "Monaco CCSS · Year-end family benefit",
+      "url": "https://www.caisses-sociales.mc/accueil/salarie/salarie/prestations-familiales/prime-de-fin-d-annee"
+    },
+    {
+      "name": "Monaco Government · Business forms",
+      "url": "https://monentreprise.gouv.mc/content/download/13733/file/Demande%20d%E2%80%99autorisation%20%28n%C2%B0355-22-04-25%29.pdf?inLanguage=fre-FR&version=4#page=2"
+    }
+  ]
+}

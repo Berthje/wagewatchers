@@ -1,0 +1,131 @@
+{
+  "country": "NO",
+  "currency": "NOK",
+  "period": "year",
+  "pay_hint": [
+    "Enter the gross annual base salary in your contract (årslønn). Feriepenger replaces pay during leave, so don’t add it again.",
+    "Vul je vaste brutojaarloon uit je contract in (årslønn). Tel feriepenger er niet bij op. Dit bedrag vervangt je loon tijdens de vakantie.",
+    "Indiquez le salaire annuel brut de base prévu au contrat (årslønn). N’ajoutez pas les feriepenger, qui remplacent le salaire pendant les congés.",
+    "Gib dein vertraglich vereinbartes Bruttojahresgehalt (årslønn) an. Rechne die Feriepenger nicht hinzu. Sie ersetzen das Gehalt im Urlaub."
+  ],
+  "sole": [
+    "Enkeltpersonforetak (ENK)"
+  ],
+  "company": [
+    "Aksjeselskap (AS)"
+  ],
+  "benefits": [
+    {
+      "key": "shift_premium",
+      "local": "Tillegg for ubekvem arbeidstid",
+      "kind": "cash",
+      "labels": [
+        "Unsocial hours premiums",
+        "Onregelmatigheidstoeslag",
+        "Primes pour horaires décalés",
+        "Zuschläge für ungünstige Arbeitszeiten"
+      ],
+      "help": [
+        "Enter the year’s gross premiums for evenings, nights, weekends and public holidays. Exclude base pay and overtime pay.",
+        "Tel de brutotoeslagen voor avond-, nacht-, weekend- en feestdagendiensten over het jaar op. Laat basisloon en overwerkvergoeding weg.",
+        "Additionnez les primes brutes de soir, de nuit, de week-end et de jours fériés sur l’année. Excluez le salaire de base et les heures supplémentaires.",
+        "Gib die Bruttozuschläge für Abend-, Nacht-, Wochenend- und Feiertagsarbeit im Jahr an. Lass Grundlohn und Überstundenvergütung weg."
+      ],
+      "source": 0
+    },
+    {
+      "key": "pension",
+      "local": "Innskuddspensjon",
+      "kind": "funded",
+      "labels": [
+        "Extra employer pension contribution",
+        "Extra pensioenbijdrage van je werkgever",
+        "Cotisation retraite supplémentaire de l’employeur",
+        "Zusätzlicher Arbeitgeberbeitrag zur Betriebsrente"
+      ],
+      "help": [
+        "Enter only what your employer paid above the minimum annual contribution to your pension plan. Exclude your own payments and AFP.",
+        "Vul alleen het bedrag in dat je werkgever boven de minimale jaarpremie voor je pensioen betaalde. Laat je eigen inleg en AFP weg.",
+        "Indiquez uniquement la part versée par votre employeur au-delà de la cotisation annuelle minimale. Excluez vos versements et l’AFP.",
+        "Gib nur den Betrag an, den dein Arbeitgeber im Jahr über den Mindestbeitrag hinaus eingezahlt hat. Lass Eigenbeiträge und AFP weg."
+      ],
+      "source": 1
+    },
+    {
+      "key": "afp",
+      "local": "Avtalefestet pensjon (AFP)",
+      "kind": "context",
+      "labels": [
+        "Employer participation in AFP",
+        "Deelname van je werkgever aan AFP",
+        "Adhésion de l’employeur au régime AFP",
+        "Teilnahme des Arbeitgebers am AFP-System"
+      ],
+      "help": [
+        "Select this if your employer participates in an AFP pension scheme. Leave future pension payments out of your pay.",
+        "Vink dit aan als je werkgever deelneemt aan een AFP-pensioenregeling. Tel toekomstige uitkeringen niet mee als loon.",
+        "Cochez cette case si votre employeur adhère à un régime de retraite AFP. N’ajoutez pas les futures pensions à votre salaire.",
+        "Wähle dies, wenn dein Arbeitgeber am AFP-Rentensystem teilnimmt. Rechne künftige Rentenzahlungen nicht zum Gehalt."
+      ],
+      "source": 1
+    },
+    {
+      "key": "extra_leave",
+      "local": "Femte ferieuke",
+      "kind": "context",
+      "labels": [
+        "Fifth week of annual leave",
+        "Vijfde vakantieweek",
+        "Cinquième semaine de congés",
+        "Fünfte Urlaubswoche"
+      ],
+      "help": [
+        "Select this if your contract or collective agreement gives you a fifth week of leave. Exclude extra days granted solely because of age.",
+        "Vink dit aan als je contract of cao een vijfde vakantieweek biedt. Laat extra dagen die je alleen vanwege je leeftijd krijgt buiten beschouwing.",
+        "Cochez cette case si votre contrat ou votre convention collective prévoit une cinquième semaine. Excluez les jours accordés uniquement en raison de l’âge.",
+        "Wähle dies, wenn dein Arbeits- oder Tarifvertrag eine fünfte Urlaubswoche vorsieht. Altersbedingter Zusatzurlaub zählt hier nicht."
+      ],
+      "source": 2
+    },
+    {
+      "key": "holiday_cabin",
+      "local": "Bedriftshytte",
+      "kind": "context",
+      "labels": [
+        "Access to a company holiday cabin",
+        "Gebruik van een vakantiehuis van je werkgever",
+        "Accès à un chalet de vacances de l’entreprise",
+        "Nutzung eines betrieblichen Ferienhauses"
+      ],
+      "help": [
+        "Select this if you can book a cabin your employer makes available to staff for private holidays. Exclude accommodation for work trips.",
+        "Vink dit aan als je voor je vakantie een huisje kunt boeken dat je werkgever aan het personeel aanbiedt. Laat verblijf tijdens dienstreizen weg.",
+        "Cochez cette case si vous pouvez réserver pour vos vacances un chalet proposé au personnel. Excluez les hébergements en déplacement professionnel.",
+        "Wähle dies, wenn du für deinen Urlaub ein Ferienhaus deines Arbeitgebers buchen kannst. Lass Unterkünfte für Dienstreisen weg."
+      ],
+      "source": 3
+    }
+  ],
+  "sources": [
+    {
+      "name": "Norwegian Labour Inspection Authority · Pay supplements",
+      "url": "https://www.arbeidstilsynet.no/lonn-og-ansettelse/lonn/"
+    },
+    {
+      "name": "NAV · Occupational pensions and AFP",
+      "url": "https://www.nav.no/planlegger-pensjon"
+    },
+    {
+      "name": "Norwegian Labour Inspection Authority · Holiday pay and the fifth week of leave",
+      "url": "https://www.arbeidstilsynet.no/arbeidstid-og-organisering/ferie/feriepenger/"
+    },
+    {
+      "name": "Norwegian Tax Administration · Company holiday cabins",
+      "url": "https://www.skatteetaten.no/rettskilder/type/handboker/skatte-abc/gjeldende/v-4-velferdstiltak/V-4.013/V-4.017/"
+    },
+    {
+      "name": "Altinn · Business forms",
+      "url": "https://info.altinn.no/starte-og-drive/starte/valg-av-organisasjonsform/"
+    }
+  ]
+}

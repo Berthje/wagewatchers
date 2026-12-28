@@ -1,0 +1,127 @@
+{
+  "country": "MT",
+  "currency": "EUR",
+  "period": "year",
+  "pay_hint": [
+    "Enter gross annual base pay including the cost-of-living increase (COLA). Add only payments outside that figure below.",
+    "Vul je bruto basisloon per jaar in, inclusief de prijscompensatie (COLA). Voeg alleen bedragen toe die je daarbovenop krijgt.",
+    "Indiquez le salaire annuel brut de base, hausse liée au coût de la vie (COLA) comprise. Ajoutez uniquement les sommes versées en plus.",
+    "Gib dein jährliches Bruttogrundgehalt samt Teuerungsausgleich (COLA) an. Ergänze nur Zahlungen, die darin noch nicht enthalten sind."
+  ],
+  "sole": [
+    "Sole trader"
+  ],
+  "company": [
+    "Limited liability company"
+  ],
+  "benefits": [
+    {
+      "key": "statutory_bonus",
+      "local": "Bonus statutorju",
+      "kind": "cash",
+      "labels": [
+        "Statutory bonus",
+        "Wettelijke bonus",
+        "Prime légale",
+        "Gesetzlicher Bonus"
+      ],
+      "help": [
+        "Add up the gross statutory bonuses paid in June and December. Leave out performance bonuses.",
+        "Tel de bruto wettelijke bonussen van juni en december bij elkaar op. Laat prestatiebonussen weg.",
+        "Additionnez les montants bruts des primes légales de juin et de décembre. Excluez les primes de performance.",
+        "Addiere die Bruttobeträge der gesetzlichen Boni für Juni und Dezember. Lass Leistungsprämien weg."
+      ],
+      "source": 0
+    },
+    {
+      "key": "weekly_allowance",
+      "local": "Allowance ta’ kull ġimgħa",
+      "kind": "cash",
+      "labels": [
+        "Statutory weekly allowance",
+        "Wettelijke weektoeslag",
+        "Indemnité hebdomadaire légale",
+        "Gesetzliche Wochenzulage"
+      ],
+      "help": [
+        "Add up the gross payments received in March and September. Each covers six months, so count it only once.",
+        "Tel de brutobedragen van maart en september bij elkaar op. Elke betaling geldt voor zes maanden en telt één keer mee.",
+        "Additionnez les montants bruts versés en mars et en septembre. Chaque versement couvre six mois et ne compte qu’une fois.",
+        "Addiere die Bruttobeträge für März und September. Jede Zahlung deckt sechs Monate ab und zählt nur einmal."
+      ],
+      "source": 0
+    },
+    {
+      "key": "shift_premium",
+      "local": "Allowance għax-xift",
+      "kind": "cash",
+      "labels": [
+        "Shift allowance",
+        "Ploegentoeslag",
+        "Prime d’équipe",
+        "Schichtzulage"
+      ],
+      "help": [
+        "Enter the gross shift allowances paid over the year. Exclude basic pay and overtime pay.",
+        "Vul de bruto ploegentoeslagen over het hele jaar in. Laat basisloon en overwerkvergoeding weg.",
+        "Indiquez le total brut des primes d’équipe de l’année. Excluez le salaire de base et les heures supplémentaires.",
+        "Gib die Bruttosumme der Schichtzulagen für das Jahr an. Lass Grundlohn und Überstundenvergütung weg."
+      ],
+      "source": 1
+    },
+    {
+      "key": "overtime",
+      "local": "Ħlas għas-sahra",
+      "kind": "cash",
+      "labels": [
+        "Overtime pay",
+        "Overwerkvergoeding",
+        "Heures supplémentaires payées",
+        "Überstundenvergütung"
+      ],
+      "help": [
+        "Enter gross overtime pay for the year. Exclude hours already covered by base pay or taken as time off.",
+        "Vul de bruto overwerkvergoeding voor het jaar in. Laat uren weg die al in je basisloon zitten of die je als vrije tijd hebt opgenomen.",
+        "Indiquez le montant brut annuel des heures supplémentaires payées. Excluez les heures déjà comprises dans le salaire de base ou récupérées en repos.",
+        "Gib die Bruttovergütung für Überstunden im Jahr an. Lass Stunden weg, die im Grundgehalt enthalten sind oder durch Freizeit ausgeglichen wurden."
+      ],
+      "source": 1
+    },
+    {
+      "key": "bonus",
+      "local": "Bonus għall-prestazzjoni",
+      "kind": "cash",
+      "labels": [
+        "Performance bonus",
+        "Prestatiebonus",
+        "Prime de performance",
+        "Leistungsprämie"
+      ],
+      "help": [
+        "Enter gross performance bonuses paid over the year. Exclude the statutory June and December bonuses.",
+        "Vul je bruto prestatiebonussen over het jaar in. Laat de wettelijke bonussen van juni en december weg.",
+        "Indiquez le total brut des primes de performance de l’année. Excluez les primes légales de juin et de décembre.",
+        "Gib die Bruttosumme deiner Leistungsprämien für das Jahr an. Lass die gesetzlichen Bonuszahlungen im Juni und Dezember weg."
+      ],
+      "source": 1
+    }
+  ],
+  "sources": [
+    {
+      "name": "DIER · Statutory bonus and weekly allowance",
+      "url": "https://dier.gov.mt/en/services/employment-conditions/wages/bonus-and-weekly-allowances/"
+    },
+    {
+      "name": "DIER · Basic pay, allowances, bonuses and overtime",
+      "url": "https://dier.gov.mt/en/frequently_asked_que/what-do-we-mean-by-pay/"
+    },
+    {
+      "name": "DIER · Cost of living increase",
+      "url": "https://dier.gov.mt/en/services/employment-conditions/wages/cost-of-living-increase/"
+    },
+    {
+      "name": "Invest Gozo · Business structures in Malta",
+      "url": "https://investgozo.gov.mt/setting-up-business-operations-in-gozo/"
+    }
+  ]
+}

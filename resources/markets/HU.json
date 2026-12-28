@@ -1,0 +1,132 @@
+{
+  "country": "HU",
+  "currency": "HUF",
+  "period": "month",
+  "pay_hint": [
+    "Enter your gross monthly base pay (bruttó alapbér). Leave out the gross cafeteria budget and report each benefit at the value you received.",
+    "Vul je bruto basisloon per maand (bruttó alapbér) in. Laat het bruto cafetariabudget weg en geef per voordeel de ontvangen waarde op.",
+    "Indiquez votre salaire mensuel brut de base (bruttó alapbér). Excluez le budget brut du plan cafétéria et saisissez la valeur de chaque avantage reçu.",
+    "Gib dein monatliches Bruttogrundgehalt (bruttó alapbér) an. Lass das Bruttobudget des Cafeteria-Modells weg und erfasse den Wert jeder erhaltenen Leistung."
+  ],
+  "sole": [
+    "Egyéni vállalkozó"
+  ],
+  "company": [
+    "Korlátolt felelősségű társaság (Kft.)",
+    "Betéti társaság (Bt.)"
+  ],
+  "benefits": [
+    {
+      "key": "szep_card",
+      "local": "SZÉP-kártya",
+      "kind": "funded",
+      "labels": [
+        "SZÉP card main account",
+        "Hoofdrekening van de SZÉP-kaart",
+        "Compte principal de la carte SZÉP",
+        "Hauptkonto der SZÉP-Karte"
+      ],
+      "help": [
+        "Add up your employer’s payments to the main account for the year. Exclude Aktív Magyarok and any balance carried over.",
+        "Tel de stortingen van je werkgever op de hoofdrekening voor het hele jaar op. Laat Aktív Magyarok en het saldo van vorig jaar weg.",
+        "Additionnez les versements de l’employeur sur le compte principal pour l’année. Excluez Aktív Magyarok et le solde de l’année précédente.",
+        "Addiere die Einzahlungen deines Arbeitgebers auf das Hauptkonto für das Jahr. Lass Aktív Magyarok und Restguthaben aus dem Vorjahr weg."
+      ],
+      "source": 0
+    },
+    {
+      "key": "aktiv_magyarok",
+      "local": "Aktív Magyarok alszámla",
+      "kind": "funded",
+      "labels": [
+        "Sports credit on the SZÉP card",
+        "Sporttegoed op de SZÉP-kaart",
+        "Crédit sport sur la carte SZÉP",
+        "Sportguthaben auf der SZÉP-Karte"
+      ],
+      "help": [
+        "Enter your employer’s payments into Aktív Magyarok for the year. Count them only here, even if you have spent the credit.",
+        "Vul in wat je werkgever dat jaar op Aktív Magyarok stortte. Tel die bedragen alleen hier mee, ook als je het tegoed al hebt gebruikt.",
+        "Indiquez le total versé par l’employeur sur Aktív Magyarok pour l’année. Comptez-le uniquement ici, même si vous avez déjà utilisé le crédit.",
+        "Gib die Einzahlungen deines Arbeitgebers auf Aktív Magyarok für das Jahr an. Zähle sie nur hier, auch wenn du das Guthaben schon verwendet hast."
+      ],
+      "source": 0
+    },
+    {
+      "key": "housing_support",
+      "local": "Lakhatási támogatás",
+      "kind": "funded",
+      "labels": [
+        "Rent or mortgage contribution",
+        "Bijdrage aan huur of hypotheek",
+        "Aide au loyer ou au prêt immobilier",
+        "Zuschuss zur Miete oder zum Immobilienkredit"
+      ],
+      "help": [
+        "Enter your employer’s contribution to rent or home loan repayments for the year. Exclude your own share.",
+        "Vul de jaarbijdrage van je werkgever aan je huur of hypotheeklasten in. Laat je eigen aandeel weg.",
+        "Indiquez la participation annuelle de l’employeur au loyer ou au remboursement du prêt immobilier. Excluez votre part.",
+        "Gib den jährlichen Zuschuss deines Arbeitgebers zur Miete oder zu den Kreditraten für dein Eigenheim an. Lass deinen Eigenanteil weg."
+      ],
+      "source": 0
+    },
+    {
+      "key": "shift_premium",
+      "local": "Műszakpótlék és éjszakai pótlék",
+      "kind": "cash",
+      "labels": [
+        "Shift and night premiums",
+        "Ploegen- en nachttoeslagen",
+        "Primes d’équipe et de nuit",
+        "Schicht- und Nachtzuschläge"
+      ],
+      "help": [
+        "Enter the gross total of shift and night premiums paid over the year. Exclude any premiums already in your base pay.",
+        "Vul het brutototaal van de ploegen- en nachttoeslagen voor het hele jaar in. Laat toeslagen die al in je basisloon zitten weg.",
+        "Indiquez le total brut des primes d’équipe et de nuit versées sur l’année. Excluez les primes déjà incluses dans le salaire de base.",
+        "Gib die Bruttosumme der Schicht- und Nachtzuschläge für das Jahr an. Lass Zuschläge weg, die schon im Grundgehalt enthalten sind."
+      ],
+      "source": 1
+    },
+    {
+      "key": "commute",
+      "local": "Munkába járás költségtérítése",
+      "kind": "expense",
+      "labels": [
+        "Commuting reimbursement",
+        "Vergoeding voor woon-werkverkeer",
+        "Remboursement des trajets domicile-travail",
+        "Fahrtkostenerstattung für den Arbeitsweg"
+      ],
+      "help": [
+        "Enter your monthly reimbursement for commuter tickets, passes or mileage. Exclude business trips and your own share.",
+        "Vul de maandelijkse vergoeding voor losse kaartjes, abonnementen of kilometers voor woon-werkverkeer in. Laat dienstreizen en je eigen bijdrage weg.",
+        "Indiquez le remboursement mensuel des billets, abonnements ou frais kilométriques pour vos trajets domicile-travail. Excluez les missions et votre part.",
+        "Gib die monatliche Erstattung für Fahrkarten, Abos oder gefahrene Kilometer auf dem Arbeitsweg an. Lass Dienstreisen und deinen Eigenanteil weg."
+      ],
+      "source": 2
+    }
+  ],
+  "sources": [
+    {
+      "name": "Hungarian tax authority (NAV) · 2026 SZÉP card and housing benefits",
+      "url": "https://nav.gov.hu/pfile/file?path=%2Fnyomtatvanyok%2Fletoltesek%2Fnyomtatvanykitolto_programok%2Fnyomtatvanykitolto_programok_nav%2F2608%2F2608-kitoltesi-utmutato#page=28"
+    },
+    {
+      "name": "Hungarian Labour Code · Base pay and shift premiums, §§ 136–145",
+      "url": "https://njt.jog.gov.hu/jogszabaly/2012-1-00-00"
+    },
+    {
+      "name": "Hungarian Personal Income Tax Act · Commuting costs and benefits, §§ 25 and 71",
+      "url": "https://njt.jog.gov.hu/jogszabaly/1995-117-00-00"
+    },
+    {
+      "name": "Hungarian Government Decree 39/2010 · Commuter passes and travel costs",
+      "url": "https://njt.jog.gov.hu/jogszabaly/2010-39-20-22"
+    },
+    {
+      "name": "Hungarian Social Security Act · Sole traders and companies, § 4",
+      "url": "https://njt.jog.gov.hu/jogszabaly/2019-122-00-00"
+    }
+  ]
+}

@@ -1,0 +1,132 @@
+{
+  "country": "RS",
+  "currency": "RSD",
+  "period": "month",
+  "pay_hint": [
+    "Enter your regular monthly gross pay in dinars (bruto 1). Bruto 2 also includes your employer’s contributions.",
+    "Vul je gebruikelijke brutomaandloon in dinar in (bruto 1). Bruto 2 omvat ook de werkgeversbijdragen.",
+    "Indiquez votre salaire mensuel brut habituel en dinars (bruto 1). Le montant « bruto 2 » inclut aussi les cotisations patronales.",
+    "Gib dein reguläres Bruttomonatsgehalt in Dinar an (bruto 1). Bruto 2 enthält auch die Arbeitgeberbeiträge."
+  ],
+  "sole": [
+    "Предузетник (ПР)"
+  ],
+  "company": [
+    "Друштво с ограниченом одговорношћу (ДОО)",
+    "Акционарско друштво (АД)"
+  ],
+  "benefits": [
+    {
+      "key": "meal_cash",
+      "local": "Топли оброк",
+      "kind": "cash",
+      "labels": [
+        "Cash meal allowance",
+        "Maaltijdvergoeding in geld",
+        "Indemnité de repas",
+        "Ausgezahlter Essenszuschuss"
+      ],
+      "help": [
+        "Add up the gross meal allowances paid in cash over the year. Exclude meals provided at work and amounts already in monthly pay.",
+        "Tel de bruto maaltijdvergoedingen in geld over het jaar op. Laat verstrekte maaltijden en bedragen die al in je maandloon zitten weg.",
+        "Additionnez les indemnités de repas brutes versées dans l’année. Excluez les repas fournis et les sommes déjà comprises dans le salaire mensuel.",
+        "Addiere die im Jahr ausgezahlten Essenszuschüsse brutto. Lass gestellte Mahlzeiten und bereits im Monatsgehalt enthaltene Beträge weg."
+      ],
+      "source": 0
+    },
+    {
+      "key": "holiday_pay",
+      "local": "Регрес за годишњи одмор",
+      "kind": "cash",
+      "labels": [
+        "Holiday allowance",
+        "Vakantietoeslag",
+        "Prime de vacances",
+        "Urlaubsgeld"
+      ],
+      "help": [
+        "Enter the extra gross holiday allowance for the year. Exclude regular pay during leave and instalments already in monthly pay.",
+        "Vul de extra bruto vakantietoeslag over het jaar in. Laat het loon tijdens je vakantie en bedragen die al in je maandloon zitten weg.",
+        "Indiquez le total brut annuel de la prime de vacances. Excluez le salaire maintenu pendant les congés et les versements déjà inclus dans le salaire mensuel.",
+        "Gib das zusätzliche Urlaubsgeld für das Jahr brutto an. Lass den Lohn während des Urlaubs und bereits im Monatsgehalt enthaltene Teilbeträge weg."
+      ],
+      "source": 0
+    },
+    {
+      "key": "seniority",
+      "local": "Минули рад",
+      "kind": "cash",
+      "labels": [
+        "Seniority supplement",
+        "Anciënniteitstoeslag",
+        "Prime d’ancienneté",
+        "Dienstalterszulage"
+      ],
+      "help": [
+        "Enter the gross total of monthly seniority supplements for the year only if your regular gross pay excludes them.",
+        "Vul het bruto jaartotaal van je maandelijkse anciënniteitstoeslagen alleen in als ze nog niet in je gewone brutoloon zitten.",
+        "Indiquez le total brut annuel des primes mensuelles d’ancienneté uniquement si votre salaire brut habituel les exclut.",
+        "Gib die Bruttosumme der monatlichen Dienstalterszulagen für das Jahr nur an, wenn sie im regulären Bruttogehalt fehlen."
+      ],
+      "source": 0
+    },
+    {
+      "key": "service_award",
+      "local": "Јубиларна награда",
+      "kind": "cash",
+      "labels": [
+        "Long-service award",
+        "Jubileumuitkering",
+        "Prime d’anniversaire de service",
+        "Jubiläumszuwendung"
+      ],
+      "help": [
+        "Enter the gross award paid for a service anniversary this year. Exclude monthly seniority pay and any award already reported as a bonus.",
+        "Vul de bruto jubileumuitkering van dit jaar in. Laat de maandelijkse anciënniteitstoeslag en bedragen die je al als bonus opgaf weg.",
+        "Indiquez la prime brute versée cette année pour un anniversaire de service. Excluez la prime mensuelle d’ancienneté et tout montant déjà déclaré en bonus.",
+        "Gib die in diesem Jahr zum Dienstjubiläum ausgezahlte Prämie brutto an. Lass monatliche Dienstalterszulagen und bereits als Bonus erfasste Beträge weg."
+      ],
+      "source": 1
+    },
+    {
+      "key": "commute",
+      "local": "Накнада трошкова превоза",
+      "kind": "expense",
+      "labels": [
+        "Commuting reimbursement",
+        "Vergoeding woon-werkverkeer",
+        "Remboursement des trajets domicile-travail",
+        "Fahrtkostenerstattung für den Arbeitsweg"
+      ],
+      "help": [
+        "Enter the monthly amount reimbursed for travel to and from work. Exclude business trips and transport provided by your employer.",
+        "Vul de maandelijkse vergoeding voor je woon-werkverkeer in. Laat dienstreizen en vervoer dat je werkgever verzorgt weg.",
+        "Indiquez le remboursement mensuel des trajets domicile-travail. Excluez les déplacements professionnels et le transport assuré par l’employeur.",
+        "Gib die monatliche Erstattung für deinen Arbeitsweg an. Lass Dienstreisen und vom Arbeitgeber bereitgestellte Fahrdienste weg."
+      ],
+      "source": 0
+    }
+  ],
+  "sources": [
+    {
+      "name": "Serbian Legal Information System · Labour Law, Articles 105, 108 and 118–120",
+      "url": "https://reg.pravno-informacioni-sistem.rs/api/viewdoc?regactid=439321"
+    },
+    {
+      "name": "Human Resource Management Service · Civil service anniversary awards",
+      "url": "https://kutak.suk.gov.rs/pogodnosti"
+    },
+    {
+      "name": "Public Policy Secretariat · Gross pay and employer contributions",
+      "url": "https://rsjp.gov.rs/wp-content/uploads/2026-januar_RSJP_Metodologija-obracuna-standardnih-troskova.pdf#page=8"
+    },
+    {
+      "name": "Serbian Business Registers Agency · Companies Act, Articles 22, 83 and 86",
+      "url": "https://www.apr.gov.rs/upload/Portals/0/zakoni%20uredbe%20pravilnici/Zakoni/2025/Zakon_o_privrednim_dru_tvima.pdf#page=9"
+    },
+    {
+      "name": "National Bank of Serbia · Currency codes",
+      "url": "https://webappcenter.nbs.rs/WebApp/CodeTable/CodeTable/Currency?isSearchExecuted=true"
+    }
+  ]
+}

@@ -1,0 +1,128 @@
+{
+  "country": "IT",
+  "currency": "EUR",
+  "period": "year",
+  "pay_hint": [
+    "Enter your fixed gross annual salary (RAL). Check whether it already includes your 13th or 14th month’s pay.",
+    "Vul je vaste brutojaarloon (RAL) in. Controleer of je dertiende of veertiende maand daar al in zit.",
+    "Indiquez votre salaire fixe annuel brut (RAL). Vérifiez si le 13e ou le 14e mois y est déjà inclus.",
+    "Gib dein festes Bruttojahresgehalt (RAL) an. Prüfe, ob das 13. oder 14. Monatsgehalt darin schon enthalten ist."
+  ],
+  "sole": [
+    "Impresa individuale"
+  ],
+  "company": [
+    "S.r.l.",
+    "S.p.A."
+  ],
+  "benefits": [
+    {
+      "key": "extra_months",
+      "local": "Tredicesima e quattordicesima",
+      "kind": "cash",
+      "labels": [
+        "13th and 14th month’s pay",
+        "Dertiende en veertiende maand",
+        "13e et 14e mois",
+        "13. und 14. Monatsgehalt"
+      ],
+      "help": [
+        "Enter the extra gross pay for the year. Enter 0 if your RAL is simply split into 13 or 14 payments.",
+        "Vul het extra brutobedrag voor het jaar in. Vul 0 in als je RAL gewoon in 13 of 14 termijnen wordt uitbetaald.",
+        "Indiquez le supplément brut annuel. Indiquez 0 si votre RAL est simplement répartie sur 13 ou 14 mois.",
+        "Gib den zusätzlichen Bruttobetrag für das Jahr an. Gib 0 ein, wenn deine RAL auf 13 oder 14 Zahlungen verteilt ist."
+      ],
+      "source": 0
+    },
+    {
+      "key": "performance_bonus",
+      "local": "Premio di risultato",
+      "kind": "cash",
+      "labels": [
+        "Performance bonus",
+        "Prestatiebonus",
+        "Prime de résultats",
+        "Erfolgsprämie"
+      ],
+      "help": [
+        "Enter the gross cash bonus for the year. Exclude amounts converted into benefits or already counted under other bonuses.",
+        "Vul de brutoprestatiebonus in die je dat jaar in geld kreeg. Laat het deel weg dat je omzette in voordelen of al bij andere bonussen opgaf.",
+        "Indiquez la prime brute versée en argent sur l’année. Excluez les montants convertis en avantages ou déjà comptés dans les autres primes.",
+        "Gib die im Jahr ausgezahlte Bruttoprämie an. Lass Beträge weg, die du in Zusatzleistungen umgewandelt oder schon bei anderen Boni erfasst hast."
+      ],
+      "source": 1
+    },
+    {
+      "key": "lunch",
+      "local": "Buoni pasto",
+      "kind": "funded",
+      "labels": [
+        "Meal vouchers",
+        "Maaltijdcheques",
+        "Titres-restaurant",
+        "Essensgutscheine"
+      ],
+      "help": [
+        "Enter the total face value of paper and electronic vouchers received during the year, minus your own contribution.",
+        "Vul de totale waarde van de papieren en elektronische maaltijdcheques van het jaar in. Trek je eigen bijdrage af.",
+        "Indiquez la valeur totale des titres papier et électroniques reçus dans l’année, déduction faite de votre part.",
+        "Gib den Gesamtwert der im Jahr erhaltenen Papiergutscheine und digitalen Gutscheine abzüglich deines Eigenanteils an."
+      ],
+      "source": 2
+    },
+    {
+      "key": "pension",
+      "local": "Contributo del datore di lavoro al fondo pensione",
+      "kind": "funded",
+      "labels": [
+        "Employer contribution to a supplementary pension",
+        "Werkgeversbijdrage aan je aanvullend pensioen",
+        "Cotisation de l’employeur à la retraite supplémentaire",
+        "Arbeitgeberbeitrag zur Zusatzrente"
+      ],
+      "help": [
+        "Enter only your employer’s own contribution for the year. Exclude TFR transfers, your contributions and any bonus you converted.",
+        "Vul alleen de jaarbijdrage van je werkgever in. Laat de overgedragen TFR, je eigen inleg en omgezette bonussen weg.",
+        "Indiquez uniquement la part annuelle de l’employeur. Excluez les transferts de TFR, vos cotisations et les primes converties.",
+        "Gib nur den jährlichen Arbeitgeberanteil an. Lass überwiesene TFR-Beträge, eigene Beiträge und umgewandelte Prämien weg."
+      ],
+      "source": 1
+    },
+    {
+      "key": "tfr_pension",
+      "local": "Trattamento di fine rapporto (TFR) al fondo pensione",
+      "kind": "context",
+      "labels": [
+        "TFR paid into a pension fund",
+        "TFR naar een pensioenfonds",
+        "TFR versé à un fonds de pension",
+        "TFR-Zahlungen an einen Pensionsfonds"
+      ],
+      "help": [
+        "Select this if some or all of your TFR goes into a pension fund. Leave this deferred pay out of your annual salary.",
+        "Vink dit aan als je TFR geheel of gedeeltelijk naar een pensioenfonds gaat. Tel dit uitgestelde loon niet bij je jaarloon op.",
+        "Cochez cette case si tout ou partie de votre TFR est versé à un fonds de pension. Excluez ce salaire différé de votre salaire annuel.",
+        "Wähle dies, wenn dein TFR ganz oder teilweise in einen Pensionsfonds fließt. Zähle diesen aufgeschobenen Lohn nicht zum Jahresgehalt."
+      ],
+      "source": 3
+    }
+  ],
+  "sources": [
+    {
+      "name": "EURES Italy · Extra months of pay and performance bonuses",
+      "url": "https://eures.europa.eu/living-and-working/living-and-working-conditions-europe/living-and-working-conditions-italy_en"
+    },
+    {
+      "name": "Italian Ministry of Labour · Pension contributions and bonus conversion",
+      "url": "https://www.lavoro.gov.it/previdenza-complementare/educazione-previdenziale/come-funziona-e-quanto-costa"
+    },
+    {
+      "name": "Italian Official Gazette · Paper and electronic meal vouchers",
+      "url": "https://www.gazzettaufficiale.it/atto/serie_generale/caricaArticolo?art.codiceRedazionale=23G00044&art.dataPubblicazioneGazzetta=2023-03-31&art.flagTipoArticolo=32&art.idArticolo=4&art.idGruppo=64&art.idSottoArticolo=1&art.idSottoArticolo1=10&art.progressivo=0&art.versione=1"
+    },
+    {
+      "name": "Italian Ministry of Labour · Deferred TFR pay and pension funds",
+      "url": "https://www.lavoro.gov.it/previdenza-complementare/educazione-previdenziale/tfr-e-il-meccanismo-delladesione-automatica"
+    }
+  ]
+}

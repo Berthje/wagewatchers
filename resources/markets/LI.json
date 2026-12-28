@@ -1,0 +1,129 @@
+{
+  "country": "LI",
+  "currency": "CHF",
+  "period": "month",
+  "pay_hint": [
+    "Enter your regular gross monthly pay in CHF. If it already includes a share of your 13th month, skip that benefit or enter 0 for extra pay.",
+    "Vul je gewone brutomaandloon in CHF in. Zit daar al een deel van je dertiende maand in? Sla dat voordeel dan over of vul 0 in voor extra loon.",
+    "Indiquez votre salaire mensuel brut habituel en CHF. S’il inclut déjà une part du 13e salaire, ignorez cet avantage ou saisissez 0 de supplément.",
+    "Gib deinen üblichen Bruttomonatslohn in CHF an. Ist der 13. Monatslohn schon anteilig enthalten, überspringe diese Leistung oder gib 0 als Zusatzbetrag an."
+  ],
+  "sole": [
+    "Einzelfirma"
+  ],
+  "company": [
+    "Aktiengesellschaft (AG)",
+    "GmbH",
+    "Anstalt"
+  ],
+  "benefits": [
+    {
+      "key": "year_end",
+      "local": "13. Monatslohn",
+      "kind": "cash",
+      "labels": [
+        "13th-month pay",
+        "Dertiende maand",
+        "13e salaire",
+        "13. Monatslohn"
+      ],
+      "help": [
+        "Enter the gross 13th-month pay received on top of base pay this year. Include all instalments and exclude bonuses.",
+        "Vul het brutobedrag in dat je dit jaar boven op je basisloon als dertiende maand ontving. Tel alle termijnen mee en laat bonussen weg.",
+        "Indiquez le total brut des versements du 13e salaire reçus dans l’année en plus du salaire de base. Excluez les primes.",
+        "Zähle alle Teilzahlungen des 13. Monatslohns im Jahr brutto zusammen. Lass Boni und bereits im Grundlohn enthaltene Beträge weg."
+      ],
+      "source": 0
+    },
+    {
+      "key": "shift_premium",
+      "local": "Schicht- und Nachtarbeitszulagen",
+      "kind": "cash",
+      "labels": [
+        "Shift and night premiums",
+        "Ploegen- en nachttoeslagen",
+        "Primes d’équipe et de nuit",
+        "Schicht- und Nachtzulagen"
+      ],
+      "help": [
+        "Add up the gross shift and night premiums paid over the year. Exclude ordinary wages and any premium already in base pay.",
+        "Tel de ploegen- en nachttoeslagen van het jaar bruto op. Laat alles wat al in je basisloon zit weg.",
+        "Indiquez le total brut des primes d’équipe et de nuit de l’année. Excluez celles déjà incluses dans le salaire de base.",
+        "Zähle die Bruttozulagen für Schicht- und Nachtarbeit im Jahr zusammen. Lass den Grundlohn und darin enthaltene Zulagen weg."
+      ],
+      "source": 0
+    },
+    {
+      "key": "lunch",
+      "local": "Essenszuschuss (Digibon)",
+      "kind": "funded",
+      "labels": [
+        "Meal subsidy",
+        "Maaltijdbijdrage",
+        "Participation aux frais de repas",
+        "Essenszuschuss"
+      ],
+      "help": [
+        "Enter your employer’s share of meals for the year, including Digibon credit. Exclude your own payments and business travel meals.",
+        "Vul de jaarlijkse werkgeversbijdrage voor maaltijden in, inclusief Digibon-tegoed. Laat je eigen bijdrage en maaltijden op dienstreis weg.",
+        "Indiquez la part annuelle des repas financée par l’employeur, crédit Digibon compris. Excluez votre part et les repas en déplacement professionnel.",
+        "Gib den jährlichen Arbeitgeberanteil an den Mahlzeiten inklusive Digibon-Guthaben an. Lass eigene Zahlungen und Verpflegung auf Dienstreisen weg."
+      ],
+      "source": 1
+    },
+    {
+      "key": "parking_waiver",
+      "local": "Mobilitätsbeitrag bei Parkplatzverzicht",
+      "kind": "cash",
+      "labels": [
+        "Bonus for giving up parking",
+        "Premie voor minder parkeren op het werk",
+        "Prime pour renoncer au parking",
+        "Prämie für Parkplatzverzicht"
+      ],
+      "help": [
+        "Enter the gross total paid this year for giving up or limiting use of workplace parking. Exclude travel pass reimbursements.",
+        "Vul de brutopremie per jaar in voor het minder of niet gebruiken van de bedrijfsparking. Laat ov-vergoedingen weg.",
+        "Indiquez le total brut reçu dans l’année pour avoir réduit ou évité l’usage du parking de l’entreprise. Excluez les remboursements de transport.",
+        "Gib die Bruttosumme an, die du im Jahr für den ganzen oder teilweisen Verzicht auf einen Firmenparkplatz erhalten hast. Lass ÖV-Zuschüsse weg."
+      ],
+      "source": 2
+    },
+    {
+      "key": "commute",
+      "local": "ÖV-Zuschuss",
+      "kind": "expense",
+      "labels": [
+        "Commuter pass reimbursement",
+        "Vergoeding voor een ov-abonnement",
+        "Remboursement de l’abonnement de transport",
+        "Zuschuss zum ÖV-Abo"
+      ],
+      "help": [
+        "Enter the monthly amount your employer reimburses for a LIEmobil or cross-border commuter pass. Divide a yearly reimbursement by 12.",
+        "Vul de maandelijkse vergoeding voor je ov-abonnement in, ook voor LIEmobil of grensverkeer. Deel een jaarvergoeding door 12.",
+        "Indiquez la part mensuelle remboursée pour votre abonnement LIEmobil ou transfrontalier. Divisez un remboursement annuel par 12.",
+        "Gib den monatlichen Zuschuss zum LIEmobil-Abo oder zum grenzüberschreitenden Pendlerabo an. Teile einen Jahreszuschuss durch 12."
+      ],
+      "source": 2
+    }
+  ],
+  "sources": [
+    {
+      "name": "Liechtenstein Office of Statistics · Gross monthly pay",
+      "url": "https://www.statistikportal.li/de/anwendungen-datenbanken/glossar?page=8"
+    },
+    {
+      "name": "Liechtenstein National Administration · Employee benefits",
+      "url": "https://www.llv.li/de/karriere/benefits"
+    },
+    {
+      "name": "Liechtenstein Government · Staff mobility incentives and transit passes",
+      "url": "https://www.gesetze.li/konso/pdf/2007334000"
+    },
+    {
+      "name": "Liechtenstein Commercial Register · Business forms",
+      "url": "https://www.llv.li/de/unternehmen/gruendung-fuehrung/handelsregister-hr-/eintragungen"
+    }
+  ]
+}

@@ -1,0 +1,124 @@
+{
+  "country": "IS",
+  "currency": "ISK",
+  "period": "month",
+  "pay_hint": [
+    "Enter your regular gross monthly pay. Add holiday and December bonuses separately only if your pay excludes them.",
+    "Vul je vaste bruto maandloon in. Geef de vakantie- en decemberbonus alleen apart op als ze nog niet in je loon zitten.",
+    "Indiquez votre salaire mensuel brut habituel. Ajoutez les primes de vacances et de décembre seulement si elles ne sont pas déjà incluses.",
+    "Gib dein reguläres Bruttomonatsgehalt an. Ergänze Urlaubsgeld und Dezemberprämie nur, wenn sie darin noch nicht enthalten sind."
+  ],
+  "sole": [
+    "Einstaklingsrekstur"
+  ],
+  "company": [
+    "Einkahlutafélag (ehf.)",
+    "Hlutafélag (hf.)"
+  ],
+  "benefits": [
+    {
+      "key": "holiday_bonus",
+      "local": "Orlofsuppbót",
+      "kind": "cash",
+      "labels": [
+        "Holiday bonus",
+        "Vakantiebonus",
+        "Prime de vacances",
+        "Urlaubsgeld"
+      ],
+      "help": [
+        "Enter the gross bonus paid separately for the year. Exclude regular pay during leave.",
+        "Vul de apart betaalde bruto vakantiebonus voor het jaar in. Laat het doorbetaalde loon tijdens je vakantie weg.",
+        "Indiquez le montant brut de la prime annuelle versée à part. Excluez le salaire maintenu pendant les congés.",
+        "Gib das zusätzliche Urlaubsgeld für das Jahr brutto an. Lass das reguläre Gehalt während des Urlaubs weg."
+      ],
+      "source": 0
+    },
+    {
+      "key": "year_end",
+      "local": "Desemberuppbót",
+      "kind": "cash",
+      "labels": [
+        "December bonus",
+        "Decemberbonus",
+        "Prime de décembre",
+        "Dezemberprämie"
+      ],
+      "help": [
+        "Enter the gross December bonus paid for the year. Exclude any portion exchanged for time off.",
+        "Vul de bruto decemberbonus voor het jaar in. Laat het deel dat je voor vrije dagen hebt ingeruild weg.",
+        "Indiquez la prime de décembre brute de l’année. Excluez la part convertie en jours de congé.",
+        "Gib die Bruttosumme der Dezemberprämie für das Jahr an. Lass den in Freizeit umgewandelten Anteil weg."
+      ],
+      "source": 0
+    },
+    {
+      "key": "pension",
+      "local": "Viðbótarlífeyrissparnaður",
+      "kind": "funded",
+      "labels": [
+        "Employer pension match",
+        "Extra pensioenbijdrage van de werkgever",
+        "Abondement de l’épargne retraite",
+        "Arbeitgeberzuschuss zur Zusatzrente"
+      ],
+      "help": [
+        "Enter your employer’s annual contribution to voluntary pension savings. Exclude mandatory contributions and your own payments.",
+        "Vul in hoeveel je werkgever jaarlijks bijdraagt aan je vrijwillige pensioenopbouw. Laat verplichte premies en je eigen inleg weg.",
+        "Indiquez le versement annuel de l’employeur sur votre épargne retraite volontaire. Excluez vos versements et les cotisations obligatoires.",
+        "Gib den jährlichen Arbeitgeberzuschuss zur freiwilligen Altersvorsorge an. Lass Pflichtbeiträge und eigene Zahlungen weg."
+      ],
+      "source": 1
+    },
+    {
+      "key": "commute",
+      "local": "Samgöngustyrkur",
+      "kind": "expense",
+      "labels": [
+        "Sustainable commuting allowance",
+        "Vergoeding voor duurzaam woon-werkverkeer",
+        "Aide à la mobilité durable",
+        "Zuschuss für nachhaltige Arbeitswege"
+      ],
+      "help": [
+        "Enter the monthly allowance for commuting by public transport, bike or on foot. Exclude business trips.",
+        "Vul de maandelijkse vergoeding in voor woon-werkverkeer met het ov, op de fiets of te voet. Laat dienstreizen weg.",
+        "Indiquez l’aide mensuelle pour aller au travail en transports en commun, à vélo ou à pied. Excluez les déplacements professionnels.",
+        "Gib den monatlichen Zuschuss für den Arbeitsweg mit Bus, Rad oder zu Fuß an. Lass Dienstreisen weg."
+      ],
+      "source": 2
+    },
+    {
+      "key": "fitness",
+      "local": "Íþróttastyrkur",
+      "kind": "funded",
+      "labels": [
+        "Sports and fitness subsidy",
+        "Sport- en fitnessbijdrage",
+        "Aide à la pratique sportive",
+        "Sport- und Fitnesszuschuss"
+      ],
+      "help": [
+        "Enter what your employer paid towards sports or fitness fees for the year. Exclude your share and any union grant.",
+        "Vul in hoeveel je werkgever per jaar bijdraagt aan sport of fitness. Laat je eigen bijdrage en die van de vakbond weg.",
+        "Indiquez la part annuelle des frais de sport prise en charge par l’employeur. Excluez votre part et les aides du syndicat.",
+        "Gib den jährlichen Zuschuss deines Arbeitgebers zu Sport- oder Fitnessbeiträgen an. Lass deinen Anteil und Gewerkschaftszuschüsse weg."
+      ],
+      "source": 2
+    }
+  ],
+  "sources": [
+    {
+      "name": "VR and SA · Holiday and December bonuses",
+      "url": "https://www.vr.is/media/sozd0i1b/kjarasamningur-sa-2024-enska-fin100.pdf#page=9"
+    },
+    {
+      "name": "Icelandic Pension Funds Association · Additional pension savings",
+      "url": "https://www.lifeyrismal.is/en/qa"
+    },
+    {
+      "name": "Skatturinn · Commuting and sports grants",
+      "url": "https://www.skatturinn.is/media/2026/rsk_0601_2_2026.is.pdf#page=3"
+    }
+  ]
+}

@@ -1,0 +1,133 @@
+{
+  "country": "IE",
+  "currency": "EUR",
+  "period": "year",
+  "pay_hint": [
+    "Enter your gross annual basic salary before any TaxSaver deductions. Leave out shift premiums and benefits in kind (BIK).",
+    "Vul je bruto basisjaarloon in vóór eventuele inhoudingen voor TaxSaver. Laat ploegentoeslagen en voordelen in natura (BIK) weg.",
+    "Indiquez votre salaire de base annuel brut avant toute retenue TaxSaver, hors primes de poste et avantages en nature (BIK).",
+    "Gib dein jährliches Bruttogrundgehalt vor Abzügen für TaxSaver an. Lass Schichtzulagen und Sachbezüge (BIK) weg."
+  ],
+  "sole": [
+    "Sole trader"
+  ],
+  "company": [
+    "Private company limited by shares (LTD)",
+    "Designated activity company (DAC)",
+    "Public limited company (PLC)"
+  ],
+  "benefits": [
+    {
+      "key": "unsocial_hours",
+      "local": "Unsocial hours payments",
+      "kind": "cash",
+      "labels": [
+        "Shift and weekend premiums",
+        "Ploegen- en weekendtoeslagen",
+        "Primes de poste et de week-end",
+        "Schicht- und Wochenendzuschläge"
+      ],
+      "help": [
+        "Add up the gross premiums for evening, night, weekend and public holiday shifts over the year. Exclude basic pay and overtime.",
+        "Tel de bruto toeslagen voor avond- en nachtdiensten, weekenden en feestdagen over het jaar op. Laat basisloon en overwerk weg.",
+        "Additionnez les majorations brutes de l’année pour les soirées, nuits, week-ends et jours fériés, hors salaire de base et heures supplémentaires.",
+        "Gib die Bruttozuschläge für Abend-, Nacht-, Wochenend- und Feiertagsdienste im Jahr an. Lass Grundgehalt und Überstunden weg."
+      ],
+      "source": 0
+    },
+    {
+      "key": "pension",
+      "local": "Workplace pension or MyFutureFund",
+      "kind": "funded",
+      "labels": [
+        "Employer pension contribution",
+        "Pensioenbijdrage van je werkgever",
+        "Cotisation retraite de l’employeur",
+        "Arbeitgeberbeitrag zur Altersvorsorge"
+      ],
+      "help": [
+        "Enter your employer’s annual contribution to your workplace pension or MyFutureFund. Exclude your contributions and the State top-up.",
+        "Vul de jaarbijdrage van je werkgever aan je pensioen of MyFutureFund in. Laat je eigen inleg en de overheidsbijdrage weg.",
+        "Indiquez la cotisation annuelle de l’employeur au régime de retraite d’entreprise ou à MyFutureFund. Excluez votre part et celle de l’État.",
+        "Gib den Jahresbeitrag deines Arbeitgebers zur Betriebsrente oder zu MyFutureFund an. Lass eigene Beiträge und staatliche Zuschüsse weg."
+      ],
+      "source": 1
+    },
+    {
+      "key": "insurance",
+      "local": "Medical insurance (BIK)",
+      "kind": "funded",
+      "labels": [
+        "Employer-paid health insurance",
+        "Zorgverzekering via de werkgever",
+        "Assurance santé financée par l’employeur",
+        "Krankenversicherung über den Arbeitgeber"
+      ],
+      "help": [
+        "Enter your employer’s share of the annual health insurance premium. Count it once even if it appears as BIK on your payslip.",
+        "Vul het werkgeversdeel van de jaarlijkse zorgpremie in. Tel dit één keer mee, ook als het als BIK op je loonstrook staat.",
+        "Indiquez la part de la prime annuelle payée par l’employeur. Comptez-la une seule fois, même si elle figure sur la fiche de paie comme BIK.",
+        "Gib den Arbeitgeberanteil am jährlichen Krankenversicherungsbeitrag an. Zähle ihn nur einmal, auch wenn er als BIK auf der Abrechnung steht."
+      ],
+      "source": 2
+    },
+    {
+      "key": "gift_vouchers",
+      "local": "Small Benefit Exemption",
+      "kind": "funded",
+      "labels": [
+        "Gift vouchers",
+        "Cadeaubonnen",
+        "Chèques-cadeaux",
+        "Geschenkgutscheine"
+      ],
+      "help": [
+        "Enter the total face value of gift vouchers your employer gave you during the year. Exclude cash bonuses.",
+        "Tel de bedragen op van alle cadeaubonnen die je dat jaar van je werkgever kreeg. Laat bonussen in geld weg.",
+        "Additionnez la valeur faciale des chèques-cadeaux reçus de votre employeur dans l’année. Excluez les primes versées en argent.",
+        "Addiere die Nennwerte der Geschenkgutscheine, die du im Jahr von deinem Arbeitgeber erhalten hast. Lass Geldprämien weg."
+      ],
+      "source": 3
+    },
+    {
+      "key": "taxsaver",
+      "local": "TaxSaver",
+      "kind": "context",
+      "labels": [
+        "TaxSaver ticket through salary sacrifice",
+        "TaxSaver-abonnement via loonruil",
+        "Abonnement TaxSaver par retenue sur salaire",
+        "TaxSaver-Abo per Gehaltsumwandlung"
+      ],
+      "help": [
+        "Select this if you pay for your TaxSaver ticket from gross salary. Leave that amount out of commuting reimbursements.",
+        "Vink dit aan als je je TaxSaver-abonnement uit je brutoloon betaalt. Laat dat bedrag weg bij de vergoeding voor woon-werkverkeer.",
+        "Cochez cette case si votre abonnement TaxSaver est déduit de votre salaire brut. Excluez ce montant des remboursements de trajet domicile-travail.",
+        "Wähle dies, wenn du dein TaxSaver-Abo aus dem Bruttogehalt bezahlst. Lass diesen Betrag bei der Fahrtkostenerstattung weg."
+      ],
+      "source": 4
+    }
+  ],
+  "sources": [
+    {
+      "name": "Health Service Executive · Unsocial hours allowances",
+      "url": "https://healthservice.hse.ie/staff/pay/allowances/"
+    },
+    {
+      "name": "Revenue · MyFutureFund contributions",
+      "url": "https://www.revenue.ie/en/tax-professionals/tdm/pensions/chapter-32.pdf"
+    },
+    {
+      "name": "Revenue · Medical insurance premiums",
+      "url": "https://www.revenue.ie/en/employing-people/benefit-in-kind-for-employers/other-benefits/medical-insurance-plans-check-ups.aspx"
+    },
+    {
+      "name": "Revenue · Small Benefit Exemption",
+      "url": "https://www.revenue.ie/en/employing-people/benefit-in-kind-for-employers/valuation-of-benefits/small-benefit-exemption.aspx"
+    },
+    {
+      "name": "TaxSaver · Commuter tickets and salary sacrifice",
+      "url": "https://www.taxsaver.ie/en-ie/employer"
+    }
+  ]
+}

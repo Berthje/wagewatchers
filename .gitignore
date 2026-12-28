@@ -37,3 +37,5 @@ Thumbs.db
 !.env.example
 !.env.production.example
 /storage/private/
+
+__pycache__/

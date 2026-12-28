@@ -1,0 +1,133 @@
+{
+  "country": "BY",
+  "currency": "BYN",
+  "period": "month",
+  "pay_hint": [
+    "Enter your regular gross monthly pay in BYN. Count any contractual increase to your base salary (оклад) only once.",
+    "Vul je gebruikelijke brutomaandloon in BYN in. Tel een contractuele verhoging van je basisloon (оклад) maar één keer mee.",
+    "Indiquez votre salaire mensuel brut habituel en BYN. Comptez une seule fois la majoration du salaire de base (оклад) prévue par votre contrat.",
+    "Gib dein reguläres Bruttomonatsgehalt in BYN an. Zähle eine vertragliche Erhöhung deines Grundgehalts (оклад) nur einmal mit."
+  ],
+  "sole": [
+    "Индивидуальный предприниматель (ИП)"
+  ],
+  "company": [
+    "Общество с ограниченной ответственностью (ООО)",
+    "Закрытое акционерное общество (ЗАО)",
+    "Открытое акционерное общество (ОАО)"
+  ],
+  "benefits": [
+    {
+      "key": "leave_health_allowance",
+      "local": "Единовременная выплата на оздоровление",
+      "kind": "cash",
+      "labels": [
+        "Annual wellness allowance",
+        "Jaarlijkse gezondheidstoelage",
+        "Prime annuelle de bien-être",
+        "Jährliche Erholungsbeihilfe"
+      ],
+      "help": [
+        "Enter the gross lump sum paid this year, often with annual leave. Exclude regular holiday pay and health resort stays.",
+        "Vul het eenmalige brutobedrag voor dit jaar in, vaak uitbetaald bij je vakantie. Laat je gewone loon tijdens de vakantie en kuurverblijven weg.",
+        "Indiquez le montant brut versé en une fois dans l’année, souvent au départ en congé. Excluez le salaire maintenu pendant les congés et les séjours en cure.",
+        "Gib die einmalige Bruttozahlung für das Jahr an, die du oft zum Urlaub erhältst. Lass das weitergezahlte Gehalt und Kuraufenthalte weg."
+      ],
+      "source": 0
+    },
+    {
+      "key": "additional_duties",
+      "local": "Доплата за совмещение или замещение",
+      "kind": "cash",
+      "labels": [
+        "Extra duties and absence cover",
+        "Toeslag voor extra taken en vervanging",
+        "Prime de cumul de fonctions ou de remplacement",
+        "Zulage für zusätzliche Aufgaben und Vertretungen"
+      ],
+      "help": [
+        "Enter the annual gross premium for extra duties or covering a colleague during normal hours. Exclude overtime and amounts in your base pay.",
+        "Vul de bruto jaartoeslag in voor extra taken of het vervangen van een collega tijdens je normale uren. Laat overwerk en bedragen in je basisloon weg.",
+        "Indiquez le total brut annuel des primes de cumul ou de remplacement pendant vos heures habituelles. Excluez le salaire de base et les heures supplémentaires.",
+        "Gib die jährlichen Bruttozulagen für Zusatzaufgaben oder Vertretungen während der normalen Arbeitszeit an. Lass Überstunden und Grundgehalt weg."
+      ],
+      "source": 0
+    },
+    {
+      "key": "night_work",
+      "local": "Доплата за работу в ночное время",
+      "kind": "cash",
+      "labels": [
+        "Night work premium",
+        "Nachttoeslag",
+        "Majoration pour travail de nuit",
+        "Nachtzuschlag"
+      ],
+      "help": [
+        "Add up the gross premiums for night hours or night shifts over the year. Exclude ordinary hourly pay and premiums already in your monthly pay.",
+        "Tel de bruto toeslagen voor nachturen of nachtdiensten van het jaar op. Laat je gewone uurloon en toeslagen die al in je maandloon zitten weg.",
+        "Additionnez les majorations brutes de nuit de l’année. Excluez le taux horaire de base et les primes déjà comprises dans le salaire mensuel.",
+        "Addiere die Bruttozuschläge für Nachtstunden oder Nachtschichten im Jahr. Lass den normalen Stundenlohn und im Monatsgehalt enthaltene Zuschläge weg."
+      ],
+      "source": 0
+    },
+    {
+      "key": "winter_vegetables",
+      "local": "Выплата на закупку овощей к зиме",
+      "kind": "cash",
+      "labels": [
+        "Winter vegetable allowance",
+        "Toelage voor de wintervoorraad groenten",
+        "Aide à l’achat de légumes pour l’hiver",
+        "Zuschuss zum Gemüsevorrat für den Winter"
+      ],
+      "help": [
+        "Enter the gross cash payment you received this year to stock up on vegetables for winter. Exclude produce supplied directly.",
+        "Vul het brutobedrag in dat je dit jaar kreeg om groenten voor de winter in te slaan. Laat groenten die je in natura kreeg weg.",
+        "Indiquez le montant brut reçu dans l’année pour faire des réserves de légumes pour l’hiver. Excluez les légumes fournis en nature.",
+        "Gib den Bruttobetrag an, den du dieses Jahr für den Kauf von Gemüse für den Winter erhalten hast. Lass direkt ausgegebenes Gemüse weg."
+      ],
+      "source": 1
+    },
+    {
+      "key": "health_resort",
+      "local": "Оздоровление в санатории или профилактории",
+      "kind": "context",
+      "labels": [
+        "Employer-funded health resort stay",
+        "Kuurverblijf via de werkgever",
+        "Séjour en cure financé par l’employeur",
+        "Kuraufenthalt mit Arbeitgeberzuschuss"
+      ],
+      "help": [
+        "Select this if your employer pays for all or part of a health resort stay. A cash wellness allowance alone does not count.",
+        "Kies dit als je werkgever een kuurverblijf geheel of deels betaalt. Alleen een gezondheidstoelage in geld telt niet mee.",
+        "Cochez cette case si votre employeur finance tout ou partie d’une cure. La prime de bien-être à elle seule ne suffit pas.",
+        "Wähle dies, wenn dein Arbeitgeber einen Kuraufenthalt ganz oder teilweise bezahlt. Die Erholungsbeihilfe allein zählt hier nicht."
+      ],
+      "source": 1
+    }
+  ],
+  "sources": [
+    {
+      "name": "FAOLEX · Belarus Labour Code, articles 67, 70, 80, 182 and 261-2",
+      "url": "https://faolex.fao.org/docs/pdf/blr245118.pdf#page=75"
+    },
+    {
+      "name": "AddiTECH Belarus · Winter vegetable payments and health resort stays",
+      "url": "https://www.additech.by/index.php/ru/karera/sotsialnaya-politika"
+    },
+    {
+      "name": "Ministry of Taxes and Duties · Individual entrepreneur registration",
+      "url": "https://nalog.gov.by/entrepreneurs/interaction_with_authorities/registration/"
+    },
+    {
+      "name": "FAOLEX · Belarus Civil Code, company forms in articles 86 and 97",
+      "url": "https://faolex.fao.org/docs/pdf/blr237444E.pdf#page=2"
+    },
+    {
+      "name": "SIX · ISO 4217 currency code for the Belarusian ruble",
+      "url": "https://www.six-group.com/dam/download/financial-information/data-center/iso-currrency/amendments/dl_currency_iso_amendment_161.pdf#page=1"
+    }
+  ]
+}

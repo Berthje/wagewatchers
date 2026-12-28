@@ -1,0 +1,132 @@
+{
+  "country": "KZ",
+  "currency": "KZT",
+  "period": "month",
+  "pay_hint": [
+    "Enter your gross monthly base pay in tenge. Record any health allowance paid with annual leave separately.",
+    "Vul je bruto basisloon per maand in tenge in. Geef een eventuele hersteltoelage bij je vakantie apart op.",
+    "Indiquez votre salaire mensuel brut de base en tenges. Déclarez à part toute prime de santé versée lors des congés annuels.",
+    "Gib dein monatliches Bruttogrundgehalt in Tenge an. Erfasse eine Erholungsbeihilfe zum Jahresurlaub separat."
+  ],
+  "sole": [
+    "Жеке кәсіпкер (ЖК)"
+  ],
+  "company": [
+    "Жауапкершілігі шектеулі серіктестік (ЖШС)",
+    "Акционерлік қоғам (АҚ)"
+  ],
+  "benefits": [
+    {
+      "key": "leave_health_allowance",
+      "local": "Сауықтыруға арналған жәрдемақы",
+      "kind": "cash",
+      "labels": [
+        "Health allowance paid with annual leave",
+        "Hersteltoelage bij vakantie",
+        "Prime de santé liée aux congés annuels",
+        "Erholungsbeihilfe zum Jahresurlaub"
+      ],
+      "help": [
+        "Enter the gross health allowance paid this year when you took leave. Exclude your regular pay during leave.",
+        "Vul het brutobedrag in van de hersteltoelage die je dit jaar bij je vakantie kreeg. Laat het doorbetaalde loon weg.",
+        "Indiquez le montant brut de la prime reçue cette année à l’occasion de vos congés. Excluez le salaire maintenu pendant les congés.",
+        "Gib die zum Urlaub gezahlte Erholungsbeihilfe für das Jahr brutto an. Lass das reguläre Urlaubsentgelt weg."
+      ],
+      "source": 1
+    },
+    {
+      "key": "additional_duties",
+      "local": "Лауазымдарды қоса атқарғаны үшін қосымша ақы",
+      "kind": "cash",
+      "labels": [
+        "Allowance for extra duties or staff cover",
+        "Toeslag voor extra taken of vervanging",
+        "Prime de cumul de fonctions ou de remplacement",
+        "Zulage für zusätzliche Aufgaben oder Vertretung"
+      ],
+      "help": [
+        "Enter the gross annual supplements for a second role or covering a colleague alongside your regular duties. Exclude overtime.",
+        "Tel de bruto toeslagen voor extra taken of vervanging over het jaar op. Laat overwerk weg.",
+        "Indiquez le total brut annuel des primes pour cumul de fonctions ou remplacement. Excluez les heures supplémentaires.",
+        "Gib die Zulagen für zusätzliche Aufgaben oder Vertretungen als Bruttojahresbetrag an. Lass Überstunden weg."
+      ],
+      "source": 0
+    },
+    {
+      "key": "hazard_pay",
+      "local": "Ауыр, зиянды немесе қауіпті жұмыс үшін қосымша ақы",
+      "kind": "cash",
+      "labels": [
+        "Heavy or hazardous work premium",
+        "Toeslag voor zwaar of gevaarlijk werk",
+        "Prime de pénibilité ou de risque",
+        "Erschwernis- oder Gefahrenzulage"
+      ],
+      "help": [
+        "Enter the gross total of separate premiums for heavy or hazardous work over the year. Exclude any increase built into your base rate.",
+        "Vul het brutototaal van de aparte toeslagen voor zwaar of gevaarlijk werk over het jaar in. Laat verhogingen van je basisloon weg.",
+        "Indiquez le total brut annuel des primes distinctes pour travaux pénibles ou dangereux. Excluez les majorations intégrées au salaire de base.",
+        "Gib die Bruttosumme der Zulagen für schwere oder gefährliche Arbeit im Jahr an. Lass bereits im Grundlohn enthaltene Beträge weg."
+      ],
+      "source": 0
+    },
+    {
+      "key": "field_allowance",
+      "local": "Далалық жабдықталым ақшасы",
+      "kind": "expense",
+      "labels": [
+        "Fieldwork allowance",
+        "Vergoeding voor veldwerk",
+        "Indemnité de terrain",
+        "Aufwandsentschädigung für Geländearbeit"
+      ],
+      "help": [
+        "Enter the average monthly allowance for exploration or surveying away from home. Leave out travel costs reimbursed separately.",
+        "Vul de gemiddelde maandvergoeding in voor exploratie of landmeting ver van huis. Laat apart vergoede reiskosten weg.",
+        "Indiquez l’indemnité mensuelle moyenne de prospection ou de topographie loin du domicile. Excluez les frais de trajet remboursés à part.",
+        "Gib die Zulage für auswärtige Erkundungs- oder Vermessungsarbeiten im Monatsdurchschnitt an. Lass gesondert erstattete Reisekosten weg."
+      ],
+      "source": 0
+    },
+    {
+      "key": "rotation_housing",
+      "local": "Вахта кезіндегі тұрғын үй",
+      "kind": "context",
+      "labels": [
+        "On-site lodging during rotations",
+        "Verblijf op locatie tijdens werkrotaties",
+        "Hébergement sur site pendant les rotations",
+        "Unterkunft vor Ort im Rotationsdienst"
+      ],
+      "help": [
+        "Select this if your employer provides lodging at a remote worksite during rotations. Leave its value out of your pay.",
+        "Kies dit als je werkgever tijdens werkrotaties onderdak op een afgelegen werklocatie biedt. Tel de waarde niet mee bij je loon.",
+        "Cochez cette case si votre employeur vous loge sur un site isolé pendant vos rotations. Excluez la valeur du logement de votre salaire.",
+        "Wähle dies, wenn dein Arbeitgeber dir bei Einsätzen an abgelegenen Orten eine Unterkunft stellt. Zähle ihren Wert nicht zum Gehalt."
+      ],
+      "source": 0
+    }
+  ],
+  "sources": [
+    {
+      "name": "Adilet · Labour Code, articles 105, 111, 132, 135 and 139",
+      "url": "https://adilet.zan.kz/kaz/docs/K1500000414"
+    },
+    {
+      "name": "Adilet · Civil Service Act, annual leave and health allowance",
+      "url": "https://adilet.zan.kz/kaz/docs/Z2600000290"
+    },
+    {
+      "name": "eGov Kazakhstan · Individual entrepreneurs and limited liability partnerships",
+      "url": "https://beta.egov.kz/article/64584?lang=kk"
+    },
+    {
+      "name": "Adilet · Joint Stock Companies Act",
+      "url": "https://old.adilet.zan.kz/kaz/docs/Z030000415_"
+    },
+    {
+      "name": "National Bank of Kazakhstan · Tenge exchange rates",
+      "url": "https://nationalbank.kz/en/exchangerates/ezhednevnye-oficialnye-rynochnye-kursy-valyut"
+    }
+  ]
+}

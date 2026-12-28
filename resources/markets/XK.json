@@ -1,0 +1,128 @@
+{
+  "country": "XK",
+  "currency": "EUR",
+  "period": "month",
+  "pay_hint": [
+    "Enter your regular gross monthly pay in euros. If you received a 13th salary (paga e 13-të), report it separately.",
+    "Vul je gewone bruto maandloon in euro’s in. Geef een eventuele dertiende maand (paga e 13-të) apart op.",
+    "Indiquez votre salaire mensuel brut habituel en euros. Si vous avez reçu un 13e mois (paga e 13-të), déclarez-le séparément.",
+    "Gib dein reguläres Bruttomonatsgehalt in Euro an. Erfasse ein etwaiges 13. Monatsgehalt (paga e 13-të) separat."
+  ],
+  "sole": [
+    "Biznes Individual (B.I.)"
+  ],
+  "company": [
+    "Shoqëri me Përgjegjësi të Kufizuar (SH.P.K.)",
+    "Shoqëria Aksionare (SH.A.)"
+  ],
+  "benefits": [
+    {
+      "key": "thirteenth_month",
+      "local": "Paga e 13-të",
+      "kind": "cash",
+      "labels": [
+        "13th month’s pay",
+        "Dertiende maand",
+        "13e mois",
+        "13. Monatsgehalt"
+      ],
+      "help": [
+        "Enter the gross amount actually paid for the year, even if prorated. Leave out any amount already reported as a bonus.",
+        "Vul het bruto jaarbedrag in dat je daadwerkelijk kreeg, ook bij een gedeeltelijke uitbetaling. Tel bedragen die je als bonus opgaf niet opnieuw mee.",
+        "Indiquez le montant brut versé pour l’année, même au prorata. Excluez toute somme déjà déclarée comme prime.",
+        "Gib den für das Jahr gezahlten Bruttobetrag an, auch bei anteiliger Auszahlung. Lass bereits als Bonus erfasste Beträge weg."
+      ],
+      "source": 0
+    },
+    {
+      "key": "night_shift",
+      "local": "Shtesa për punë gjatë natës",
+      "kind": "cash",
+      "labels": [
+        "Night work premium",
+        "Nachttoeslag",
+        "Majoration pour travail de nuit",
+        "Nachtzuschlag"
+      ],
+      "help": [
+        "Add up the gross night premiums paid over the year. Exclude regular pay for those hours.",
+        "Tel de bruto nachttoeslagen van het jaar op. Laat het gewone loon voor die uren weg.",
+        "Additionnez les majorations brutes versées dans l’année pour le travail de nuit. Excluez le salaire de base de ces heures.",
+        "Zähle die Bruttozuschläge für Nachtarbeit im Jahr zusammen. Lass den Grundlohn für diese Stunden weg."
+      ],
+      "source": 1
+    },
+    {
+      "key": "weekend_holiday",
+      "local": "Shtesa për punë gjatë fundjavës dhe festave",
+      "kind": "cash",
+      "labels": [
+        "Weekend and public holiday premiums",
+        "Weekend- en feestdagentoeslagen",
+        "Majorations du week-end et des jours fériés",
+        "Wochenend- und Feiertagszuschläge"
+      ],
+      "help": [
+        "Enter the gross premiums paid for the year. If a holiday fell on a weekend, count the premium once.",
+        "Vul het brutototaal van de toeslagen over het jaar in. Viel een feestdag in het weekend, tel de toeslag dan één keer mee.",
+        "Indiquez le total brut des majorations versées dans l’année. Si un jour férié tombait le week-end, comptez la majoration une seule fois.",
+        "Gib die Bruttosumme der Zuschläge für das Jahr an. Fiel ein Feiertag aufs Wochenende, zähle den Zuschlag nur einmal."
+      ],
+      "source": 1
+    },
+    {
+      "key": "on_call",
+      "local": "Shtesa për kujdestari",
+      "kind": "cash",
+      "labels": [
+        "On-call allowance",
+        "Toeslag voor wachtdiensten",
+        "Indemnité de garde",
+        "Zulage für Bereitschaftsdienste"
+      ],
+      "help": [
+        "Enter gross on-call allowances paid over the year. Exclude shifts compensated with time off.",
+        "Vul de bruto toeslagen voor wachtdiensten over het jaar in. Laat diensten die je in vrije tijd vergoed kreeg weg.",
+        "Indiquez le total brut des indemnités de garde de l’année. Excluez les gardes compensées par du repos.",
+        "Gib die Bruttozulagen für Bereitschaftsdienste im Jahr an. Lass Dienste mit Freizeitausgleich weg."
+      ],
+      "source": 1
+    },
+    {
+      "key": "pension",
+      "local": "Kontributi vullnetar i punëdhënësit në Trust",
+      "kind": "funded",
+      "labels": [
+        "Employer pension top-up",
+        "Extra pensioenbijdrage van de werkgever",
+        "Cotisation retraite supplémentaire de l’employeur",
+        "Freiwilliger Rentenbeitrag des Arbeitgebers"
+      ],
+      "help": [
+        "Enter only your employer’s voluntary payments to the Kosovo Pension Savings Trust for the year. Exclude mandatory contributions and your own payments.",
+        "Vul alleen de vrijwillige jaarbijdrage van je werkgever aan het Kosovaarse pensioenfonds in. Laat verplichte en eigen bijdragen weg.",
+        "Indiquez les versements volontaires de votre employeur au fonds de retraite du Kosovo pour l’année. Excluez les cotisations obligatoires et les vôtres.",
+        "Gib nur die freiwilligen Jahresbeiträge deines Arbeitgebers zum kosovarischen Pensionsfonds an. Lass Pflichtbeiträge und eigene Zahlungen weg."
+      ],
+      "source": 2
+    }
+  ],
+  "sources": [
+    {
+      "name": "Government of Kosovo · 2026 public sector 13th salary",
+      "url": "https://kryeministri.rks-gov.net/news/mbledhja-e-7-te-e-qeverise-se-republikes-se-kosoves/"
+    },
+    {
+      "name": "Kosovo Official Gazette · Labour Law, articles 55 and 56",
+      "url": "https://gzk.rks-gov.net/ActDocumentDetail.aspx?ActID=2735"
+    },
+    {
+      "name": "Kosovo Official Gazette · Pension Funds Law, article 6",
+      "url": "https://gzk.rks-gov.net/ActDocumentDetail.aspx?ActID=2815"
+    },
+    {
+      "name": "Kosovo Official Gazette · Business Organizations Law, article 26",
+      "url": "https://gzk.rks-gov.net/ActDocumentDetail.aspx?ActID=16426"
+    }
+  ]
+}

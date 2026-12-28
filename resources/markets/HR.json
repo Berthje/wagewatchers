@@ -1,0 +1,128 @@
+{
+  "country": "HR",
+  "currency": "EUR",
+  "period": "month",
+  "pay_hint": [
+    "Enter your regular gross monthly pay (bruto 1). Bruto 2 also includes employer contributions. Count each bonus only once.",
+    "Vul je vaste brutomaandloon (bruto 1) in. Bruto 2 omvat ook de werkgeversbijdragen. Tel elke premie maar één keer mee.",
+    "Indiquez votre salaire mensuel brut habituel (bruto 1). Le bruto 2 inclut aussi les cotisations patronales. Comptez chaque prime une seule fois.",
+    "Gib dein reguläres Bruttomonatsgehalt (bruto 1) an. Bruto 2 enthält auch die Arbeitgeberbeiträge. Erfasse jede Prämie nur einmal."
+  ],
+  "sole": [
+    "Obrt"
+  ],
+  "company": [
+    "Društvo s ograničenom odgovornošću (d.o.o.)",
+    "Jednostavno društvo s ograničenom odgovornošću (j.d.o.o.)"
+  ],
+  "benefits": [
+    {
+      "key": "holiday_pay",
+      "local": "Regres",
+      "kind": "cash",
+      "labels": [
+        "Annual leave bonus",
+        "Vakantietoeslag",
+        "Prime de vacances",
+        "Urlaubsgeld"
+      ],
+      "help": [
+        "Enter the gross leave bonus paid for the year. Exclude your regular pay during leave.",
+        "Vul de bruto vakantietoeslag voor het jaar in. Laat je gewone loon tijdens je vakantie weg.",
+        "Indiquez le montant brut de la prime de vacances de l’année. Excluez le salaire habituel versé pendant vos congés.",
+        "Gib das zusätzliche Urlaubsgeld für das Jahr brutto an. Lass das reguläre Gehalt während des Urlaubs weg."
+      ],
+      "source": 0
+    },
+    {
+      "key": "year_end",
+      "local": "Božićnica",
+      "kind": "cash",
+      "labels": [
+        "Christmas bonus",
+        "Kerstpremie",
+        "Prime de Noël",
+        "Weihnachtsgeld"
+      ],
+      "help": [
+        "Enter the gross Christmas bonus for the year. Report any separate Easter bonus (uskrsnica) under other bonuses.",
+        "Vul de bruto kerstpremie voor het jaar in. Geef een aparte paaspremie (uskrsnica) op bij de overige bonussen.",
+        "Indiquez le montant brut de la prime de Noël de l’année. Déclarez une éventuelle prime de Pâques (uskrsnica) parmi les autres primes.",
+        "Gib das Weihnachtsgeld für das Jahr brutto an. Erfasse ein gesondertes Ostergeld (uskrsnica) bei den sonstigen Prämien."
+      ],
+      "source": 0
+    },
+    {
+      "key": "meal_cash",
+      "local": "Paušalna naknada za prehranu",
+      "kind": "cash",
+      "labels": [
+        "Flat-rate meal allowance",
+        "Vaste maaltijdvergoeding",
+        "Indemnité forfaitaire de repas",
+        "Essenspauschale"
+      ],
+      "help": [
+        "Add up the gross cash meal allowances paid to you over the year. Exclude meals your employer paid for directly.",
+        "Tel de bruto maaltijdvergoedingen op die je dat jaar ontving. Laat maaltijden die je werkgever rechtstreeks betaalde weg.",
+        "Indiquez le total brut des indemnités de repas reçues dans l’année. Excluez les repas réglés directement par votre employeur.",
+        "Gib die Summe der im Jahr ausgezahlten Essenspauschalen brutto an. Lass Mahlzeiten weg, die dein Arbeitgeber direkt bezahlt hat."
+      ],
+      "source": 1
+    },
+    {
+      "key": "lunch",
+      "local": "Prehrana na teret poslodavca",
+      "kind": "funded",
+      "labels": [
+        "Employer-paid meals",
+        "Maaltijden betaald door de werkgever",
+        "Repas pris en charge par l’employeur",
+        "Vom Arbeitgeber bezahlte Mahlzeiten"
+      ],
+      "help": [
+        "Enter your employer’s share of meals billed to them over the year. Exclude your own payments and cash allowances.",
+        "Vul in hoeveel je werkgever dat jaar voor jouw maaltijden aan de aanbieder betaalde. Laat je eigen bijdrage en de vaste maaltijdvergoeding weg.",
+        "Indiquez la part annuelle de l’employeur pour les repas qui lui sont facturés. Excluez votre part et les indemnités forfaitaires.",
+        "Gib den jährlichen Arbeitgeberanteil für direkt abgerechnete Mahlzeiten an. Lass deinen Eigenanteil und ausgezahlte Pauschalen weg."
+      ],
+      "source": 1
+    },
+    {
+      "key": "commute",
+      "local": "Naknada troškova prijevoza na posao i s posla",
+      "kind": "expense",
+      "labels": [
+        "Commuting reimbursement",
+        "Vergoeding voor woon-werkverkeer",
+        "Remboursement des trajets domicile-travail",
+        "Fahrtkostenerstattung für den Arbeitsweg"
+      ],
+      "help": [
+        "Enter the monthly amount reimbursed for your commute, including local and intercity fares. Exclude business trips.",
+        "Vul de maandelijkse vergoeding voor je woon-werkverkeer in, inclusief lokaal en interlokaal vervoer. Laat dienstreizen weg.",
+        "Indiquez le remboursement mensuel des trajets domicile-travail, transports locaux et interurbains compris. Excluez les déplacements professionnels.",
+        "Gib die monatliche Erstattung für deinen Arbeitsweg einschließlich Nah- und Fernverkehr an. Lass Dienstreisen weg."
+      ],
+      "source": 1
+    }
+  ],
+  "sources": [
+    {
+      "name": "Croatian Official Gazette · Public service agreement on leave, Christmas and Easter bonuses",
+      "url": "https://narodne-novine.nn.hr/clanci/sluzbeni/full/2024_03_29_458.html"
+    },
+    {
+      "name": "Croatian Ministry of Finance · Meal allowances, employer-paid meals and commuting",
+      "url": "https://narodne-novine.nn.hr/eli/sluzbeni/2025/16/148/pdf#page=3"
+    },
+    {
+      "name": "Invest Croatia · Monthly pay, bruto 1 and bruto 2",
+      "url": "https://investcroatia.gov.hr/zaposljavanje/place/"
+    },
+    {
+      "name": "Croatian government START portal · Business forms",
+      "url": "https://start.gov.hr/st/cesta-pitanja.html"
+    }
+  ]
+}

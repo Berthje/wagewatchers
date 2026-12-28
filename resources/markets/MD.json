@@ -1,0 +1,111 @@
+{
+  "country": "MD",
+  "currency": "MDL",
+  "period": "month",
+  "pay_hint": [
+    "Enter your regular gross monthly pay in Moldovan lei. Report meal and holiday vouchers separately.",
+    "Vul je vaste brutomaandloon in Moldavische lei in. Geef maaltijdcheques en vakantiecheques apart op.",
+    "Indiquez votre salaire mensuel brut habituel en lei moldaves. Déclarez séparément les titres-repas et les chèques-vacances.",
+    "Gib dein reguläres Bruttomonatsgehalt in moldauischen Lei an. Erfasse Essens- und Urlaubsgutscheine separat."
+  ],
+  "sole": [
+    "Întreprinzător individual",
+    "Antreprenor independent"
+  ],
+  "company": [
+    "Societate cu răspundere limitată (SRL)",
+    "Societate pe acțiuni (SA)"
+  ],
+  "benefits": [
+    {
+      "key": "lunch",
+      "local": "Tichete de masă",
+      "kind": "funded",
+      "labels": [
+        "Electronic meal vouchers",
+        "Elektronische maaltijdcheques",
+        "Titres-repas électroniques",
+        "Elektronische Essensgutscheine"
+      ],
+      "help": [
+        "Add up the meal credits your employer loaded during the year. Exclude any balance carried over.",
+        "Tel alle bedragen op die je werkgever in dat jaar op je maaltijdkaart heeft gezet. Laat het saldo van het vorige jaar weg.",
+        "Additionnez les montants versés par votre employeur sur la carte repas pendant l’année. Excluez le solde de l’année précédente.",
+        "Gib an, wie viel dein Arbeitgeber im Jahr auf deine Essenskarte geladen hat. Lass Restguthaben aus dem Vorjahr weg."
+      ],
+      "source": 0
+    },
+    {
+      "key": "holiday_vouchers",
+      "local": "Tichete de vacanță",
+      "kind": "funded",
+      "labels": [
+        "Rural holiday vouchers",
+        "Vakantiecheques voor plattelandstoerisme",
+        "Chèques-vacances pour le tourisme rural",
+        "Gutscheine für Landurlaub"
+      ],
+      "help": [
+        "Enter the annual value of employer vouchers for stays in rural Moldova. Exclude any extra costs you paid.",
+        "Vul de jaarwaarde in van de cheques van je werkgever voor een verblijf op het Moldavische platteland. Laat eigen bijdragen weg.",
+        "Indiquez la valeur annuelle des chèques offerts par votre employeur pour des séjours en Moldavie rurale. Excluez vos frais personnels.",
+        "Gib den Jahreswert der Gutscheine deines Arbeitgebers für Urlaub auf dem Land in Moldau an. Lass eigene Zuzahlungen weg."
+      ],
+      "source": 1
+    },
+    {
+      "key": "sports_card",
+      "local": "Abonamente sportive",
+      "kind": "funded",
+      "labels": [
+        "Sports or gym membership",
+        "Sport- of fitnessabonnement",
+        "Abonnement sportif ou de fitness",
+        "Sportverein oder Fitnessstudio"
+      ],
+      "help": [
+        "Enter only your employer’s annual share of the membership fee. Keep holiday vouchers separate even if they share a budget.",
+        "Vul alleen de jaarlijkse werkgeversbijdrage voor je abonnement in. Geef vakantiecheques apart op, ook bij een gedeeld budget.",
+        "Indiquez la part annuelle de l’abonnement payée par votre employeur. Déclarez les chèques-vacances à part, même si le budget est commun.",
+        "Gib nur den jährlichen Arbeitgeberanteil am Mitgliedsbeitrag an. Erfasse Urlaubsgutscheine auch bei gemeinsamem Budget separat."
+      ],
+      "source": 2
+    },
+    {
+      "key": "workplace_nursery",
+      "local": "Creșă la locul de muncă",
+      "kind": "context",
+      "labels": [
+        "Workplace nursery",
+        "Kinderopvang op het werk",
+        "Crèche d’entreprise",
+        "Betriebskrippe"
+      ],
+      "help": [
+        "Select this if your employer offers on-site care for children under three. Leave out cash allowances.",
+        "Vink dit aan als je werkgever op het werk opvang biedt voor kinderen jonger dan drie jaar. Laat vergoedingen in geld weg.",
+        "Cochez cette case si votre employeur propose une crèche sur place pour les moins de trois ans. Excluez les aides en espèces.",
+        "Wähle dies, wenn dein Arbeitgeber im Betrieb Kinder unter drei Jahren betreuen lässt. Geldzuschüsse zählen hier nicht."
+      ],
+      "source": 3
+    }
+  ],
+  "sources": [
+    {
+      "name": "Ministry of Finance · electronic meal vouchers",
+      "url": "https://www.mf.gov.md/ro/content/sistemul-tichetelor-de-mas%C4%83-%C3%AEmbun%C4%83t%C4%83%C8%9Bit-%C8%99i-extins"
+    },
+    {
+      "name": "National Tourism Office · rural holiday vouchers",
+      "url": "https://turism.gov.md/ro/tichetul-de-vacanta/"
+    },
+    {
+      "name": "Ministry of Finance · sports memberships and rural tourism",
+      "url": "https://mf.gov.md/en/node/133853"
+    },
+    {
+      "name": "Ministry of Labour and Social Protection · workplace nurseries",
+      "url": "https://social.gov.md/comunicate/regulamentele-in-baza-carora-vor-activa-serviciile-de-ingrijire-alternativa-a-copiilor-au-fost-aprobate-de-guvern/"
+    }
+  ]
+}

@@ -1,0 +1,133 @@
+{
+  "country": "LV",
+  "currency": "EUR",
+  "period": "month",
+  "pay_hint": [
+    "Enter your gross monthly base pay (darba alga). Report supplements (piemaksas) and bonuses (prēmijas) separately.",
+    "Vul je vaste brutomaandloon (darba alga) in. Geef toeslagen (piemaksas) en bonussen (prēmijas) apart op.",
+    "Indiquez votre salaire mensuel brut de base (darba alga). Déclarez séparément les majorations (piemaksas) et les primes (prēmijas).",
+    "Gib dein monatliches Bruttogrundgehalt (darba alga) an. Erfasse Zuschläge (piemaksas) und Prämien (prēmijas) getrennt."
+  ],
+  "sole": [
+    "Saimnieciskās darbības veicējs",
+    "Individuālais komersants (IK)"
+  ],
+  "company": [
+    "Sabiedrība ar ierobežotu atbildību (SIA)",
+    "Akciju sabiedrība (AS)"
+  ],
+  "benefits": [
+    {
+      "key": "pay_supplements",
+      "local": "Piemaksas",
+      "kind": "cash",
+      "labels": [
+        "Pay supplements",
+        "Loontoeslagen",
+        "Majorations de salaire",
+        "Lohnzuschläge"
+      ],
+      "help": [
+        "Add up the gross supplements paid this year for extra duties, hazardous work, nights, overtime or public holidays. Exclude basic pay and bonuses.",
+        "Tel de brutotoeslagen van dit jaar voor extra taken, risicovol werk, nachtwerk, overuren of werk op feestdagen op. Laat basisloon en bonussen weg.",
+        "Additionnez les majorations brutes de l’année, par exemple pour le travail de nuit ou les heures supplémentaires. Excluez le salaire de base et les primes.",
+        "Addiere die Bruttozuschläge des Jahres für zusätzliche Aufgaben, gefährliche Tätigkeiten, Nachtarbeit, Überstunden oder Feiertagsarbeit. Lass Grundlohn und Prämien weg."
+      ],
+      "source": 0
+    },
+    {
+      "key": "insurance",
+      "local": "Veselības, nelaimes gadījumu un dzīvības apdrošināšana",
+      "kind": "funded",
+      "labels": [
+        "Health, accident and life insurance",
+        "Zorg-, ongevallen- en levensverzekering",
+        "Assurances santé, accidents et décès",
+        "Kranken-, Unfall- und Lebensversicherung"
+      ],
+      "help": [
+        "Enter the total premiums your employer paid for you over the year. Count a combined policy once and exclude your own share.",
+        "Vul het totaal in dat je werkgever dit jaar voor jou aan premies betaalde. Tel een combinatiepolis één keer mee en laat je eigen bijdrage weg.",
+        "Indiquez le total annuel des cotisations payées pour vous par l’employeur. Comptez chaque contrat multirisque une seule fois et excluez votre part.",
+        "Gib die Summe der Versicherungsbeiträge an, die dein Arbeitgeber im Jahr für dich gezahlt hat. Zähle eine Kombipolice nur einmal und lass deinen Eigenanteil weg."
+      ],
+      "source": 1
+    },
+    {
+      "key": "pension",
+      "local": "Iemaksas pensiju 3. līmenī",
+      "kind": "funded",
+      "labels": [
+        "Third-pillar pension contributions",
+        "Pensioenbijdragen in de derde pijler",
+        "Cotisations au troisième pilier de retraite",
+        "Rentenbeiträge zur dritten Säule"
+      ],
+      "help": [
+        "Enter your employer’s annual contribution to your voluntary third-pillar plan. Exclude your own payments and compulsory contributions.",
+        "Vul de jaarbijdrage van je werkgever aan je vrijwillige pensioen in de derde pijler in. Laat je eigen inleg en verplichte bijdragen weg.",
+        "Indiquez la contribution annuelle de l’employeur à votre régime facultatif du troisième pilier. Excluez vos versements et les cotisations obligatoires.",
+        "Gib den jährlichen Arbeitgeberbeitrag zu deiner freiwilligen Altersvorsorge in der dritten Säule an. Lass eigene Beiträge und Pflichtbeiträge weg."
+      ],
+      "source": 2
+    },
+    {
+      "key": "lunch",
+      "local": "Ēdināšanas izdevumi",
+      "kind": "funded",
+      "labels": [
+        "Meal subsidy under a collective agreement",
+        "Maaltijdbijdrage volgens de cao",
+        "Aide aux repas prévue par accord collectif",
+        "Tariflicher Essenszuschuss"
+      ],
+      "help": [
+        "Enter only what your employer paid for your meals during the year. Leave out your own share and any unused allowance.",
+        "Vul alleen in wat je werkgever dit jaar voor je maaltijden betaalde. Laat je eigen bijdrage en ongebruikt budget weg.",
+        "Indiquez uniquement la part de vos repas financée par l’employeur sur l’année. Excluez votre part et le budget non utilisé.",
+        "Gib nur an, was dein Arbeitgeber im Jahr für deine Mahlzeiten bezahlt hat. Lass deinen Eigenanteil und ungenutztes Guthaben weg."
+      ],
+      "source": 3
+    },
+    {
+      "key": "home_office",
+      "local": "Attālinātā darba izdevumu kompensācija",
+      "kind": "expense",
+      "labels": [
+        "Remote work reimbursement",
+        "Thuiswerkvergoeding",
+        "Remboursement des frais de télétravail",
+        "Kostenerstattung fürs Homeoffice"
+      ],
+      "help": [
+        "Enter the monthly amount reimbursed for your remote work days. Leave it out of other expenses.",
+        "Vul de maandelijkse vergoeding voor je thuiswerkdagen in. Tel die niet opnieuw mee bij andere onkosten.",
+        "Indiquez le montant mensuel remboursé pour vos jours de télétravail. Ne le reprenez pas dans les autres frais.",
+        "Gib die monatliche Erstattung für deine Homeoffice-Tage an. Erfasse sie nicht noch einmal unter sonstigen Ausgaben."
+      ],
+      "source": 3
+    }
+  ],
+  "sources": [
+    {
+      "name": "Likumi.lv · Labour Law, sections 59 and 65–68",
+      "url": "https://likumi.lv/ta/id/26019-darba-likums"
+    },
+    {
+      "name": "Latvian Cabinet · Employer-paid insurance premiums",
+      "url": "https://likumi.lv/ta/id/218825-likuma-par-iedzivotaju-ienakuma-nodokli-normu-piemerosanas-kartiba"
+    },
+    {
+      "name": "Ministry of Welfare · Three pension pillars",
+      "url": "https://www.lm.gov.lv/lv/pensijas"
+    },
+    {
+      "name": "Likumi.lv · Personal Income Tax Law, section 8",
+      "url": "https://likumi.lv/ta/id/56880-par-iedzivotaju-ienakuma-nodokli"
+    },
+    {
+      "name": "Latvian Register of Enterprises · Business forms",
+      "url": "https://www.ur.gov.lv/lv/biezak-uzdotie-jautajumi-buj-par-registresanu"
+    }
+  ]
+}

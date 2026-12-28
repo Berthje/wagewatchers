@@ -1,0 +1,134 @@
+{
+  "country": "FR",
+  "currency": "EUR",
+  "period": "year",
+  "pay_hint": [
+    "Enter your gross annual base salary. Add a 13th month separately only if it comes on top of that amount.",
+    "Vul je bruto basisloon per jaar in. Geef een dertiende maand alleen apart op als je die boven op dat bedrag krijgt.",
+    "Indiquez votre salaire de base annuel brut. Déclarez le 13e mois séparément uniquement s’il est versé en plus.",
+    "Gib dein jährliches Bruttogrundgehalt an. Erfasse ein 13. Monatsgehalt nur dann separat, wenn du es zusätzlich erhältst."
+  ],
+  "sole": [
+    "Entreprise individuelle (EI)",
+    "Micro-entrepreneur"
+  ],
+  "company": [
+    "SASU",
+    "EURL",
+    "SARL"
+  ],
+  "benefits": [
+    {
+      "key": "year_end",
+      "local": "Prime de 13e mois",
+      "kind": "cash",
+      "labels": [
+        "13th month’s pay",
+        "Dertiende maand",
+        "Prime de 13e mois",
+        "13. Monatsgehalt"
+      ],
+      "help": [
+        "Enter the extra gross amount for the year. Enter 0 if your annual salary is simply split into 13 payments.",
+        "Vul het extra brutobedrag voor het jaar in. Vul 0 in als je jaarloon gewoon in 13 termijnen wordt uitbetaald.",
+        "Indiquez le montant brut annuel de la prime. Indiquez 0 si votre salaire annuel est simplement réparti sur 13 mois.",
+        "Gib den zusätzlichen Bruttobetrag für das Jahr an. Gib 0 ein, wenn dein Jahresgehalt auf 13 Zahlungen verteilt ist."
+      ],
+      "source": 0
+    },
+    {
+      "key": "lunch",
+      "local": "Titres-restaurant",
+      "kind": "funded",
+      "labels": [
+        "Meal vouchers",
+        "Maaltijdcheques",
+        "Titres-restaurant",
+        "Essensgutscheine"
+      ],
+      "help": [
+        "Enter the total value of vouchers received during the year minus your own contribution.",
+        "Vul de totale waarde van de ontvangen maaltijdcheques over het jaar in, na aftrek van je eigen bijdrage.",
+        "Indiquez la valeur totale des titres reçus dans l’année, déduction faite de votre part.",
+        "Gib den Gesamtwert der im Jahr erhaltenen Gutscheine abzüglich deines Eigenanteils an."
+      ],
+      "source": 1
+    },
+    {
+      "key": "performance_share",
+      "local": "Intéressement",
+      "kind": "cash",
+      "labels": [
+        "Company performance bonus",
+        "Collectieve prestatiebonus",
+        "Prime d’intéressement",
+        "Prämie für den Unternehmenserfolg"
+      ],
+      "help": [
+        "Enter the gross award for the year once, including any part invested. Leave it out of other bonuses.",
+        "Vul de brutopremie voor het jaar één keer in, inclusief het belegde deel. Laat die premie weg bij andere bonussen.",
+        "Indiquez une seule fois l’intéressement brut de l’année, part placée comprise. Excluez-le des autres primes.",
+        "Gib die jährliche Bruttoprämie samt angelegtem Anteil an. Zähle sie bei den übrigen Boni nicht erneut mit."
+      ],
+      "source": 2
+    },
+    {
+      "key": "profit_share",
+      "local": "Participation aux bénéfices",
+      "kind": "cash",
+      "labels": [
+        "Profit sharing",
+        "Winstdeling",
+        "Participation aux bénéfices",
+        "Gewinnbeteiligung"
+      ],
+      "help": [
+        "Enter your gross profit share awarded for the year, including any part invested. Exclude withdrawals from earlier years’ awards.",
+        "Vul je winstaandeel voor het jaar bruto in, inclusief het belegde deel. Laat opnames uit eerdere winstuitkeringen weg.",
+        "Indiquez la participation brute attribuée pour l’année, part placée comprise. Excluez les déblocages de primes des années précédentes.",
+        "Gib deinen Bruttogewinnanteil für das Jahr einschließlich des angelegten Teils an. Lass Entnahmen aus früheren Jahren weg."
+      ],
+      "source": 3
+    },
+    {
+      "key": "savings_plan",
+      "local": "Abondement au PEE",
+      "kind": "funded",
+      "labels": [
+        "Employer match on PEE savings",
+        "Werkgeversbijdrage aan je PEE-spaarplan",
+        "Abondement de l’employeur au PEE",
+        "Arbeitgeberzuschuss zum PEE-Sparplan"
+      ],
+      "help": [
+        "Enter only your employer’s matching contribution to the PEE for the year. Exclude your deposits and any bonuses invested.",
+        "Vul alleen de jaarlijkse aanvulling van je werkgever op je PEE in. Laat je eigen inleg en belegde premies weg.",
+        "Indiquez uniquement l’abondement annuel de l’employeur au PEE. Excluez vos versements personnels et les primes placées.",
+        "Gib nur den jährlichen Arbeitgeberzuschuss zum PEE an. Lass eigene Einzahlungen und angelegte Prämien weg."
+      ],
+      "source": 4
+    }
+  ],
+  "sources": [
+    {
+      "name": "Service Public · Salary and 13th month bonuses",
+      "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F2301"
+    },
+    {
+      "name": "Ministry of the Economy · Meal vouchers",
+      "url": "https://www.economie.gouv.fr/entreprises/gerer-ses-ressources-humaines-et-ses-salaries/titres-restaurant-les-5-informations-connaitre"
+    },
+    {
+      "name": "Service Public Entreprendre · Company performance bonuses",
+      "url": "https://entreprendre.service-public.gouv.fr/vosdroits/F2140"
+    },
+    {
+      "name": "Service Public Entreprendre · Profit sharing",
+      "url": "https://entreprendre.service-public.gouv.fr/vosdroits/F2141"
+    },
+    {
+      "name": "Service Public · PEE savings and employer contributions",
+      "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F2142"
+    }
+  ]
+}

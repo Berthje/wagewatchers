@@ -1,0 +1,127 @@
+{
+  "country": "RU",
+  "currency": "RUB",
+  "period": "month",
+  "pay_hint": [
+    "Enter your gross monthly base pay (оклад) in RUB. Report any regional and Far North supplements separately.",
+    "Vul je bruto basisloon per maand (оклад) in RUB in. Geef eventuele regiotoeslagen en toeslagen voor het Hoge Noorden apart op.",
+    "Indiquez votre salaire mensuel brut de base (оклад) en RUB. Déclarez séparément les éventuelles majorations régionales et primes du Grand Nord.",
+    "Gib dein monatliches Bruttogrundgehalt (оклад) in RUB an. Erfasse regionale Zuschläge und Zulagen für den Hohen Norden gesondert."
+  ],
+  "sole": [
+    "Индивидуальный предприниматель (ИП)"
+  ],
+  "company": [
+    "Общество с ограниченной ответственностью (ООО)"
+  ],
+  "benefits": [
+    {
+      "key": "regional_supplement",
+      "local": "Районный коэффициент",
+      "kind": "cash",
+      "labels": [
+        "Regional pay supplement",
+        "Regiotoeslag",
+        "Majoration régionale du salaire",
+        "Regionalzuschlag"
+      ],
+      "help": [
+        "Enter the extra gross pay from the regional multiplier over the year. Exclude the Far North supplement and any amount already in base pay.",
+        "Vul het bruto jaarbedrag van de regiotoeslag in. Laat de toeslag voor het Hoge Noorden en bedragen die al in je basisloon zitten weg.",
+        "Indiquez le supplément brut annuel lié au coefficient régional. Excluez la prime du Grand Nord et les montants déjà compris dans le salaire de base.",
+        "Gib den Bruttozuschlag aus dem Regionalfaktor für das Jahr an. Lass die Nordzulage und bereits im Grundgehalt enthaltene Beträge weg."
+      ],
+      "source": 0
+    },
+    {
+      "key": "northern_allowance",
+      "local": "Северная надбавка",
+      "kind": "cash",
+      "labels": [
+        "Far North pay supplement",
+        "Toeslag voor het Hoge Noorden",
+        "Prime du Grand Nord",
+        "Zulage für den Hohen Norden"
+      ],
+      "help": [
+        "Enter the gross annual amount of the northern allowance. Exclude regional supplements and amounts already in base pay.",
+        "Vul het bruto jaarbedrag van de toeslag voor het Hoge Noorden in. Laat de regiotoeslag en bedragen die al in je basisloon zitten weg.",
+        "Indiquez le montant brut annuel de la prime du Grand Nord. Excluez la majoration régionale et les sommes déjà comprises dans le salaire de base.",
+        "Gib die Bruttosumme der Nordzulage für das Jahr an. Lass den Regionalzuschlag und bereits im Grundgehalt enthaltene Beträge weg."
+      ],
+      "source": 0
+    },
+    {
+      "key": "insurance",
+      "local": "Добровольное медицинское страхование (ДМС)",
+      "kind": "funded",
+      "labels": [
+        "Voluntary health insurance",
+        "Aanvullende zorgverzekering",
+        "Assurance maladie complémentaire",
+        "Freiwillige Krankenzusatzversicherung"
+      ],
+      "help": [
+        "Enter the annual premium your employer paid for your ДМС policy. Exclude your own payments and the value of medical care received.",
+        "Vul de jaarpremie in die je werkgever voor je ДМС-polis betaalde. Laat je eigen bijdrage en de waarde van de ontvangen zorg weg.",
+        "Indiquez la prime annuelle versée par votre employeur pour votre contrat ДМС. Excluez votre participation et la valeur des soins reçus.",
+        "Gib den Jahresbeitrag deines Arbeitgebers zur ДМС an. Lass deinen Eigenanteil und den Wert der Behandlungen weg."
+      ],
+      "source": 1
+    },
+    {
+      "key": "pension",
+      "local": "Негосударственное пенсионное обеспечение (НПО)",
+      "kind": "funded",
+      "labels": [
+        "Supplementary workplace pension",
+        "Aanvullend bedrijfspensioen",
+        "Retraite supplémentaire d’entreprise",
+        "Betriebliche Zusatzrente"
+      ],
+      "help": [
+        "Enter your employer’s annual contribution to your supplementary pension plan. Exclude your own payments and compulsory contributions.",
+        "Vul de jaarlijkse werkgeversbijdrage aan je aanvullende pensioenregeling in. Laat je eigen inleg en verplichte bijdragen weg.",
+        "Indiquez la contribution annuelle de votre employeur au régime de retraite supplémentaire. Excluez vos versements et les cotisations obligatoires.",
+        "Gib den Jahresbeitrag deines Arbeitgebers zur Zusatzrente an. Lass eigene Einzahlungen und Pflichtbeiträge weg."
+      ],
+      "source": 1
+    },
+    {
+      "key": "health_resort",
+      "local": "Санаторно-курортные путёвки",
+      "kind": "funded",
+      "labels": [
+        "Health resort vouchers",
+        "Bonnen voor kuurverblijven",
+        "Bons pour séjours en cure",
+        "Gutscheine für Kuraufenthalte"
+      ],
+      "help": [
+        "Enter the yearly value of treatment vouchers funded by your employer. Exclude your own share and travel costs reported separately.",
+        "Vul in hoeveel je werkgever dit jaar voor je kuurverblijven betaalde. Laat je eigen bijdrage en apart opgegeven reiskosten weg.",
+        "Indiquez la part annuelle des bons de cure financée par votre employeur. Excluez votre participation et les frais de trajet déclarés séparément.",
+        "Gib den Arbeitgeberanteil an deinen Kurgutscheinen für das Jahr an. Lass deinen Eigenanteil und separat erfasste Reisekosten weg."
+      ],
+      "source": 1
+    }
+  ],
+  "sources": [
+    {
+      "name": "Federal Tax Service · Regional and Far North supplements",
+      "url": "https://www.nalog.gov.ru/rn29/news/activities_fts/15907099/"
+    },
+    {
+      "name": "Nornickel 2025 annual report · Health insurance, pensions and treatment vouchers",
+      "url": "https://ar2025.nornickel.ru/sustainable-development/staff/"
+    },
+    {
+      "name": "Labour Code, Article 129 · Monthly base pay",
+      "url": "https://www.consultant.ru/document/cons_doc_LAW_34683/2daf98fda536fce2a991a111c7dded9267900baf/"
+    },
+    {
+      "name": "Federal Tax Service · Business registration and legal forms",
+      "url": "https://www.nalog.gov.ru/rn77/related_activities/registration_ip_yl/"
+    }
+  ]
+}

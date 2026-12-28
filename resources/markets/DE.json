@@ -1,0 +1,133 @@
+{
+  "country": "DE",
+  "currency": "EUR",
+  "period": "month",
+  "pay_hint": [
+    "Enter your regular gross monthly pay before salary sacrifice. Add holiday and Christmas bonuses separately if they are extra.",
+    "Vul je vaste brutomaandloon in vóór eventuele loonruil. Geef vakantie- en kerstgeld apart op als je die boven op je loon krijgt.",
+    "Indiquez votre salaire mensuel brut habituel avant toute conversion de salaire. Ajoutez séparément les primes de vacances et de Noël versées en plus.",
+    "Gib dein reguläres Bruttomonatsgehalt vor der Entgeltumwandlung an. Erfasse zusätzlich gezahltes Urlaubs- und Weihnachtsgeld separat."
+  ],
+  "sole": [
+    "Einzelunternehmen (auch freiberuflich)"
+  ],
+  "company": [
+    "GmbH",
+    "UG (haftungsbeschränkt)",
+    "AG"
+  ],
+  "benefits": [
+    {
+      "key": "holiday_pay",
+      "local": "Urlaubsgeld",
+      "kind": "cash",
+      "labels": [
+        "Holiday bonus",
+        "Vakantietoeslag",
+        "Prime de vacances",
+        "Zusätzliches Urlaubsgeld"
+      ],
+      "help": [
+        "Enter the gross holiday bonus for the year. Exclude your regular pay during leave (Urlaubsentgelt).",
+        "Vul de bruto vakantietoeslag voor het hele jaar in. Laat het doorbetaalde loon tijdens je vakantie (Urlaubsentgelt) weg.",
+        "Indiquez le montant annuel brut de la prime. Excluez le salaire maintenu pendant les congés (Urlaubsentgelt).",
+        "Gib das zusätzliche Urlaubsgeld für das ganze Jahr brutto an. Lass das im Urlaub weitergezahlte Gehalt (Urlaubsentgelt) weg."
+      ],
+      "source": 0
+    },
+    {
+      "key": "year_end",
+      "local": "Weihnachtsgeld und 13. Monatsgehalt",
+      "kind": "cash",
+      "labels": [
+        "Christmas bonus and 13th month’s pay",
+        "Kerstpremie en dertiende maand",
+        "Prime de Noël et treizième mois",
+        "Weihnachtsgeld und 13. Monatsgehalt"
+      ],
+      "help": [
+        "Enter the gross total paid on top of base pay for the year. Count a payment with both names only once.",
+        "Vul het brutojaarbedrag boven op je basisloon in. Tel een betaling met beide namen maar één keer mee.",
+        "Indiquez le total brut versé en plus du salaire de base sur l’année. Si les deux noms désignent le même versement, comptez-le une seule fois.",
+        "Gib den zusätzlichen Jahresbetrag brutto an. Stehen beide Bezeichnungen für dieselbe Zahlung, zähle sie nur einmal."
+      ],
+      "source": 0
+    },
+    {
+      "key": "pension",
+      "local": "Betriebliche Altersversorgung (bAV)",
+      "kind": "funded",
+      "labels": [
+        "Employer pension contribution",
+        "Werkgeversbijdrage aan je bedrijfspensioen",
+        "Cotisation de l’employeur à la retraite d’entreprise",
+        "Arbeitgeberbeitrag zur Betriebsrente"
+      ],
+      "help": [
+        "Enter your employer’s annual contribution to the workplace pension. Exclude your own contributions and any salary you converted.",
+        "Vul de jaarlijkse bijdrage van je werkgever aan je bedrijfspensioen in. Laat je eigen inleg en ingeruild loon weg.",
+        "Indiquez la cotisation annuelle de l’employeur au régime de retraite d’entreprise. Excluez vos cotisations et la part de salaire convertie.",
+        "Gib den jährlichen Arbeitgeberbeitrag zur bAV an. Lass eigene Beiträge und umgewandeltes Gehalt weg."
+      ],
+      "source": 1
+    },
+    {
+      "key": "savings_plan",
+      "local": "Vermögenswirksame Leistungen (VL)",
+      "kind": "funded",
+      "labels": [
+        "Employer savings contribution",
+        "Werkgeversbijdrage aan je spaarplan",
+        "Abondement de l’employeur au plan d’épargne",
+        "Arbeitgeberanteil an den VL"
+      ],
+      "help": [
+        "Enter only your employer’s VL contribution for the year. Exclude amounts deducted from your own pay and any state savings allowance.",
+        "Vul alleen de jaarlijkse VL-bijdrage van je werkgever in. Laat inhoudingen op je eigen loon en de spaarpremie van de overheid weg.",
+        "Indiquez uniquement la contribution annuelle de l’employeur aux VL. Excluez les retenues sur votre salaire et la prime d’épargne de l’État.",
+        "Gib nur den jährlichen Arbeitgeberanteil an den VL an. Lass eigene Sparbeiträge und die Arbeitnehmer-Sparzulage weg."
+      ],
+      "source": 2
+    },
+    {
+      "key": "commute",
+      "local": "Jobticket-Zuschuss",
+      "kind": "expense",
+      "labels": [
+        "Commuting subsidy including Jobticket",
+        "Vergoeding voor woon-werkverkeer inclusief Jobticket",
+        "Aide aux trajets domicile-travail, Jobticket compris",
+        "Fahrtkostenzuschuss einschließlich Jobticket"
+      ],
+      "help": [
+        "Enter your employer’s monthly commuting subsidy. For a Jobticket, exclude your own share and the transport operator’s discount.",
+        "Vul de maandelijkse vergoeding voor woon-werkverkeer van je werkgever in. Laat bij een Jobticket je eigen bijdrage en de korting van de vervoerder weg.",
+        "Indiquez la participation mensuelle de l’employeur à vos trajets. Pour le Jobticket, excluez votre part et la remise du transporteur.",
+        "Gib den monatlichen Arbeitgeberzuschuss zum Arbeitsweg an. Lass beim Jobticket deinen Eigenanteil und den Rabatt des Verkehrsunternehmens weg."
+      ],
+      "source": 3
+    }
+  ],
+  "sources": [
+    {
+      "name": "IHK Regensburg · Holiday bonuses, Christmas bonuses and 13th month’s pay",
+      "url": "https://www.ihk.de/regensburg/fachthemen/recht/arbeitsrecht/verguetung-und-tarife/sonderverguetungen2-712982"
+    },
+    {
+      "name": "Federal Ministry of Labour and Social Affairs · Workplace pensions",
+      "url": "https://www.bmas.de/DE/Soziales/Rente-und-Altersvorsorge/Betriebliche-Altersversorgung/Wie-die-Betriebsrente-geregelt-ist/wie-die-betriebsrente-geregelt-ist-art.html"
+    },
+    {
+      "name": "Verbraucherzentrale · Employee savings and employer contributions",
+      "url": "https://www.verbraucherzentrale.de/wissen/geld-versicherungen/sparen-und-anlegen/vermoegenswirksame-leistungen-verschenken-sie-kein-geld-22719"
+    },
+    {
+      "name": "Deutsche Bahn · Employer subsidy and Jobticket discount",
+      "url": "https://www.bahn.de/faq/deutschlandticket-jobticket"
+    },
+    {
+      "name": "Federal Ministry for Economic Affairs · Business structures",
+      "url": "https://www.existenzgruendungsportal.de/Redaktion/DE/Gruendungswissen/Rechtsformen/Rechtsformen"
+    }
+  ]
+}

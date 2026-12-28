@@ -1,0 +1,132 @@
+{
+  "country": "SM",
+  "currency": "EUR",
+  "period": "month",
+  "pay_hint": [
+    "Enter your regular gross monthly pay. Report your 13th month and TFR separately, even if you receive them in monthly instalments.",
+    "Vul je gewone brutomaandloon in. Geef je dertiende maand en TFR apart op, ook als je ze in maandelijkse termijnen ontvangt.",
+    "Indiquez votre salaire mensuel brut habituel. Déclarez le 13e mois et le TFR séparément, même si vous les percevez chaque mois.",
+    "Gib dein reguläres Bruttomonatsgehalt an. Erfasse das 13. Monatsgehalt und die TFR getrennt, auch bei monatlicher Auszahlung."
+  ],
+  "sole": [
+    "Ditta individuale"
+  ],
+  "company": [
+    "S.r.l.",
+    "S.p.A."
+  ],
+  "benefits": [
+    {
+      "key": "year_end",
+      "local": "Tredicesima mensilità",
+      "kind": "cash",
+      "labels": [
+        "13th-month pay",
+        "Dertiende maand",
+        "13e mois",
+        "13. Monatsgehalt"
+      ],
+      "help": [
+        "Add up the gross instalments and any Christmas balance paid for the year. Exclude amounts already in base pay.",
+        "Tel de brutotermijnen van het jaar en een eventuele slotbetaling met kerst op. Laat bedragen die al in je basisloon zitten weg.",
+        "Additionnez les versements bruts de l’année et le solde éventuel versé à Noël. Excluez les montants déjà inclus dans le salaire de base.",
+        "Addiere die Bruttoraten des Jahres und eine mögliche Restzahlung zu Weihnachten. Lass Beträge weg, die schon im Grundgehalt stecken."
+      ],
+      "source": 0
+    },
+    {
+      "key": "seniority_allowance",
+      "local": "Indennità di anzianità (TFR)",
+      "kind": "cash",
+      "labels": [
+        "Seniority payment (TFR)",
+        "Anciënniteitsvergoeding (TFR)",
+        "Indemnité d’ancienneté (TFR)",
+        "Dienstalterszulage (TFR)"
+      ],
+      "help": [
+        "Enter the gross TFR paid out during the year. Exclude unpaid accruals and regular seniority increases already in base pay.",
+        "Vul de bruto-TFR in die je dat jaar ontving. Laat opgebouwde maar nog niet uitbetaalde bedragen en periodieke loonsverhogingen weg.",
+        "Indiquez le TFR brut versé dans l’année. Excluez les droits non versés et les augmentations d’ancienneté déjà intégrées au salaire.",
+        "Gib die im Jahr ausgezahlte TFR brutto an. Lass offene Ansprüche und Gehaltserhöhungen für deine Dienstjahre weg."
+      ],
+      "source": 0
+    },
+    {
+      "key": "productivity_bonus",
+      "local": "Premio collettivo di produttività",
+      "kind": "cash",
+      "labels": [
+        "Collective productivity bonus",
+        "Collectieve productiviteitspremie",
+        "Prime collective de productivité",
+        "Kollektive Produktivitätsprämie"
+      ],
+      "help": [
+        "Add the fixed and attendance-based parts of the gross bonus paid this year. Leave both out of other bonuses.",
+        "Tel het vaste deel van de uitgekeerde brutojaarpremie en het deel op basis van je aanwezigheid op. Vul ze alleen hier in.",
+        "Additionnez la part fixe et la part liée à la présence de la prime brute versée dans l’année. Excluez-les des autres primes.",
+        "Addiere den festen und den anwesenheitsabhängigen Teil der im Jahr ausgezahlten Bruttoprämie. Erfasse beide nur hier."
+      ],
+      "source": 1
+    },
+    {
+      "key": "cash_handling",
+      "local": "Indennità di maneggio denaro",
+      "kind": "cash",
+      "labels": [
+        "Cash handling allowance",
+        "Kassatoeslag",
+        "Indemnité de caisse",
+        "Mankogeld"
+      ],
+      "help": [
+        "Add up the gross monthly allowances for handling cash over the year. Leave out any amount already in base pay.",
+        "Tel de brutobedragen van je kassatoeslagen over het jaar op. Laat bedragen die al in je basisloon zitten weg.",
+        "Additionnez les indemnités de caisse brutes de l’année. Excluez les montants déjà compris dans le salaire de base.",
+        "Addiere die monatlichen Bruttozulagen für die Kassenführung im Jahr. Lass Beträge weg, die schon im Grundgehalt enthalten sind."
+      ],
+      "source": 2
+    },
+    {
+      "key": "travel_per_diem",
+      "local": "Diaria per trasferta fuori territorio",
+      "kind": "expense",
+      "labels": [
+        "Daily allowance for trips abroad",
+        "Dagvergoeding voor buitenlandse dienstreizen",
+        "Indemnité journalière de mission à l’étranger",
+        "Auslandstagegeld"
+      ],
+      "help": [
+        "Enter the monthly total of daily allowances for work trips with an overnight stay outside San Marino. Exclude mileage and hotel bills.",
+        "Vul het maandtotaal in van je dagvergoedingen voor dienstreizen met overnachting buiten San Marino. Laat kilometervergoedingen en hotelkosten weg.",
+        "Indiquez le total mensuel des indemnités journalières pour les missions avec nuitée hors de Saint-Marin. Excluez les frais kilométriques et d’hôtel.",
+        "Gib die Summe der Tagegelder pro Monat für Dienstreisen mit Übernachtung außerhalb San Marinos an. Lass Kilometergeld und Hotelkosten weg."
+      ],
+      "source": 2
+    }
+  ],
+  "sources": [
+    {
+      "name": "USC · Hospitality agreement 2025–2027, articles 36–37 and annex 4",
+      "url": "https://www.usc.sm/docs/Contatto_CCUL_settore_ALBERGHI_RISTORANTI_BAR_MENSE.pdf"
+    },
+    {
+      "name": "ANIS · Services agreement 2025–2029, articles 20 and 34–37",
+      "url": "https://www.anis.sm/wp-content/uploads/2026/02/CONTRATTO-SERVIZI-2025-2029_03-02-2026.pdf"
+    },
+    {
+      "name": "ANIS · Industry travel and cash handling allowances 2026–2027",
+      "url": "https://www.anis.sm/wp-content/uploads/2026/06/INDUSTRIA__28-01-26_Verbale-rilevazione-scostamento-tra-inflazione-reale-e-programmata_2024-2025.pdf#page=4"
+    },
+    {
+      "name": "San Marino Government · Sole traders",
+      "url": "https://www.gov.sm/pub2/GovSM/Situazioni-di-vita/Lavorare.html"
+    },
+    {
+      "name": "San Marino Government · Company registration",
+      "url": "https://www.gov.sm/pub1/GovSM/La-PA-Risponde/FAQ.html?tema=Fare-impresa"
+    }
+  ]
+}

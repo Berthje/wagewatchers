@@ -1,0 +1,132 @@
+{
+  "country": "GB",
+  "currency": "GBP",
+  "period": "year",
+  "pay_hint": [
+    "Enter your gross annual basic salary before salary sacrifice. Add separately paid allowances below.",
+    "Vul je bruto basisloon per jaar in vóór eventuele loonruil. Vermeld apart betaalde toeslagen hieronder.",
+    "Indiquez votre salaire de base annuel brut avant conversion en avantages. Ajoutez ci-dessous les indemnités versées séparément.",
+    "Gib dein jährliches Bruttogrundgehalt vor der Entgeltumwandlung an. Erfasse separat gezahlte Zulagen weiter unten."
+  ],
+  "sole": [
+    "Sole trader"
+  ],
+  "company": [
+    "Private limited company (Ltd)",
+    "Public limited company (plc)"
+  ],
+  "benefits": [
+    {
+      "key": "pension",
+      "local": "Workplace pension",
+      "kind": "funded",
+      "labels": [
+        "Employer pension top-up",
+        "Extra pensioenbijdrage van je werkgever",
+        "Cotisation retraite supplémentaire de l’employeur",
+        "Zusätzlicher Arbeitgeberbeitrag zur Betriebsrente"
+      ],
+      "help": [
+        "Enter only what your employer paid above the minimum for the year. Exclude your own contributions and salary sacrifice.",
+        "Vul alleen de jaarlijkse bijdrage van je werkgever boven het minimum in. Laat je eigen bijdragen en ingeruild loon weg.",
+        "Indiquez le supplément annuel versé par l’employeur au-delà du minimum. Excluez vos cotisations et la part de salaire convertie.",
+        "Gib nur den jährlichen Arbeitgeberbeitrag über dem Mindestbetrag an. Lass eigene Beiträge und umgewandeltes Gehalt weg."
+      ],
+      "source": 0
+    },
+    {
+      "key": "london_weighting",
+      "local": "London weighting",
+      "kind": "cash",
+      "labels": [
+        "London weighting",
+        "Londentoeslag",
+        "Prime pour le travail à Londres",
+        "Ortszulage für London"
+      ],
+      "help": [
+        "Enter the gross London allowance for the year only if it is paid on top of your basic salary.",
+        "Vul het brutojaarbedrag van de Londentoeslag alleen in als je die boven op je basisloon krijgt.",
+        "Indiquez le montant annuel brut de la prime pour Londres uniquement si elle s’ajoute à votre salaire de base.",
+        "Gib den jährlichen Bruttobetrag der London-Zulage nur an, wenn du sie zusätzlich zum Grundgehalt erhältst."
+      ],
+      "source": 1
+    },
+    {
+      "key": "unsocial_hours",
+      "local": "Unsocial hours payments",
+      "kind": "cash",
+      "labels": [
+        "Unsocial hours pay",
+        "Onregelmatigheidstoeslag",
+        "Majorations pour horaires décalés",
+        "Zuschläge für ungünstige Arbeitszeiten"
+      ],
+      "help": [
+        "Enter gross premiums for evenings, nights, weekends and bank holidays over the year. Exclude basic pay and overtime.",
+        "Tel de bruto toeslagen voor avonden, nachten, weekenden en feestdagen over het jaar op. Laat basisloon en overwerk weg.",
+        "Additionnez les majorations brutes de l’année pour les soirées, nuits, week-ends et jours fériés, hors salaire de base et heures supplémentaires.",
+        "Gib die Bruttozuschläge für Abend-, Nacht-, Wochenend- und Feiertagsarbeit im Jahr an. Lass Grundgehalt und Überstunden weg."
+      ],
+      "source": 2
+    },
+    {
+      "key": "car_allowance",
+      "local": "Car allowance",
+      "kind": "cash",
+      "labels": [
+        "Cash car allowance",
+        "Vaste autovergoeding",
+        "Indemnité automobile forfaitaire",
+        "Kfz-Pauschale"
+      ],
+      "help": [
+        "Enter the gross annual allowance paid on top of salary. Exclude mileage claims and the value of a company car.",
+        "Vul de bruto autovergoeding per jaar boven op je loon in. Laat kilometervergoedingen en de waarde van een bedrijfswagen weg.",
+        "Indiquez le forfait annuel brut versé en plus du salaire. Excluez les indemnités kilométriques et la valeur d’une voiture de société.",
+        "Gib die jährliche Bruttopauschale zusätzlich zum Gehalt an. Lass Kilometergeld und den Wert eines Firmenwagens weg."
+      ],
+      "source": 3
+    },
+    {
+      "key": "season_ticket_loan",
+      "local": "Interest-free season ticket loan",
+      "kind": "context",
+      "labels": [
+        "Interest-free season ticket loan",
+        "Renteloze lening voor een ov-abonnement",
+        "Prêt sans intérêt pour un abonnement de transport",
+        "Zinsloses Darlehen für ein ÖPNV-Abo"
+      ],
+      "help": [
+        "Select this if you use an interest-free employer loan for your commute. Leave the loan amount out of travel reimbursements.",
+        "Vink dit aan als je werkgever je renteloos geld leent voor je ov-abonnement. Tel de lening niet mee als reiskostenvergoeding.",
+        "Cochez cette case si votre employeur vous prête sans intérêt le montant de votre abonnement. Excluez le prêt des remboursements de transport.",
+        "Wähle dies, wenn dein Arbeitgeber dir ein zinsloses Darlehen für dein Abo gewährt. Zähle es nicht zur Fahrtkostenerstattung."
+      ],
+      "source": 1
+    }
+  ],
+  "sources": [
+    {
+      "name": "GOV.UK · Workplace pension contributions and salary sacrifice",
+      "url": "https://www.gov.uk/workplace-pensions/what-you-your-employer-and-the-government-pay"
+    },
+    {
+      "name": "Home Office · London allowance and season ticket loans",
+      "url": "https://careers.homeoffice.gov.uk/working-here/benefits/"
+    },
+    {
+      "name": "North Tees and Hartlepool NHS Foundation Trust · Unsocial hours payments",
+      "url": "https://www.nth.nhs.uk/staff/understanding-your-pay/"
+    },
+    {
+      "name": "GOV.UK · Pay allowances and expenses",
+      "url": "https://www.gov.uk/government/publications/ethnicity-pay-reporting-guidance-for-employers/preparing-your-payroll-data"
+    },
+    {
+      "name": "GOV.UK · Sole traders and limited companies",
+      "url": "https://www.gov.uk/set-up-business"
+    }
+  ]
+}

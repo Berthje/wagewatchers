@@ -1,0 +1,132 @@
+{
+  "country": "ME",
+  "currency": "EUR",
+  "period": "month",
+  "pay_hint": [
+    "Enter your regular gross monthly pay in euros. The posebni dio zarade already covers meals and the monthly share of the holiday allowance (regres).",
+    "Vul je gebruikelijke brutomaandloon in euro in. De maaltijdvergoeding en het maandelijkse deel van het vakantiegeld (regres) zitten al in de posebni dio zarade.",
+    "Indiquez votre salaire mensuel brut habituel en euros. Le « posebni dio zarade » inclut déjà l’indemnité de repas et la part mensuelle de la prime de vacances (regres).",
+    "Gib dein reguläres Bruttomonatsgehalt in Euro an. Der Gehaltsbestandteil „posebni dio zarade“ enthält bereits den Essenszuschuss und den monatlichen Anteil des Urlaubsgelds (regres)."
+  ],
+  "sole": [
+    "Preduzetnik"
+  ],
+  "company": [
+    "Društvo sa ograničenom odgovornošću (DOO)",
+    "Akcionarsko društvo (AD)"
+  ],
+  "benefits": [
+    {
+      "key": "seniority",
+      "local": "Minuli rad",
+      "kind": "cash",
+      "labels": [
+        "Seniority supplement",
+        "Anciënniteitstoeslag",
+        "Prime d’ancienneté",
+        "Dienstalterszulage"
+      ],
+      "help": [
+        "Enter the gross total of seniority supplements for the year only if your regular monthly pay excludes them.",
+        "Vul het bruto jaartotaal van je anciënniteitstoeslagen alleen in als ze nog niet in je gewone maandloon zitten.",
+        "Indiquez le total brut annuel des primes d’ancienneté uniquement si votre salaire mensuel habituel les exclut.",
+        "Gib die Bruttosumme der Dienstalterszulagen für das Jahr nur an, wenn sie im regulären Monatsgehalt fehlen."
+      ],
+      "source": 0
+    },
+    {
+      "key": "split_shift",
+      "local": "Uvećanje za dvokratni rad",
+      "kind": "cash",
+      "labels": [
+        "Split-shift premium",
+        "Toeslag voor gebroken diensten",
+        "Prime de coupure",
+        "Zuschlag für geteilte Dienste"
+      ],
+      "help": [
+        "Enter the extra gross pay for split shifts over the year. Exclude basic pay and premiums already in monthly pay.",
+        "Vul het bruto jaarbedrag aan toeslagen voor gebroken diensten in. Laat het gewone uurloon en toeslagen die al in je maandloon zitten weg.",
+        "Indiquez le total brut annuel des primes pour horaires coupés. Excluez le salaire de base et les primes déjà incluses dans le salaire mensuel.",
+        "Gib die Bruttozuschläge für geteilte Dienste im Jahr an. Lass den Grundlohn und bereits im Monatsgehalt enthaltene Zuschläge weg."
+      ],
+      "source": 1
+    },
+    {
+      "key": "on_call",
+      "local": "Pripravnost",
+      "kind": "cash",
+      "labels": [
+        "Standby allowance",
+        "Vergoeding voor bereikbaarheidsdiensten",
+        "Indemnité d’astreinte",
+        "Vergütung für Rufbereitschaft"
+      ],
+      "help": [
+        "Enter the gross annual amount paid for being on call. Exclude pay for call-outs and amounts already in monthly pay.",
+        "Vul je bruto jaarvergoeding voor bereikbaarheidsdiensten in. Laat het loon voor gewerkte uren en bedragen die al in je maandloon zitten weg.",
+        "Indiquez le total brut annuel des indemnités d’astreinte. Excluez les interventions et les sommes déjà comprises dans le salaire mensuel.",
+        "Gib die jährliche Bruttovergütung für Rufbereitschaft an. Lass tatsächliche Einsätze und bereits im Monatsgehalt enthaltene Beträge weg."
+      ],
+      "source": 0
+    },
+    {
+      "key": "service_award",
+      "local": "Jubilarna nagrada",
+      "kind": "cash",
+      "labels": [
+        "Long-service award",
+        "Jubileumuitkering",
+        "Prime de jubilé",
+        "Jubiläumsprämie"
+      ],
+      "help": [
+        "Enter the gross award paid for a work anniversary this year. Exclude monthly seniority supplements and awards already reported as bonuses.",
+        "Vul de bruto uitkering voor je dienstjubileum dit jaar in. Laat maandelijkse anciënniteitstoeslagen en al opgegeven bonussen weg.",
+        "Indiquez la prime brute versée cette année pour un anniversaire de service. Excluez les primes mensuelles d’ancienneté et les bonus déjà déclarés.",
+        "Gib die diesjährige Bruttoprämie für dein Dienstjubiläum an. Lass monatliche Dienstalterszulagen und bereits erfasste Boni weg."
+      ],
+      "source": 1
+    },
+    {
+      "key": "field_allowance",
+      "local": "Terenski dodatak",
+      "kind": "expense",
+      "labels": [
+        "Field assignment allowance",
+        "Vergoeding voor werk op locatie",
+        "Indemnité de terrain",
+        "Auslöse für auswärtige Einsätze"
+      ],
+      "help": [
+        "Enter the monthly allowance for extra costs of working and staying on site. Exclude business trip per diems and expenses already reported.",
+        "Vul de maandelijkse vergoeding voor extra werk- en verblijfskosten op locatie in. Laat dagvergoedingen voor dienstreizen en al opgegeven kosten weg.",
+        "Indiquez l’indemnité mensuelle pour les frais supplémentaires de travail et de séjour sur le terrain. Excluez les indemnités journalières de mission et les frais déjà déclarés.",
+        "Gib die monatliche Auslöse für Mehrkosten bei auswärtiger Arbeit und Unterkunft an. Lass Tagegelder für Dienstreisen und bereits erfasste Kosten weg."
+      ],
+      "source": 1
+    }
+  ],
+  "sources": [
+    {
+      "name": "Government of Montenegro · Labour Law, Articles 60, 71, 94–98 and 105",
+      "url": "https://wapi.gov.me/download/5708ed78-5d80-492f-89f1-daa147732dc8?version=1.0#page=28"
+    },
+    {
+      "name": "Employment Agency · 2022 General Collective Agreement, Articles 15–22",
+      "url": "https://www.zzzcg.me/wp-content/uploads/2025/08/Opsti-kolektivni-ugovor.pdf#page=5"
+    },
+    {
+      "name": "Government of Montenegro · Collective agreement from January 2027",
+      "url": "https://www.gov.me/en/article/new-general-collective-agreement-signed-higher-wages-stronger-employee-protection-and-greater-legal-certainty"
+    },
+    {
+      "name": "Ministry of Finance · Business forms, Companies Act, Article 2",
+      "url": "https://wapi.gov.me/download/c053a878-3274-45c0-a1f6-c88e5bb0530e?version=1.0#page=1"
+    },
+    {
+      "name": "European Commission · Euro use in Montenegro",
+      "url": "https://economy-finance.ec.europa.eu/euro/use-euro/euro-outside-euro-area_en"
+    }
+  ]
+}

@@ -1,0 +1,131 @@
+{
+  "country": "FI",
+  "currency": "EUR",
+  "period": "month",
+  "pay_hint": [
+    "Enter your regular gross monthly pay (rahapalkka) excluding benefits in kind. Report any holiday bonus (lomaraha) separately.",
+    "Vul je vaste brutomaandloon (rahapalkka) in zonder loon in natura. Geef een eventuele vakantiebonus (lomaraha) apart op.",
+    "Indiquez votre salaire mensuel brut habituel (rahapalkka), hors avantages en nature. Déclarez séparément toute prime de vacances (lomaraha).",
+    "Gib dein reguläres Bruttomonatsgehalt (rahapalkka) ohne Sachbezüge an. Erfasse zusätzliches Urlaubsgeld (lomaraha) separat."
+  ],
+  "sole": [
+    "Yksityinen elinkeinonharjoittaja (toiminimi)"
+  ],
+  "company": [
+    "Osakeyhtiö (Oy)"
+  ],
+  "benefits": [
+    {
+      "key": "holiday_supplement",
+      "local": "Lomaraha",
+      "kind": "cash",
+      "labels": [
+        "Holiday bonus",
+        "Vakantiebonus",
+        "Prime de vacances",
+        "Zusätzliches Urlaubsgeld"
+      ],
+      "help": [
+        "Enter only the extra gross bonus paid during the year. Exclude regular pay during leave (vuosilomapalkka).",
+        "Vul alleen de extra brutobonus in die je dat jaar kreeg. Laat het doorbetaalde loon tijdens je vakantie (vuosilomapalkka) weg.",
+        "Indiquez uniquement la prime brute versée dans l’année. Excluez le salaire maintenu pendant les congés (vuosilomapalkka).",
+        "Gib nur das im Jahr zusätzlich gezahlte Urlaubsgeld brutto an. Lass das im Urlaub weitergezahlte Gehalt (vuosilomapalkka) weg."
+      ],
+      "source": 0
+    },
+    {
+      "key": "lunch",
+      "local": "Ravintoetu",
+      "kind": "funded",
+      "labels": [
+        "Meal subsidy",
+        "Maaltijdbijdrage",
+        "Participation aux repas",
+        "Essenszuschuss"
+      ],
+      "help": [
+        "Enter only your employer’s share of meals or lunch vouchers for the year. Do not add the taxable value on your payslip.",
+        "Vul alleen de jaarbijdrage van je werkgever aan maaltijden of maaltijdcheques in. Tel de fiscale waarde op je loonstrook er niet bij op.",
+        "Indiquez uniquement la part annuelle de l’employeur pour les repas ou titres-restaurant. N’ajoutez pas la valeur imposable figurant sur la fiche de paie.",
+        "Gib nur den jährlichen Arbeitgeberanteil für Mahlzeiten oder Essensgutscheine an. Rechne den steuerlichen Sachbezugswert nicht hinzu."
+      ],
+      "source": 1
+    },
+    {
+      "key": "sports_culture",
+      "local": "Liikunta- ja kulttuurietu",
+      "kind": "funded",
+      "labels": [
+        "Sports and culture allowance",
+        "Bijdrage voor sport en cultuur",
+        "Aide aux activités sportives et culturelles",
+        "Zuschuss für Sport und Kultur"
+      ],
+      "help": [
+        "Add up what your employer paid for your sports and cultural activities this year. Exclude your own share and unused credit.",
+        "Tel op wat je werkgever dit jaar voor je sportieve en culturele activiteiten betaalde. Laat je eigen bijdrage en ongebruikt tegoed weg.",
+        "Additionnez les montants versés par l’employeur sur l’année pour vos activités sportives et culturelles, hors part personnelle et crédit inutilisé.",
+        "Gib an, wie viel dein Arbeitgeber im Jahr für deine Sport- und Kulturangebote gezahlt hat. Lass deinen Eigenanteil und ungenutztes Guthaben weg."
+      ],
+      "source": 2
+    },
+    {
+      "key": "phone",
+      "local": "Puhelinetu",
+      "kind": "context",
+      "labels": [
+        "Private use of a work phone plan",
+        "Privégebruik van een zakelijk telefoonabonnement",
+        "Usage privé du forfait téléphonique professionnel",
+        "Privatgespräche über den Firmenvertrag"
+      ],
+      "help": [
+        "Select this if your employer covers private calls on the company plan. A work handset alone does not count.",
+        "Vink dit aan als je werkgever privégesprekken via het zakelijke abonnement betaalt. Alleen een toestel van de zaak telt niet mee.",
+        "Cochez cette case si l’employeur prend en charge vos appels privés sur le forfait professionnel. Le prêt du téléphone seul ne suffit pas.",
+        "Wähle dies, wenn dein Arbeitgeber private Gespräche über den Firmenvertrag bezahlt. Das Diensthandy allein zählt nicht."
+      ],
+      "source": 1
+    },
+    {
+      "key": "occupational_health",
+      "local": "Työterveyshuollon sairaanhoito",
+      "kind": "context",
+      "labels": [
+        "Medical treatment through occupational health",
+        "Medische behandeling via de bedrijfsarts",
+        "Soins médicaux via la médecine du travail",
+        "Ärztliche Behandlung über den Betriebsarzt"
+      ],
+      "help": [
+        "Select this if your occupational health service covers treatment for illness in addition to preventive care.",
+        "Vink dit aan als je via de bedrijfsarts naast preventieve zorg ook behandeling bij ziekte krijgt.",
+        "Cochez cette case si la médecine du travail propose des soins en cas de maladie en plus des consultations de prévention.",
+        "Wähle dies, wenn der betriebsärztliche Dienst neben der Vorsorge auch die Behandlung bei Krankheit anbietet."
+      ],
+      "source": 3
+    }
+  ],
+  "sources": [
+    {
+      "name": "Suomi.fi · Annual holiday pay and bonus",
+      "url": "https://www.suomi.fi/citizen/work-unemployment-and-finances/rules-of-working-life/guide/working-time-annual-holidays-and-time-off/annual-holiday-pay-and-holiday-bonus"
+    },
+    {
+      "name": "Finnish Tax Administration · Meal and phone benefits",
+      "url": "https://www.vero.fi/en/individuals/tax-cards-and-tax-returns/income/earned-income/fringe-benefits-from-employment/"
+    },
+    {
+      "name": "Finnish Tax Administration · Sports and culture benefits, section 3.6",
+      "url": "https://www.vero.fi/syventavat-vero-ohjeet/ohje-hakusivu/62486/henkilokuntaedut-verotuksessa9/"
+    },
+    {
+      "name": "Kela · Occupational health care",
+      "url": "https://www.kela.fi/occupational-health-care"
+    },
+    {
+      "name": "Suomi.fi · Business forms",
+      "url": "https://www.suomi.fi/yritykselle/yrityksen-perustaminen/yritysmuodot/opas/yritysmuodon-valinta/yritysmuodot-vertailussa"
+    }
+  ]
+}

@@ -1,0 +1,109 @@
+{
+  "country": "CY",
+  "currency": "EUR",
+  "period": "month",
+  "pay_hint": [
+    "Enter your regular gross monthly pay, including any cost-of-living adjustment. Add 13th and 14th months separately only if paid on top.",
+    "Vul je gewone brutomaandloon in, inclusief eventuele indexering. Geef een dertiende en veertiende maand alleen apart op als je die extra krijgt.",
+    "Indiquez votre salaire mensuel brut habituel, indexation comprise. Ajoutez séparément les 13e et 14e mois si vous les percevez en plus.",
+    "Gib dein reguläres Bruttomonatsgehalt mit etwaigem Teuerungsausgleich an. Trage ein zusätzliches 13. oder 14. Gehalt separat ein."
+  ],
+  "sole": [
+    "Αυτοεργοδοτούμενος"
+  ],
+  "company": [
+    "Εταιρεία περιορισμένης ευθύνης (Λτδ / Ltd)"
+  ],
+  "benefits": [
+    {
+      "key": "year_end",
+      "local": "13ος μισθός",
+      "kind": "cash",
+      "labels": [
+        "13th-month pay",
+        "Dertiende maand",
+        "13e mois",
+        "13. Monatsgehalt"
+      ],
+      "help": [
+        "Enter the gross 13th-month payment for the year, even if prorated. Leave it out of bonuses.",
+        "Vul het brutobedrag van de dertiende maand voor dit jaar in, ook als je maar een deel kreeg. Tel het niet mee bij bonussen.",
+        "Indiquez le montant brut du 13e mois versé dans l’année, même au prorata. Excluez-le des primes.",
+        "Gib das im Jahr gezahlte 13. Gehalt brutto an, auch bei anteiliger Zahlung. Lass es bei den Boni weg."
+      ],
+      "source": 0
+    },
+    {
+      "key": "fourteenth_month",
+      "local": "14ος μισθός",
+      "kind": "cash",
+      "labels": [
+        "14th-month pay",
+        "Veertiende maand",
+        "14e mois",
+        "14. Monatsgehalt"
+      ],
+      "help": [
+        "Enter the gross 14th-month payment for the year. Exclude any instalment of your 13th month.",
+        "Vul het brutobedrag van de veertiende maand voor het jaar in. Laat deelbetalingen van de dertiende maand weg.",
+        "Indiquez le montant brut du 14e mois versé dans l’année. Excluez tout versement échelonné du 13e mois.",
+        "Gib das im Jahr gezahlte 14. Gehalt brutto an. Lass Teilzahlungen des 13. Gehalts weg."
+      ],
+      "source": 0
+    },
+    {
+      "key": "pension",
+      "local": "Ταμείο Προνοίας",
+      "kind": "funded",
+      "labels": [
+        "Employer provident fund contribution",
+        "Werkgeversbijdrage aan het voorzorgsfonds",
+        "Cotisation patronale au fonds de prévoyance",
+        "Arbeitgeberbeitrag zum Vorsorgefonds"
+      ],
+      "help": [
+        "Enter your employer’s contributions to the fund for the year. Exclude your own contributions and social insurance.",
+        "Vul de jaarbijdrage van je werkgever aan het fonds in. Laat je eigen inleg en de premies voor sociale verzekeringen weg.",
+        "Indiquez les cotisations annuelles de l’employeur au fonds. Excluez votre part et les cotisations de sécurité sociale.",
+        "Gib den Jahresbeitrag deines Arbeitgebers zum Fonds an. Lass deinen Eigenanteil und die Sozialversicherungsbeiträge weg."
+      ],
+      "source": 1
+    },
+    {
+      "key": "cost_of_living",
+      "local": "Αυτόματη Τιμαριθμική Αναπροσαρμογή (ΑΤΑ)",
+      "kind": "context",
+      "labels": [
+        "Cost-of-living adjustment",
+        "Automatische loonindexering",
+        "Indexation automatique du salaire",
+        "Automatischer Teuerungsausgleich"
+      ],
+      "help": [
+        "Select this if your pay is indexed under ΑΤΑ. Count the adjustment once in your regular gross pay.",
+        "Vink dit aan als je loon via ΑΤΑ wordt geïndexeerd. Tel de aanpassing één keer mee in je gewone brutoloon.",
+        "Cochez cette case si votre salaire est indexé selon le mécanisme ΑΤΑ. Comptez l’ajustement une seule fois dans votre salaire brut habituel.",
+        "Wähle dies aus, wenn dein Gehalt nach ΑΤΑ angepasst wird. Berücksichtige die Anpassung einmal im regulären Bruttogehalt."
+      ],
+      "source": 2
+    }
+  ],
+  "sources": [
+    {
+      "name": "Department of Labour Relations · Prorated 13th and 14th salaries",
+      "url": "https://www.mlsi.gov.cy/mlsi/dlr/dlr.nsf/0/432e5991f3560a65c22586870039fd21?Click=&OpenDocument="
+    },
+    {
+      "name": "Department of Labour Relations · Payslip items and provident fund contributions",
+      "url": "https://www.mlsi.gov.cy/mlsi/dlr/dlr.nsf/916ED27BECDF1478C22586B6002897CC/%24file/The%20Protection%20of%20Wages%20Laws%20of%202007-2022.pdf#page=23"
+    },
+    {
+      "name": "Ministry of Finance · Cost-of-living adjustment, circular 1780",
+      "url": "https://www.gov.cy/media/sites/11/2025/01/08012026-%CE%95%CE%93%CE%9A%CE%A5%CE%9A%CE%9B%CE%99%CE%9F%CE%A3-%CE%91%CE%A1.-1780-%CE%A4%CE%99%CE%9C%CE%91%CE%A1%CE%99%CE%98%CE%9C%CE%99%CE%9A%CE%9F-%CE%95%CE%A0%CE%99%CE%94%CE%9F%CE%9C%CE%91-IAN2025-IOYN2027.pdf#page=2"
+    },
+    {
+      "name": "Business in Cyprus · Self-employment and company registration",
+      "url": "https://www.businessincyprus.gov.cy/el/doing-business-in-cyprus/start-your-business/"
+    }
+  ]
+}

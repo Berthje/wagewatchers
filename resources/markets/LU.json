@@ -1,0 +1,133 @@
+{
+  "country": "LU",
+  "currency": "EUR",
+  "period": "month",
+  "pay_hint": [
+    "Use the gross monthly base pay on your payslip for that month. Count any index adjustment only once.",
+    "Neem het bruto basisloon van je loonstrook voor die maand over. Tel een indexering maar één keer mee.",
+    "Reprenez le salaire de base brut de la fiche de paie du mois concerné. N’appliquez pas l’indexation une deuxième fois.",
+    "Übernimm das Bruttogrundgehalt von der Abrechnung für den jeweiligen Monat. Zähle die Indexanpassung nur einmal."
+  ],
+  "sole": [
+    "Entreprise individuelle"
+  ],
+  "company": [
+    "SARL",
+    "SARL-S",
+    "SA"
+  ],
+  "benefits": [
+    {
+      "key": "year_end",
+      "local": "13e mois",
+      "kind": "cash",
+      "labels": [
+        "13th month’s pay",
+        "Dertiende maand",
+        "13e mois",
+        "13. Monatsgehalt"
+      ],
+      "help": [
+        "Enter the gross 13th month paid for the year. Leave out any amount already included in base pay or bonuses.",
+        "Vul de bruto dertiende maand voor het jaar in. Laat bedragen weg die al in je basisloon of bonussen zitten.",
+        "Indiquez le montant brut du 13e mois versé pour l’année. Excluez toute part déjà comptée dans le salaire de base ou les primes.",
+        "Gib den Bruttobetrag des 13. Monatsgehalts für das Jahr an. Lass Beträge weg, die du schon als Grundgehalt oder Bonus erfasst hast."
+      ],
+      "source": 0
+    },
+    {
+      "key": "lunch",
+      "local": "Chèques-repas",
+      "kind": "funded",
+      "labels": [
+        "Meal vouchers",
+        "Maaltijdcheques",
+        "Chèques-repas",
+        "Essensgutscheine"
+      ],
+      "help": [
+        "Add up the meal voucher credits you received during the year and subtract your own contributions.",
+        "Tel de waarde van alle maaltijdcheques die je dat jaar kreeg bij elkaar op en trek je eigen bijdragen af.",
+        "Additionnez la valeur des chèques-repas reçus dans l’année et déduisez votre participation.",
+        "Addiere den Wert aller im Jahr erhaltenen Essensgutscheine und ziehe deinen Eigenanteil ab."
+      ],
+      "source": 1
+    },
+    {
+      "key": "profit_share",
+      "local": "Prime participative",
+      "kind": "cash",
+      "labels": [
+        "Profit-sharing bonus",
+        "Winstpremie",
+        "Prime participative",
+        "Gewinnbeteiligung"
+      ],
+      "help": [
+        "Enter the full gross profit share paid during the year, including any tax-exempt portion. Count it only here.",
+        "Vul de volledige bruto winstpremie van het jaar in, inclusief het eventuele belastingvrije deel. Tel deze premie alleen hier mee.",
+        "Indiquez le montant brut total de la prime participative versée dans l’année, part exonérée comprise. Comptez-la uniquement ici.",
+        "Gib deine Gewinnbeteiligung für das Jahr nur hier an. Nimm den vollen Bruttobetrag einschließlich des steuerfreien Anteils."
+      ],
+      "source": 2
+    },
+    {
+      "key": "rent_allowance",
+      "local": "Prime locative",
+      "kind": "cash",
+      "labels": [
+        "Employer rent allowance",
+        "Huurvergoeding van de werkgever",
+        "Prime locative",
+        "Mietzuschuss vom Arbeitgeber"
+      ],
+      "help": [
+        "Add up the gross monthly rent allowances your employer paid during the year. Exclude public housing subsidies.",
+        "Tel alle bruto huurvergoedingen van je werkgever voor dat jaar op. Laat huursteun van de overheid weg.",
+        "Additionnez les primes locatives brutes versées par votre employeur dans l’année. Excluez les aides publiques au logement.",
+        "Addiere die monatlichen Mietzuschüsse deines Arbeitgebers für das Jahr vor Abzügen. Lass staatliche Wohnbeihilfen weg."
+      ],
+      "source": 3
+    },
+    {
+      "key": "young_employee_bonus",
+      "local": "Prime jeune salarié",
+      "kind": "cash",
+      "labels": [
+        "Young employee bonus",
+        "Premie voor jonge werknemers",
+        "Prime jeune salarié",
+        "Prämie für junge Beschäftigte"
+      ],
+      "help": [
+        "Enter the gross annual bonus for young employees on your first permanent contract. Leave it out of other bonuses.",
+        "Vul de jaarlijkse brutopremie voor jonge werknemers bij je eerste vaste contract in. Tel die niet mee bij andere bonussen.",
+        "Indiquez le montant brut annuel de la prime jeune salarié liée à votre premier CDI. Excluez-la des autres primes.",
+        "Gib die jährliche Bruttoprämie für junge Beschäftigte aus deinem ersten unbefristeten Vertrag an. Lass sie bei anderen Boni weg."
+      ],
+      "source": 4
+    }
+  ],
+  "sources": [
+    {
+      "name": "STATEC · Monthly pay and 13th month",
+      "url": "https://statistiques.public.lu/fr/actualites/2024/stn08-gpg.html"
+    },
+    {
+      "name": "Luxembourg Government · Meal vouchers and employee contributions",
+      "url": "https://gouvernement.lu/dam-assets/documents/actualites/2023/06-juin/09-backes-cheques-repas/chequesrepas-factsheet.pdf"
+    },
+    {
+      "name": "ACD · Profit-sharing bonus under Article 115",
+      "url": "https://impotsdirects.public.lu/dam-assets/fr/legislation/LIR/texte-coordonn-en-vigueur-au-1er-janvier-2026-ver-08052026.pdf#page=176"
+    },
+    {
+      "name": "ACD · Employer rent allowance",
+      "url": "https://impotsdirects.public.lu/fr/az/p/prime-locative.html"
+    },
+    {
+      "name": "ACD · Young employee bonus",
+      "url": "https://impotsdirects.public.lu/fr/az/p/prime-jeune-salarie.html"
+    }
+  ]
+}

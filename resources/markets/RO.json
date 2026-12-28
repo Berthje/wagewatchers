@@ -1,0 +1,133 @@
+{
+  "country": "RO",
+  "currency": "RON",
+  "period": "month",
+  "pay_hint": [
+    "Enter the gross monthly base pay in your employment contract (salariul de bază lunar brut). Report vouchers separately and exclude PFA or SRL invoices.",
+    "Vul het bruto basisloon per maand uit je arbeidsovereenkomst in (salariul de bază lunar brut). Geef cheques apart op en laat PFA- en SRL-facturen weg.",
+    "Indiquez le salaire mensuel brut de base du contrat (salariul de bază lunar brut). Déclarez les chèques et titres à part et excluez les factures PFA ou SRL.",
+    "Gib das monatliche Bruttogrundgehalt aus deinem Arbeitsvertrag an (salariul de bază lunar brut). Erfasse Gutscheine separat und lass PFA- und SRL-Rechnungen weg."
+  ],
+  "sole": [
+    "Persoană fizică autorizată (PFA)",
+    "Întreprindere individuală (II)"
+  ],
+  "company": [
+    "Societate cu răspundere limitată (SRL)",
+    "Societate pe acțiuni (SA)"
+  ],
+  "benefits": [
+    {
+      "key": "lunch",
+      "local": "Tichete de masă",
+      "kind": "funded",
+      "labels": [
+        "Meal vouchers",
+        "Maaltijdcheques",
+        "Titres-restaurant",
+        "Essensgutscheine"
+      ],
+      "help": [
+        "Add up your employer’s credits to your meal card for the year. Deduct any credits reversed for days off.",
+        "Tel alle stortingen van je werkgever op je maaltijdkaart over het hele jaar op. Trek terugboekingen voor vrije dagen af.",
+        "Additionnez les versements annuels de votre employeur sur votre carte repas. Déduisez les montants annulés pour les jours non travaillés.",
+        "Addiere alle Gutschriften deines Arbeitgebers auf deiner Essenskarte für das Jahr. Ziehe Rückbuchungen für freie Tage ab."
+      ],
+      "source": 0
+    },
+    {
+      "key": "holiday_vouchers",
+      "local": "Vouchere de vacanță",
+      "kind": "funded",
+      "labels": [
+        "Holiday vouchers",
+        "Vakantiecheques",
+        "Chèques-vacances",
+        "Urlaubsgutscheine"
+      ],
+      "help": [
+        "Enter the value of holiday vouchers your employer provided for the year. Exclude any extra amount you paid for the trip.",
+        "Vul de jaarwaarde in van de vakantiecheques die je werkgever heeft verstrekt. Laat wat je zelf voor de reis hebt bijbetaald weg.",
+        "Indiquez la valeur des chèques-vacances fournis par votre employeur sur l’année. Excluez le complément payé pour votre voyage.",
+        "Gib den Jahreswert der Urlaubsgutscheine deines Arbeitgebers an. Lass eigene Zuzahlungen zur Reise weg."
+      ],
+      "source": 1
+    },
+    {
+      "key": "cultural_vouchers",
+      "local": "Tichete culturale",
+      "kind": "funded",
+      "labels": [
+        "Culture vouchers",
+        "Cultuurcheques",
+        "Chèques culture",
+        "Kulturgutscheine"
+      ],
+      "help": [
+        "Add up monthly and one-off culture vouchers from your employer for the year. Exclude your own spending on books or tickets.",
+        "Tel de maandelijkse en eenmalige cultuurcheques van je werkgever over het hele jaar op. Laat eigen uitgaven aan boeken of tickets weg.",
+        "Additionnez les chèques culture mensuels et ponctuels reçus de votre employeur sur l’année. Excluez vos dépenses personnelles en livres ou billets.",
+        "Addiere die monatlichen und einmaligen Kulturgutscheine deines Arbeitgebers für das Jahr. Lass eigene Ausgaben für Bücher oder Tickets weg."
+      ],
+      "source": 2
+    },
+    {
+      "key": "medical_package",
+      "local": "Abonament medical",
+      "kind": "funded",
+      "labels": [
+        "Private healthcare subscription",
+        "Abonnement op particuliere zorg",
+        "Abonnement aux soins privés",
+        "Abo für private Gesundheitsleistungen"
+      ],
+      "help": [
+        "Enter your employer’s annual share of the clinic subscription. Exclude your payments and any premiums reported under insurance.",
+        "Vul de jaarlijkse werkgeversbijdrage voor je kliniekabonnement in. Laat je eigen bijdrage en al bij verzekeringen opgegeven premies weg.",
+        "Indiquez la part annuelle de l’employeur pour l’abonnement à la clinique. Excluez votre part et les primes déjà déclarées au titre de l’assurance.",
+        "Gib den jährlichen Arbeitgeberanteil für dein Gesundheitsabo an. Lass deinen Eigenanteil und bereits erfasste Versicherungsbeiträge weg."
+      ],
+      "source": 3
+    },
+    {
+      "key": "sports_card",
+      "local": "Abonament sportiv",
+      "kind": "funded",
+      "labels": [
+        "Sports membership",
+        "Sportabonnement",
+        "Abonnement sportif",
+        "Sportabo"
+      ],
+      "help": [
+        "Enter your employer’s annual share of the sports membership. Exclude any part of a combined plan already counted under healthcare.",
+        "Vul de jaarlijkse werkgeversbijdrage voor je sportabonnement in. Laat het deel van een combinatiepakket weg dat je al bij zorg hebt opgegeven.",
+        "Indiquez la part annuelle de l’employeur pour votre abonnement sportif. Déduisez toute part d’un forfait commun déjà déclarée au titre des soins.",
+        "Gib den jährlichen Arbeitgeberanteil für dein Sportabo an. Ziehe bei einem Kombiangebot den bereits beim Gesundheitsabo erfassten Anteil ab."
+      ],
+      "source": 3
+    }
+  ],
+  "sources": [
+    {
+      "name": "Romanian Ministry of Finance · Meal vouchers, Order 1254/2026",
+      "url": "https://static.anaf.ro/static/10/Anaf/legislatie/OMF_1254_2026.pdf"
+    },
+    {
+      "name": "Romanian Parliament · Holiday vouchers in 2026, Law 141/2025",
+      "url": "https://static.anaf.ro/static/10/Anaf/legislatie/L_141_2025.pdf#page=27"
+    },
+    {
+      "name": "Romanian Parliament · Meal and culture vouchers, Law 165/2018",
+      "url": "https://static.anaf.ro/static/10/Anaf/legislatie/L_165_2018.pdf#page=8"
+    },
+    {
+      "name": "ANAF · Healthcare and sports subscriptions, Fiscal Code article 76",
+      "url": "https://static.anaf.ro/static/10/Anaf/legislatie/Cod_fiscal_norme_2023.htm"
+    },
+    {
+      "name": "Romanian Labour Inspectorate · Monthly base pay in the model employment contract",
+      "url": "https://www.inspectiamuncii.ro/documents/849742/1654148/Model%2Bcadru%2BCIM.pdf/41ff5b90-2468-4a35-a7a5-8d271216abb0#page=2"
+    }
+  ]
+}

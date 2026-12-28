@@ -1,0 +1,113 @@
+{
+  "country": "SE",
+  "currency": "SEK",
+  "period": "month",
+  "pay_hint": [
+    "Enter your regular gross monthly pay (månadslön) before any salary exchange (löneväxling). Report the holiday supplement separately.",
+    "Vul je vaste brutomaandloon (månadslön) in vóór eventuele loonruil (löneväxling). Geef de vakantietoeslag apart op.",
+    "Indiquez votre salaire mensuel brut habituel (månadslön) avant toute conversion de salaire (löneväxling). Déclarez la prime de vacances séparément.",
+    "Gib dein reguläres Bruttomonatsgehalt (månadslön) vor einer Entgeltumwandlung (löneväxling) an. Erfasse das Urlaubsgeld separat."
+  ],
+  "sole": [
+    "Enskild näringsverksamhet (enskild firma)"
+  ],
+  "company": [
+    "Aktiebolag (AB)"
+  ],
+  "benefits": [
+    {
+      "key": "holiday_pay",
+      "local": "Semestertillägg",
+      "kind": "cash",
+      "labels": [
+        "Holiday supplement",
+        "Vakantietoeslag",
+        "Prime de vacances",
+        "Zusätzliches Urlaubsgeld"
+      ],
+      "help": [
+        "Add up the gross supplements for paid holiday days over the year. Exclude your regular pay during leave.",
+        "Tel de brutotoeslagen voor alle betaalde vakantiedagen van het jaar op. Laat het doorbetaalde loon buiten beschouwing.",
+        "Additionnez les primes brutes versées pour les jours de congés payés de l’année. Excluez le salaire maintenu pendant les congés.",
+        "Addiere die Bruttozuschläge für alle bezahlten Urlaubstage des Jahres. Lass das im Urlaub weitergezahlte Gehalt weg."
+      ],
+      "source": 0
+    },
+    {
+      "key": "shift_premium",
+      "local": "OB-tillägg",
+      "kind": "cash",
+      "labels": [
+        "Unsocial hours premium",
+        "Onregelmatigheidstoeslag",
+        "Prime pour horaires décalés",
+        "Zuschläge für ungünstige Arbeitszeiten"
+      ],
+      "help": [
+        "Enter the year’s gross premiums for scheduled evenings, nights, weekends and public holidays. Exclude base pay and overtime pay.",
+        "Tel de brutotoeslagen voor ingeroosterde avonden, nachten, weekenden en feestdagen over het jaar op. Laat basisloon en overwerkvergoeding weg.",
+        "Additionnez les primes brutes de soir, de nuit, de week-end et de jours fériés sur l’année. Excluez le salaire de base et les heures supplémentaires.",
+        "Gib die Bruttozuschläge für planmäßige Abend-, Nacht-, Wochenend- und Feiertagsarbeit im Jahr an. Lass Grundlohn und Überstundenvergütung weg."
+      ],
+      "source": 1
+    },
+    {
+      "key": "pension",
+      "local": "Tjänstepension",
+      "kind": "funded",
+      "labels": [
+        "Employer pension contribution",
+        "Werkgeversbijdrage aan je bedrijfspensioen",
+        "Cotisation de l’employeur à la retraite d’entreprise",
+        "Arbeitgeberbeitrag zur Betriebsrente"
+      ],
+      "help": [
+        "Enter your employer’s contributions to your occupational pension for the year. Exclude public pension contributions and salary you exchanged.",
+        "Vul de jaarbijdrage van je werkgever aan je bedrijfspensioen in. Laat premies voor het staatspensioen en ingeruild loon weg.",
+        "Indiquez la cotisation annuelle de l’employeur à la retraite d’entreprise. Excluez les cotisations au régime public et la part de salaire convertie.",
+        "Gib den jährlichen Arbeitgeberbeitrag zur Betriebsrente an. Lass Beiträge zur gesetzlichen Rente und umgewandeltes Gehalt weg."
+      ],
+      "source": 2
+    },
+    {
+      "key": "wellness",
+      "local": "Friskvårdsbidrag",
+      "kind": "funded",
+      "labels": [
+        "Fitness and wellness allowance",
+        "Vergoeding voor sport en welzijn",
+        "Aide aux activités sportives et de bien-être",
+        "Zuschuss für Sport und Gesundheit"
+      ],
+      "help": [
+        "Enter what your employer reimbursed for fitness and wellness activities over the year. Exclude your own share and any unused allowance.",
+        "Vul in hoeveel je werkgever in dat jaar voor sport en welzijn heeft vergoed. Laat je eigen bijdrage en ongebruikt budget weg.",
+        "Indiquez le montant remboursé par votre employeur sur l’année pour le sport et le bien-être. Excluez votre part et le budget inutilisé.",
+        "Gib an, wie viel dein Arbeitgeber dir im Jahr für Sport und Gesundheit erstattet hat. Lass deinen Eigenanteil und ungenutztes Budget weg."
+      ],
+      "source": 3
+    }
+  ],
+  "sources": [
+    {
+      "name": "Swedish Parliament · Annual Leave Act, section 16a",
+      "url": "https://www.riksdagen.se/sv/dokument-och-lagar/dokument/svensk-forfattningssamling/semesterlag-1977480_sfs-1977-480/"
+    },
+    {
+      "name": "Unionen · Extra pay for unsocial hours",
+      "url": "https://www.unionen.se/rad-och-stod/arbete-pa-obekvam-arbetstid-och-ob-ersattning"
+    },
+    {
+      "name": "Swedish Pensions Agency · Occupational pensions and salary exchange",
+      "url": "https://www.pensionsmyndigheten.se/forsta-din-pension/om-pensionssystemet/pensionsordlista"
+    },
+    {
+      "name": "Swedish Tax Agency · Fitness and wellness allowance",
+      "url": "https://www.skatteverket.se/privat/skatter/arbeteinkomst/formaner/personalvardmotionochfriskvardmedexempel.4.7459477810df5bccdd4800014540.html"
+    },
+    {
+      "name": "Swedish Tax Agency · Business structures",
+      "url": "https://www.skatteverket.se/foretag/drivaforetag/foretagsformer.4.3016b5d91791bf546791c37.html"
+    }
+  ]
+}

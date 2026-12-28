@@ -1,0 +1,133 @@
+{
+  "country": "AT",
+  "currency": "EUR",
+  "period": "month",
+  "pay_hint": [
+    "Enter your regular gross monthly pay. Add holiday and Christmas bonuses (13th and 14th months) only if your base pay excludes them.",
+    "Vul je gewone brutomaandloon in. Voeg vakantiegeld en kerstpremie (13e en 14e maand) alleen toe als ze nog niet in je basisloon zitten.",
+    "Indiquez votre salaire mensuel brut habituel. Ajoutez les primes de vacances et de Noël (13e et 14e mois) uniquement si le montant saisi les exclut.",
+    "Gib dein laufendes Bruttomonatsgehalt an. Ergänze Urlaubs- und Weihnachtsgeld (13. und 14. Gehalt) nur, wenn sie darin noch nicht enthalten sind."
+  ],
+  "sole": [
+    "Einzelunternehmen"
+  ],
+  "company": [
+    "GmbH",
+    "FlexKapG (FlexCo)",
+    "AG"
+  ],
+  "benefits": [
+    {
+      "key": "holiday_pay",
+      "local": "Urlaubszuschuss",
+      "kind": "cash",
+      "labels": [
+        "Holiday bonus",
+        "Vakantiegeld",
+        "Prime de vacances",
+        "Urlaubsgeld"
+      ],
+      "help": [
+        "Enter the gross holiday bonus paid for the year. Exclude regular pay during leave (Urlaubsentgelt).",
+        "Vul het bruto vakantiegeld voor het hele jaar in. Laat het doorbetaalde loon tijdens je vakantie (Urlaubsentgelt) weg.",
+        "Indiquez le montant annuel brut de la prime. Excluez le salaire maintenu pendant les congés (Urlaubsentgelt).",
+        "Gib den jährlichen Urlaubszuschuss brutto an. Lass das im Urlaub weitergezahlte Gehalt (Urlaubsentgelt) weg."
+      ],
+      "source": 0
+    },
+    {
+      "key": "year_end",
+      "local": "Weihnachtsremuneration",
+      "kind": "cash",
+      "labels": [
+        "Christmas bonus",
+        "Kerstpremie",
+        "Prime de Noël",
+        "Weihnachtsgeld"
+      ],
+      "help": [
+        "Enter the year’s gross Christmas bonus from your payslip. If you worked part of the year, report only what you received.",
+        "Vul de bruto kerstpremie voor het jaar in volgens je loonstrook. Werkte je maar een deel van het jaar, tel dan alleen de uitbetaalde premie mee.",
+        "Indiquez le montant annuel brut de la prime de Noël sur votre fiche de paie. Si la prime est calculée au prorata, retenez le montant versé.",
+        "Gib das Weihnachtsgeld für das Jahr laut Gehaltsabrechnung brutto an. Bei aliquoter Auszahlung zählt nur der ausbezahlte Anteil."
+      ],
+      "source": 0
+    },
+    {
+      "key": "profit_share",
+      "local": "Mitarbeiter-Gewinnbeteiligung",
+      "kind": "cash",
+      "labels": [
+        "Cash profit sharing",
+        "Winstdeling in geld",
+        "Participation aux bénéfices en numéraire",
+        "Gewinnbeteiligung in Geld"
+      ],
+      "help": [
+        "Enter your gross cash share of company profits for the year. Exclude shares and any amount already entered as a bonus.",
+        "Vul je bruto winstdeling in geld voor het jaar in. Laat aandelen en bedragen die je al als bonus hebt opgegeven weg.",
+        "Indiquez le montant brut annuel versé au titre de la participation aux bénéfices. Excluez les actions et les sommes déjà saisies comme primes.",
+        "Gib deine für das Jahr ausbezahlte Gewinnbeteiligung brutto an. Lass Unternehmensanteile und bereits als Bonus erfasste Beträge weg."
+      ],
+      "source": 1
+    },
+    {
+      "key": "commute",
+      "local": "Öffi-Ticket / KlimaTicket",
+      "kind": "expense",
+      "labels": [
+        "Commuting subsidy including KlimaTicket",
+        "Vergoeding voor woon-werkverkeer inclusief KlimaTicket",
+        "Aide aux trajets domicile-travail, KlimaTicket compris",
+        "Fahrtkostenzuschuss inklusive KlimaTicket"
+      ],
+      "help": [
+        "Enter your employer’s monthly contribution. Divide their share of an annual pass by 12. Exclude the Pendlerpauschale tax deduction.",
+        "Vul de maandelijkse werkgeversbijdrage in. Deel de bijdrage voor een jaarabonnement door 12. Laat de fiscale aftrek (Pendlerpauschale) weg.",
+        "Indiquez la part mensuelle de l’employeur. Divisez sa part d’un abonnement annuel par 12. Excluez la déduction fiscale (Pendlerpauschale).",
+        "Gib den monatlichen Arbeitgeberzuschuss an. Teile bei einer Jahreskarte den Arbeitgeberanteil durch 12. Lass das Pendlerpauschale weg."
+      ],
+      "source": 2
+    },
+    {
+      "key": "home_office",
+      "local": "Telearbeitspauschale",
+      "kind": "expense",
+      "labels": [
+        "Remote work allowance",
+        "Vergoeding voor werken op afstand",
+        "Indemnité de télétravail",
+        "Pauschale für Telearbeit"
+      ],
+      "help": [
+        "Enter the allowance your employer paid for remote work days in the month. Exclude any additional amount claimed on your tax return.",
+        "Vul de vergoeding van je werkgever in voor de dagen dat je die maand op afstand werkte. Laat extra belastingaftrek weg.",
+        "Indiquez l’indemnité versée par votre employeur pour les jours de télétravail du mois. Excluez les frais déduits dans votre déclaration fiscale.",
+        "Gib an, wie viel dein Arbeitgeber dir im Monat für Telearbeit zahlt. Lass Beträge weg, die du nur steuerlich geltend machst."
+      ],
+      "source": 3
+    }
+  ],
+  "sources": [
+    {
+      "name": "Vorarlberg Chamber of Labour · Holiday and Christmas payments",
+      "url": "https://vbg.arbeiterkammer.at/beratung/arbeitundrecht/Arbeitsvertraege/Weihnachts-_und_Urlaubsgeld.html"
+    },
+    {
+      "name": "Austrian Federal Economic Chamber · Profit sharing and employee shares",
+      "url": "https://www.wko.at/lohnverrechnung/abgabenfreie-mitarbeiter-benefits"
+    },
+    {
+      "name": "Federal Ministry of Finance · Employer contributions to public transport passes",
+      "url": "https://www.bmf.gv.at/themen/steuern/arbeitnehmerveranlagung/pendlerfoerderung-das-pendlerpauschale/oeffi-ticket.html"
+    },
+    {
+      "name": "Federal Ministry of Finance · Remote work allowance",
+      "url": "https://www.bmf.gv.at/themen/steuern/arbeitnehmerveranlagung/was-kann-ich-geltend-machen/werbungskosten/home-office-pauschale.html"
+    },
+    {
+      "name": "Austrian Federal Economic Chamber · Business structures",
+      "url": "https://www.wko.at/wirtschaftsrecht/uebersicht-gesellschaftsformen"
+    }
+  ]
+}

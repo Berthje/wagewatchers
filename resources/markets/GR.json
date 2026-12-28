@@ -1,0 +1,133 @@
+{
+  "country": "GR",
+  "currency": "EUR",
+  "period": "month",
+  "pay_hint": [
+    "Enter your regular gross monthly pay. Add the Christmas bonus, Easter bonus and leave allowance separately only if your base pay excludes them.",
+    "Vul je gewone brutomaandloon in. Geef de kerstpremie, de paaspremie en het vakantiegeld alleen apart op als ze nog niet in je basisloon zitten.",
+    "Indiquez votre salaire mensuel brut habituel. Ajoutez séparément les primes de Noël, de Pâques et de vacances si elles sont versées en plus.",
+    "Gib dein reguläres Bruttomonatsgehalt an. Erfasse Weihnachtsgeld, Ostergeld und Urlaubsgeld nur separat, wenn sie zusätzlich gezahlt werden."
+  ],
+  "sole": [
+    "Ατομική επιχείρηση"
+  ],
+  "company": [
+    "Ιδιωτική Κεφαλαιουχική Εταιρεία (Ι.Κ.Ε.)",
+    "Εταιρεία Περιορισμένης Ευθύνης (Ε.Π.Ε.)",
+    "Ανώνυμη Εταιρεία (Α.Ε.)"
+  ],
+  "benefits": [
+    {
+      "key": "year_end",
+      "local": "Δώρο Χριστουγέννων",
+      "kind": "cash",
+      "labels": [
+        "Christmas bonus",
+        "Kerstpremie",
+        "Prime de Noël",
+        "Weihnachtsgeld"
+      ],
+      "help": [
+        "Enter the gross Christmas bonus paid for the year. Avoid counting the same payment again as a 13th month’s pay.",
+        "Vul de bruto kerstpremie voor het jaar in. Tel dezelfde uitbetaling niet nog eens mee als dertiende maand.",
+        "Indiquez le montant brut de la prime de Noël de l’année. Si elle correspond au treizième mois, comptez-la une seule fois.",
+        "Gib das Weihnachtsgeld für das Jahr brutto an. Wird es auch als 13. Gehalt bezeichnet, zähle es nur einmal."
+      ],
+      "source": 0
+    },
+    {
+      "key": "easter_bonus",
+      "local": "Δώρο Πάσχα",
+      "kind": "cash",
+      "labels": [
+        "Easter bonus",
+        "Paaspremie",
+        "Prime de Pâques",
+        "Ostergeld"
+      ],
+      "help": [
+        "Enter the gross Easter bonus paid this year. If it was prorated, use only the amount on your payslip.",
+        "Vul de bruto paaspremie van dit jaar in. Kreeg je een deel van de premie, neem dan alleen het bedrag op je loonstrook over.",
+        "Indiquez la prime de Pâques brute de l’année. Si elle a été calculée au prorata, reprenez le montant de votre fiche de paie.",
+        "Gib das diesjährige Ostergeld brutto an. Bei anteiliger Zahlung zählt nur der Betrag auf deiner Gehaltsabrechnung."
+      ],
+      "source": 0
+    },
+    {
+      "key": "holiday_pay",
+      "local": "Επίδομα αδείας",
+      "kind": "cash",
+      "labels": [
+        "Annual leave allowance",
+        "Vakantiegeld",
+        "Prime de vacances",
+        "Urlaubsgeld"
+      ],
+      "help": [
+        "Enter the extra gross leave allowance for the year. Exclude your regular pay during leave.",
+        "Vul het extra bruto vakantiegeld voor het jaar in. Laat het doorbetaalde loon tijdens je vakantie weg.",
+        "Indiquez le montant brut annuel de la prime de vacances. Excluez le salaire maintenu pendant les congés.",
+        "Gib das zusätzliche Urlaubsgeld für das Jahr brutto an. Lass das im Urlaub weitergezahlte Gehalt weg."
+      ],
+      "source": 1
+    },
+    {
+      "key": "lunch",
+      "local": "Διατακτικές σίτισης",
+      "kind": "funded",
+      "labels": [
+        "Meal vouchers",
+        "Maaltijdcheques",
+        "Titres-restaurant",
+        "Essensgutscheine"
+      ],
+      "help": [
+        "Add up the value of paper or electronic meal vouchers for the year. Subtract any amount you paid.",
+        "Tel de waarde van je papieren of elektronische maaltijdcheques voor het hele jaar op. Trek je eigen bijdrage af.",
+        "Additionnez la valeur des titres-restaurant papier ou dématérialisés de l’année. Déduisez votre participation.",
+        "Addiere den Jahreswert deiner gedruckten oder digitalen Essensgutscheine. Ziehe deinen Eigenanteil ab."
+      ],
+      "source": 2
+    },
+    {
+      "key": "home_office",
+      "local": "Αποζημίωση τηλεργασίας",
+      "kind": "expense",
+      "labels": [
+        "Remote work reimbursement",
+        "Thuiswerkvergoeding",
+        "Indemnité de télétravail",
+        "Kostenerstattung für Telearbeit"
+      ],
+      "help": [
+        "Enter your monthly reimbursement for workspace, phone, internet or equipment upkeep. Exclude bills your employer pays directly.",
+        "Vul de maandelijkse vergoeding voor je werkplek, telefoon, internet of onderhoud van apparatuur in. Laat rechtstreeks betaalde facturen weg.",
+        "Indiquez l’indemnité mensuelle pour le bureau, les communications et l’entretien du matériel. Excluez les frais payés directement par l’employeur.",
+        "Gib die monatliche Erstattung für Arbeitsplatz, Telefon, Internet oder Gerätewartung an. Lass direkt vom Arbeitgeber bezahlte Rechnungen weg."
+      ],
+      "source": 3
+    }
+  ],
+  "sources": [
+    {
+      "name": "Ministry of Labour and Social Security · Christmas and Easter bonuses",
+      "url": "https://ypergasias.gov.gr/en/labour-relations/collective-employment-relations/holiday-allowances/"
+    },
+    {
+      "name": "Labour Inspectorate · Annual leave and leave allowance",
+      "url": "https://www.hli.gov.gr/en/labour-relations/employees/entitlements/regular-annual-leave-leave-allowance/"
+    },
+    {
+      "name": "e-EFKA · Employer meal vouchers",
+      "url": "https://www.e-efka.gov.gr/el/sychnes-eroteseis/asphalisi-eisphores/ergodotes/asphalistikes-eisphores-epi-ton-diataktikon-sitises"
+    },
+    {
+      "name": "Ministry of Labour and Social Security · Remote work expenses",
+      "url": "https://ypergasias.gov.gr/to-ypsos-tis-apozimiosis-gia-exoplismo-kai-tilepikoinonies-pou-tha-katavalloun-oi-ergodotes-stous-tilergazomenous/"
+    },
+    {
+      "name": "General Secretariat of Commerce · Business forms in the commercial register",
+      "url": "https://gge.mindev.gov.gr/tomeas-emporiou/thesmiko-plasio-gemh-genikes-plhrofories/"
+    }
+  ]
+}

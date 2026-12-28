@@ -1,0 +1,132 @@
+{
+  "country": "CZ",
+  "currency": "CZK",
+  "period": "month",
+  "pay_hint": [
+    "Enter your regular gross monthly pay (mzda or plat). Exclude income from separate DPP or DPČ agreements and amounts invoiced as an OSVČ.",
+    "Vul je vaste brutomaandloon (mzda of plat) in. Laat inkomsten uit aparte DPP- of DPČ-overeenkomsten en als OSVČ gefactureerde bedragen weg.",
+    "Indiquez votre salaire mensuel brut habituel (mzda ou plat). Excluez les revenus de contrats DPP ou DPČ distincts et les montants facturés en tant qu’OSVČ.",
+    "Gib dein reguläres Bruttomonatsgehalt (mzda oder plat) an. Lass Einkünfte aus separaten DPP- oder DPČ-Verträgen und als OSVČ abgerechnete Beträge weg."
+  ],
+  "sole": [
+    "Osoba samostatně výdělečně činná (OSVČ)"
+  ],
+  "company": [
+    "Společnost s ručením omezeným (s. r. o.)",
+    "Akciová společnost (a. s.)"
+  ],
+  "benefits": [
+    {
+      "key": "lunch",
+      "local": "Stravenky a závodní stravování",
+      "kind": "funded",
+      "labels": [
+        "Meal vouchers and canteen meals",
+        "Maaltijdcheques en kantinemaaltijden",
+        "Titres-restaurant et repas à la cantine",
+        "Essensgutscheine und Kantinenessen"
+      ],
+      "help": [
+        "Enter your employer’s annual share of vouchers, meal card top-ups and canteen meals. Exclude your own payments and cash allowances.",
+        "Vul de jaarbijdrage van je werkgever aan cheques, kaarttegoed en kantinemaaltijden in. Laat je eigen bijdrage en de vergoeding bij je loon weg.",
+        "Indiquez la part annuelle de l’employeur pour les titres, la carte et la cantine. Excluez votre part et les indemnités versées avec le salaire.",
+        "Gib den jährlichen Arbeitgeberanteil für Gutscheine, Kartenguthaben und Kantinenessen an. Lass deinen Eigenanteil und ausgezahlte Zuschüsse weg."
+      ],
+      "source": 0
+    },
+    {
+      "key": "meal_cash",
+      "local": "Stravenkový paušál",
+      "kind": "cash",
+      "labels": [
+        "Cash meal allowance",
+        "Maaltijdvergoeding bij je loon",
+        "Indemnité de repas versée avec le salaire",
+        "Ausgezahlte Essenspauschale"
+      ],
+      "help": [
+        "Add up the gross meal allowances paid with your salary for the year. Exclude business travel allowances and amounts already in base pay.",
+        "Tel de bruto maaltijdvergoedingen op die je dat jaar bij je loon kreeg. Laat vergoedingen voor dienstreizen en bedragen in je basisloon weg.",
+        "Indiquez le total brut des indemnités de repas de l’année. Excluez les frais de déplacement et les sommes incluses dans le salaire de base.",
+        "Gib die mit dem Gehalt ausgezahlten Essenspauschalen für das Jahr brutto an. Lass Reisekostenpauschalen und bereits im Grundgehalt enthaltene Beträge weg."
+      ],
+      "source": 0
+    },
+    {
+      "key": "pension",
+      "local": "Příspěvek na spoření na stáří",
+      "kind": "funded",
+      "labels": [
+        "Supplementary pension or DIP contributions",
+        "Bijdrage aan aanvullend pensioen of DIP",
+        "Versements à une retraite complémentaire ou à un DIP",
+        "Beiträge zur Zusatzrente oder zum DIP"
+      ],
+      "help": [
+        "Enter your employer’s extra payments into your pension or long-term investment plan (DIP) for the year. Exclude your own payments and state top-ups.",
+        "Vul de extra jaarbijdrage van je werkgever aan je pensioen of langetermijnbeleggingsplan (DIP) in. Laat je eigen inleg en overheidsbijdragen weg.",
+        "Indiquez la part annuelle de l’employeur pour la retraite complémentaire ou le placement à long terme (DIP). Excluez vos versements et ceux de l’État.",
+        "Gib den jährlichen Arbeitgeberanteil zur Zusatzrente oder langfristigen Geldanlage (DIP) an. Lass Eigenbeiträge und staatliche Zuschüsse weg."
+      ],
+      "source": 1
+    },
+    {
+      "key": "sports_culture",
+      "local": "Příspěvek na sport, kulturu a rekreaci",
+      "kind": "funded",
+      "labels": [
+        "Sports, culture and leisure subsidy",
+        "Bijdrage voor sport, cultuur en recreatie",
+        "Aide aux activités sportives, culturelles et de loisirs",
+        "Zuschuss für Sport, Kultur und Freizeit"
+      ],
+      "help": [
+        "Enter your employer’s share of your MultiSport card and leisure activities for the year. Count each purchase funded by the FKSP only once.",
+        "Vul de jaarbijdrage van je werkgever aan je MultiSport-kaart en vrijetijdsactiviteiten in. Tel elke aankoop via het FKSP maar één keer mee.",
+        "Indiquez la part annuelle de l’employeur pour votre carte MultiSport et vos loisirs. Comptez une seule fois chaque achat financé par le FKSP.",
+        "Gib den jährlichen Arbeitgeberanteil für deine MultiSport-Karte und Freizeitaktivitäten an. Zähle jeden vom FKSP finanzierten Kauf nur einmal."
+      ],
+      "source": 2
+    },
+    {
+      "key": "medical_package",
+      "local": "Nadstandardní zdravotní péče",
+      "kind": "funded",
+      "labels": [
+        "Additional healthcare services",
+        "Aanvullende medische zorg",
+        "Soins médicaux complémentaires",
+        "Medizinische Zusatzleistungen"
+      ],
+      "help": [
+        "Enter what your employer paid directly to healthcare providers for extra care during the year. Exclude your own payments and insurance premiums.",
+        "Vul in wat je werkgever dat jaar rechtstreeks aan zorgverleners betaalde voor aanvullende zorg. Laat je eigen bijdrage en verzekeringspremies weg.",
+        "Indiquez les sommes versées directement par l’employeur aux prestataires de soins complémentaires sur l’année. Excluez votre part et les primes d’assurance.",
+        "Gib an, wie viel dein Arbeitgeber im Jahr direkt an Praxen oder Kliniken für Zusatzleistungen gezahlt hat. Lass Eigenanteile und Versicherungsbeiträge weg."
+      ],
+      "source": 1
+    }
+  ],
+  "sources": [
+    {
+      "name": "Czech Financial Administration · Meal vouchers, canteens and cash allowances",
+      "url": "https://financnisprava.gov.cz/assets/cs/prilohy/f-novinky/Metodicka-informace-k-zamestnaneckym-benefitum-od-1-ledna-20.pdf#page=27"
+    },
+    {
+      "name": "Czech Financial Administration · Retirement savings and healthcare benefits",
+      "url": "https://app.fs.gov.cz/dotazy-verejnosti/dotaz/vykazovani-zamestnaneckych-benefitu-2994"
+    },
+    {
+      "name": "Czech Ministry of Finance · MultiSport and FKSP benefits",
+      "url": "https://mf.gov.cz/cs/ministerstvo/kariera-na-ministerstvu/ministerstvo-financi-jako-zamestnavatel/odmenovani-a-benefity"
+    },
+    {
+      "name": "Czech Ministry of Labour and Social Affairs · Employment, DPP and DPČ",
+      "url": "https://mpsv.gov.cz/pracovne-pravni-vztahy"
+    },
+    {
+      "name": "Czech Ministry of Industry and Trade · Business forms",
+      "url": "https://mpo.gov.cz/cz/podnikani/zivnostenske-podnikani/aktualni-informace/radce-nejen-pro-zacinajici-podnikatele--225510/"
+    }
+  ]
+}

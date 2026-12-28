@@ -1,0 +1,115 @@
+{
+  "country": "VA",
+  "currency": "EUR",
+  "period": "month",
+  "pay_hint": [
+    "For Governorate jobs, include indexation and seniority increments in gross monthly pay. Report the 13th month separately.",
+    "Werk je bij het Gouvernement van Vaticaanstad? Neem indexering en verhogingen voor dienstjaren mee in je brutomaandloon. Geef de dertiende maand apart op.",
+    "Au Gouvernorat, incluez l’indexation et les majorations d’ancienneté dans le salaire mensuel brut. Déclarez le 13e mois séparément.",
+    "Gib beim Governatorat das Bruttomonatsgehalt einschließlich Indexanpassungen und Dienstalterszulagen an. Erfasse das 13. Monatsgehalt separat."
+  ],
+  "sole": [],
+  "company": [],
+  "benefits": [
+    {
+      "key": "year_end",
+      "local": "Tredicesima mensilità",
+      "kind": "cash",
+      "labels": [
+        "13th month’s pay",
+        "Dertiende maand",
+        "13e mois",
+        "13. Monatsgehalt"
+      ],
+      "help": [
+        "Enter the gross 13th month’s pay you received for the year. Exclude regular December pay and any amount already in your base salary.",
+        "Vul het brutobedrag van de dertiende maand voor dit jaar in. Laat je gewone decemberloon en bedragen die al in je basisloon zitten weg.",
+        "Indiquez le montant brut du 13e mois versé pour l’année. Excluez le salaire habituel de décembre et toute somme déjà comprise dans le salaire de base.",
+        "Gib das für das Jahr gezahlte 13. Monatsgehalt brutto an. Lass das reguläre Dezembergehalt und bereits im Grundgehalt enthaltene Beträge weg."
+      ],
+      "source": 0
+    },
+    {
+      "key": "on_call",
+      "local": "Indennità di reperibilità",
+      "kind": "cash",
+      "labels": [
+        "On-call allowance",
+        "Bereikbaarheidsvergoeding",
+        "Indemnité d’astreinte",
+        "Vergütung für Rufbereitschaft"
+      ],
+      "help": [
+        "Enter the gross allowance paid over the year for being available outside working hours. Report work done on call under overtime.",
+        "Vul de jaarlijkse brutovergoeding voor bereikbaarheid buiten werktijd in. Geef gewerkte uren na een oproep op als overwerk.",
+        "Indiquez le total brut des indemnités d’astreinte de l’année. Déclarez les heures d’intervention dans les heures supplémentaires.",
+        "Gib die Bruttovergütung für Rufbereitschaft im Jahr an. Erfasse tatsächliche Einsätze unter Überstunden."
+      ],
+      "source": 0
+    },
+    {
+      "key": "overtime",
+      "local": "Lavoro straordinario",
+      "kind": "cash",
+      "labels": [
+        "Overtime and call-out pay",
+        "Overwerk en gewerkte uren na een oproep",
+        "Heures supplémentaires et interventions",
+        "Überstunden und Einsätze bei Rufbereitschaft"
+      ],
+      "help": [
+        "Enter gross overtime pay for the year, including call-outs. Exclude the on-call allowance and hours taken as time off.",
+        "Vul het brutojaartotaal voor overwerk in, inclusief werk na een oproep. Laat de bereikbaarheidsvergoeding en uren die je in vrije tijd opnam weg.",
+        "Indiquez le montant brut annuel des heures supplémentaires, interventions comprises. Excluez les indemnités d’astreinte et les heures récupérées.",
+        "Gib den Bruttojahresbetrag für Überstunden samt Einsätzen an. Lass die Vergütung für reine Rufbereitschaft und Stunden mit Freizeitausgleich weg."
+      ],
+      "source": 0
+    },
+    {
+      "key": "hazard_pay",
+      "local": "Indennità di rischio",
+      "kind": "cash",
+      "labels": [
+        "Hazard pay",
+        "Gevarentoeslag",
+        "Prime de risque",
+        "Gefahrenzulage"
+      ],
+      "help": [
+        "Enter the gross hazard allowance paid during the year only if it is extra to your regular pay.",
+        "Vul het brutobedrag van de gevarentoeslag over het jaar alleen in als je die boven op je gewone loon kreeg.",
+        "Indiquez le montant brut annuel de la prime de risque uniquement si elle s’ajoute à votre salaire habituel.",
+        "Gib die jährliche Gefahrenzulage brutto an, wenn du sie zusätzlich zu deinem regulären Gehalt erhältst."
+      ],
+      "source": 0
+    },
+    {
+      "key": "fas_coverage",
+      "local": "Fondo Assistenza Sanitaria (FAS)",
+      "kind": "context",
+      "labels": [
+        "FAS health coverage",
+        "Zorgdekking via het FAS",
+        "Couverture santé du FAS",
+        "Krankenversicherung über den FAS"
+      ],
+      "help": [
+        "Select this if your job gives you FAS coverage. Leave contributions and medical reimbursements out of your pay.",
+        "Vink dit aan als je via je werk bij het FAS verzekerd bent. Tel bijdragen en vergoedingen voor medische kosten niet bij je loon op.",
+        "Cochez cette case si votre emploi vous donne accès à la couverture du FAS. Excluez de votre salaire les cotisations et les remboursements de soins.",
+        "Wähle dies, wenn du über deine Stelle beim FAS versichert bist. Zähle Beiträge und Erstattungen für Behandlungen nicht zum Gehalt."
+      ],
+      "source": 1
+    }
+  ],
+  "sources": [
+    {
+      "name": "ULSA · Vatican Governorate staff pay and allowances",
+      "url": "https://www.ulsa.va/it/pubblicazioni/norme-e-documenti/regolamento_personale_governatorato_scv.html"
+    },
+    {
+      "name": "Vatican Health Care Fund · Staff coverage",
+      "url": "https://www.fas.va/content/fas/it/chi-siamo/l-ente.html"
+    }
+  ]
+}

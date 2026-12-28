@@ -1,0 +1,134 @@
+{
+  "country": "CH",
+  "currency": "CHF",
+  "period": "year",
+  "pay_hint": [
+    "Enter your gross annual base salary in CHF. If it already includes a 13th month, skip that benefit or enter 0 for extra pay.",
+    "Vul je brutojaarsalaris in CHF in. Zit de dertiende maand daar al in? Sla dat voordeel dan over of vul 0 in voor extra loon.",
+    "Indiquez votre salaire annuel brut de base en CHF. S’il comprend déjà le 13e salaire, ignorez cet avantage ou saisissez 0 de supplément.",
+    "Gib deinen Bruttojahreslohn in CHF an. Ist der 13. Monatslohn schon enthalten, überspringe diese Leistung oder gib 0 als Zusatzbetrag an."
+  ],
+  "sole": [
+    "Einzelunternehmen",
+    "Entreprise individuelle",
+    "Impresa individuale"
+  ],
+  "company": [
+    "AG / SA",
+    "GmbH / Sàrl / Sagl"
+  ],
+  "benefits": [
+    {
+      "key": "year_end",
+      "local": "13. Monatslohn",
+      "kind": "cash",
+      "labels": [
+        "13th-month pay",
+        "Dertiende maand",
+        "13e salaire",
+        "13. Monatslohn"
+      ],
+      "help": [
+        "Enter the gross total for the year, including any instalments, only if excluded from base pay.",
+        "Tel alle termijnen van de dertiende maand op. Vul het brutototaal per jaar alleen in als het buiten je basisloon valt.",
+        "Additionnez les versements de l’année. Indiquez le total brut uniquement si le salaire de base l’exclut.",
+        "Zähle alle Teilzahlungen des Jahres zusammen. Gib die Bruttosumme nur an, wenn sie im Grundlohn fehlt."
+      ],
+      "source": 0
+    },
+    {
+      "key": "pension",
+      "local": "Überobligatorische Vorsorge",
+      "kind": "funded",
+      "labels": [
+        "Extra second-pillar contributions",
+        "Extra bijdrage aan de tweede pijler",
+        "Cotisations surobligatoires du 2e pilier",
+        "Überobligatorische Pensionskassenbeiträge"
+      ],
+      "help": [
+        "Enter only your employer’s documented annual contribution above the BVG minimum. Exclude your own contributions.",
+        "Vul alleen de aantoonbare jaarlijkse werkgeversbijdrage boven het BVG-minimum in. Laat je eigen bijdragen weg.",
+        "Indiquez uniquement la part annuelle attestée que l’employeur verse au-delà du minimum LPP. Excluez vos cotisations.",
+        "Gib nur den ausgewiesenen jährlichen Arbeitgeberbeitrag über dem BVG-Minimum an. Lass eigene Beiträge weg."
+      ],
+      "source": 1
+    },
+    {
+      "key": "travelcard",
+      "local": "Halbtax oder GA",
+      "kind": "mobility",
+      "labels": [
+        "Half Fare or GA Travelcard",
+        "Halbtax- of GA-abonnement",
+        "Abonnement demi-tarif ou général",
+        "Halbtax oder Generalabonnement"
+      ],
+      "help": [
+        "Enter your employer’s annual share of a pass you can use privately. Exclude business trips and commuting costs already reported.",
+        "Vul de jaarlijkse werkgeversbijdrage in voor een pas die je privé mag gebruiken. Laat dienstreizen en al gemelde reiskosten weg.",
+        "Indiquez la part annuelle de l’employeur pour un abonnement à usage privé. Excluez les frais professionnels ou déjà déclarés.",
+        "Gib den jährlichen Arbeitgeberanteil für ein privat nutzbares Abo an. Lass Dienstreisen und bereits erfasste Pendelkosten weg."
+      ],
+      "source": 2
+    },
+    {
+      "key": "reka",
+      "local": "Reka-Geld",
+      "kind": "funded",
+      "labels": [
+        "Employer discount on Reka Money",
+        "Werkgeverskorting op Reka-Geld",
+        "Rabais sur l’argent Reka",
+        "Vergünstigung auf Reka-Geld"
+      ],
+      "help": [
+        "Enter the Reka credit received through work over the year minus what you paid for it.",
+        "Vul het Reka-tegoed in dat je dit jaar via je werk kreeg, min het bedrag dat je er zelf voor betaalde.",
+        "Indiquez le crédit Reka reçu sur l’année via votre employeur, déduction faite de votre participation.",
+        "Gib das über den Arbeitgeber bezogene Reka-Guthaben des Jahres abzüglich deiner eigenen Zahlung an."
+      ],
+      "source": 3
+    },
+    {
+      "key": "childcare",
+      "local": "Beitrag an die Kinderbetreuung",
+      "kind": "funded",
+      "labels": [
+        "Employer childcare subsidy",
+        "Werkgeversbijdrage kinderopvang",
+        "Participation aux frais de garde",
+        "Zuschuss zur Kinderbetreuung"
+      ],
+      "help": [
+        "Enter your employer’s annual share of childcare costs. Exclude family allowances and public subsidies.",
+        "Vul de jaarlijkse bijdrage van je werkgever aan kinderopvang in. Laat kinderbijslag en overheidssubsidies weg.",
+        "Indiquez la part annuelle des frais de garde payée par votre employeur. Excluez les allocations familiales et les aides publiques.",
+        "Gib den jährlichen Arbeitgeberbeitrag an die Kinderbetreuung an. Lass Familienzulagen und öffentliche Zuschüsse weg."
+      ],
+      "source": 1
+    }
+  ],
+  "sources": [
+    {
+      "name": "ETH Zurich · Salary instalments",
+      "url": "https://ethz.ch/staffnet/de/anstellung-und-arbeit/rund-um-die-anstellung/lohn/lohnzahlung-und-abrechnung.html"
+    },
+    {
+      "name": "Swiss Federal Administration · Pensions and childcare",
+      "url": "https://www.stelle.admin.ch/de/benefits"
+    },
+    {
+      "name": "ETH Zurich · Half Fare and GA Travelcards",
+      "url": "https://ethz.ch/staffnet/de/finanzen-und-controlling/reisen.html"
+    },
+    {
+      "name": "Aargauische Kantonalbank · Reka discounts",
+      "url": "https://www.akb.ch/jobs-karriere/akb-als-arbeitgeberin/benefits"
+    },
+    {
+      "name": "SECO · Swiss business structures",
+      "url": "https://www.kmu.admin.ch/de/auswahl-rechtsform-wie-findet-man-fuer-sein-kmu-die-ideale-rechtsform"
+    }
+  ]
+}

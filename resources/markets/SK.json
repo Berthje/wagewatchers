@@ -1,0 +1,132 @@
+{
+  "country": "SK",
+  "currency": "EUR",
+  "period": "month",
+  "pay_hint": [
+    "Enter your regular gross monthly pay (hrubá mzda). The total labour cost (celková cena práce) also includes employer contributions.",
+    "Vul je vaste brutomaandloon (hrubá mzda) in. De totale loonkosten (celková cena práce) omvatten ook de werkgeversbijdragen.",
+    "Indiquez votre salaire mensuel brut habituel (hrubá mzda). Le coût total du travail (celková cena práce) comprend aussi les cotisations patronales.",
+    "Gib dein reguläres Bruttomonatsgehalt (hrubá mzda) an. Die gesamten Arbeitskosten (celková cena práce) enthalten auch die Arbeitgeberbeiträge."
+  ],
+  "sole": [
+    "Živnostník"
+  ],
+  "company": [
+    "Spoločnosť s ručením obmedzeným (s. r. o.)",
+    "Akciová spoločnosť (a. s.)"
+  ],
+  "benefits": [
+    {
+      "key": "lunch",
+      "local": "Stravovacie poukážky a závodné stravovanie",
+      "kind": "funded",
+      "labels": [
+        "Meal vouchers and canteen meals",
+        "Maaltijdcheques en kantinemaaltijden",
+        "Titres-restaurant et repas à la cantine",
+        "Essensgutscheine und Kantinenessen"
+      ],
+      "help": [
+        "Enter your employer’s share of meal vouchers and canteen meals for the year. Exclude your own share and cash meal allowances.",
+        "Vul de jaarbijdrage van je werkgever aan maaltijdcheques en kantinemaaltijden in. Laat je eigen bijdrage en uitbetaalde maaltijdvergoedingen weg.",
+        "Indiquez la part annuelle de l’employeur pour les titres-restaurant et la cantine. Excluez votre part et les indemnités de repas.",
+        "Gib den jährlichen Arbeitgeberanteil für Essensgutscheine und Kantinenessen an. Lass deinen Eigenanteil und ausgezahlte Essenszuschüsse weg."
+      ],
+      "source": 0
+    },
+    {
+      "key": "meal_cash",
+      "local": "Finančný príspevok na stravovanie",
+      "kind": "cash",
+      "labels": [
+        "Cash meal allowance",
+        "Uitbetaalde maaltijdvergoeding",
+        "Indemnité de repas",
+        "Ausgezahlter Essenszuschuss"
+      ],
+      "help": [
+        "Enter the gross meal allowance paid in addition to base pay for the year. Exclude vouchers and business travel allowances.",
+        "Vul de bruto maaltijdvergoeding in die je dat jaar boven op je basisloon kreeg. Laat maaltijdcheques en vergoedingen voor dienstreizen weg.",
+        "Indiquez le total brut des indemnités de repas versées en plus du salaire de base sur l’année. Excluez les titres-restaurant et les frais de déplacement.",
+        "Gib die zusätzlich zum Grundgehalt ausgezahlten Essenszuschüsse für das Jahr brutto an. Lass Essensgutscheine und Reisekostenpauschalen weg."
+      ],
+      "source": 0
+    },
+    {
+      "key": "recreation",
+      "local": "Príspevok na rekreáciu",
+      "kind": "funded",
+      "labels": [
+        "Recreation subsidy",
+        "Bijdrage voor recreatie",
+        "Aide aux vacances",
+        "Erholungszuschuss"
+      ],
+      "help": [
+        "Enter only what your employer paid for holidays or camps in Slovakia over the year. Count each voucher or reimbursement once.",
+        "Vul alleen in wat je werkgever dat jaar betaalde voor vakanties of kampen in Slowakije. Tel elke bon of vergoeding één keer mee.",
+        "Indiquez uniquement la part annuelle de l’employeur pour les séjours ou colonies de vacances en Slovaquie. Comptez chaque bon ou remboursement une seule fois.",
+        "Gib nur den jährlichen Arbeitgeberanteil für Urlaub oder Ferienlager in der Slowakei an. Zähle jeden Gutschein und jede Erstattung nur einmal."
+      ],
+      "source": 1
+    },
+    {
+      "key": "child_sports",
+      "local": "Príspevok na športovú činnosť dieťaťa",
+      "kind": "funded",
+      "labels": [
+        "Children’s sports subsidy",
+        "Sportbijdrage voor kinderen",
+        "Aide aux activités sportives des enfants",
+        "Zuschuss zum Kindersport"
+      ],
+      "help": [
+        "Enter the total your employer reimbursed for children’s sports over the year. Exclude unreimbursed fees and any recreation subsidy.",
+        "Vul in hoeveel je werkgever dat jaar in totaal voor kindersport vergoedde. Laat je eigen bijdrage en de recreatievergoeding weg.",
+        "Indiquez le total annuel remboursé par l’employeur pour le sport des enfants. Excluez les frais restés à votre charge et l’aide aux vacances.",
+        "Gib an, wie viel dein Arbeitgeber im Jahr insgesamt für Kindersport erstattet hat. Lass deinen Eigenanteil und den Erholungszuschuss weg."
+      ],
+      "source": 2
+    },
+    {
+      "key": "pension",
+      "local": "Doplnkové dôchodkové sporenie (III. pilier)",
+      "kind": "funded",
+      "labels": [
+        "Third-pillar pension contributions",
+        "Pensioenbijdragen in de derde pijler",
+        "Cotisations de retraite du troisième pilier",
+        "Rentenbeiträge zur dritten Säule"
+      ],
+      "help": [
+        "Enter your employer’s extra third-pillar contributions for the year. Exclude your own payments and compulsory contributions.",
+        "Vul de extra jaarbijdrage van je werkgever aan de derde pensioenpijler in. Laat je eigen inleg en verplichte bijdragen weg.",
+        "Indiquez les versements annuels supplémentaires de l’employeur au troisième pilier. Excluez vos versements et les cotisations obligatoires.",
+        "Gib die zusätzlichen Jahresbeiträge deines Arbeitgebers zur dritten Säule an. Lass eigene Beiträge und Pflichtbeiträge weg."
+      ],
+      "source": 3
+    }
+  ],
+  "sources": [
+    {
+      "name": "Slov-Lex · Labour Code §§ 129, 130 and 152 on pay and meals",
+      "url": "https://static.slov-lex.sk/static/SK/ZZ/2001/311/20261202.html"
+    },
+    {
+      "name": "National Labour Inspectorate · Recreation subsidy",
+      "url": "https://www.ip.gov.sk/pracovnopravne-vztahy/socialna-politika-zamestnavatela-pracovne-podmienky-osobitnych-skupin-zamestnancov/prispevok-rekreaciu.html"
+    },
+    {
+      "name": "National Labour Inspectorate · Children’s sports subsidy",
+      "url": "https://www.ip.gov.sk/pracovnopravne-vztahy/socialna-politika-zamestnavatela-pracovne-podmienky-osobitnych-skupin-zamestnancov/prispevok-sportovu-cinnost-dietata.html"
+    },
+    {
+      "name": "Ministry of Labour · Third-pillar savings",
+      "url": "https://www.employment.gov.sk/sk/socialne-poistenie-dochodkovy-system/dochodkovy-system/iii-pilier-doplnkove-dochodkove-sporenie/"
+    },
+    {
+      "name": "Slovensko.sk · Business forms",
+      "url": "https://www.slovensko.sk/sk/zivotne-situacie/zivotna-situacia/_doklady-potrebne-k-zacatiu-pod/"
+    }
+  ]
+}
