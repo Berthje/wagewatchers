@@ -72,7 +72,7 @@ function switchTrack(track: Track) {
 </script>
 
 <template>
-    <PrismShell active="wrapped" :title :description="t.intro">
+    <PrismShell active="wrapped" :market="f" :title :description="t.intro">
         <article class="edition" :aria-busy="busy">
             <div class="opening">
                 <header class="masthead wrap">
@@ -81,7 +81,7 @@ function switchTrack(track: Track) {
                         <span class="year" aria-hidden="true">{{ report.year }}</span>
                     </div>
                     <div class="intro">
-                        <span>{{ t.months }}</span>
+                        <span><template v-if="countryCount || report.map_submission_band">{{ t.europe }} · </template>{{ t.months }}</span>
                         <span v-if="report.map_submission_band">{{ formatBand(report.map_submission_band, locale) }} {{ t.submissionWord }}</span>
                         <span v-if="countryCount">{{ countryCount }} {{ countryCount === 1 ? t.countryWord : t.countriesWord }}</span>
                     </div>

@@ -6,8 +6,8 @@ import { wrapped } from '../../resources/js/copy/wrapped'
 import { centres } from '../../resources/js/lib/wrapped/centres'
 import { curve } from '../../resources/js/lib/wrapped/curve'
 import {
-    annotations, change, cleanScope, defaultHub, editionLink, featuredMarks, formatBand, formatChange, localHubs,
-    markHeight, maximum, nearest, pointChanges, visibleMarks, type Place,
+    annotations, change, cleanScope, defaultHub, detailArea, editionLink, featuredMarks, formatBand, formatChange, hubView, localHubs,
+    mapScope, markHeight, maximum, nearest, overviewView, pointChanges, visibleMarks, type Place,
 } from '../../resources/js/lib/wrapped/data'
 import { decodeLand } from '../../resources/js/lib/wrapped/land'
 import { between, BENELUX, camera, EUROPE, globeBox, longitude, pan, pinch, project, sphere } from '../../resources/js/lib/wrapped/projection'
@@ -24,8 +24,9 @@ const places: Place[] = [
     {country:'NL', kind:'city', code:'rotterdam', sample:'100–249', p50:52500},
 ]
 const catalog = { countries: {
-    BE: {label:'Belgium', cities: {brussels: {label:'Brussels', aliases:['Brussel', 'Bruxelles']}, antwerp: {label:'Antwerp'}}, regions: {brussels:'Brussels region'}},
-    NL: {label:'Netherlands', cities: {amsterdam:{label:'Amsterdam'}, rotterdam:{label:'Rotterdam'}}, regions:{}},
+    BE: {label:'Belgium', currency:'EUR', cities: {brussels: {label:'Brussels', aliases:['Brussel', 'Bruxelles']}, antwerp: {label:'Antwerp'}}, regions: {brussels:'Brussels region'}},
+    NL: {label:'Netherlands', currency:'EUR', cities: {amsterdam:{label:'Amsterdam'}, rotterdam:{label:'Rotterdam'}}, regions:{}},
+    GB: {label:'United Kingdom', currency:'GBP', cities:{london:{label:'London', centre:[51.51,-0.13]}}, regions:{}},
 } } as unknown as Catalog
 const hubs = localHubs(places, catalog)
 const size = { width:1280, height:420 }
@@ -128,12 +129,49 @@ describe('projection and local geography', () => {
         expect(Object.keys(centres)).toHaveLength(82)
         expect(hubs[0].aliases).toContain('Bruxelles')
         expect(defaultHub(hubs, 'NL')?.name).toBe('Amsterdam')
+        expect(defaultHub(hubs, 'GB')).toBeUndefined()
         expect(localHubs([{...places[0], kind:'region',sample:'20–49'}], catalog)[0].name).toBe('Brussels region')
         expect(localHubs([
             {...places[0], code:'unsupported'}, {...places[0], sample:''}, {...places[0], p50:Number.NaN},
             {...places[0], country:'US'},
         ], catalog)).toEqual([])
         expect(defaultHub([], 'BE')).toBeUndefined()
+    })
+
+    it('keeps global volume and restricts pay levels, bands and market counts to the chosen currency', () => {
+        const all = localHubs([...places, {country:'GB',kind:'city',code:'london',sample:'50–99',p50:84000}], catalog)
+        const edition = {countries:{BE:sample, NL:sample, GB:sample}, map_submission_band:'1,000–2,499', submission_band:'100–249'}
+        const volume = mapScope(edition, catalog, all, 'GB', 'volume')
+        expect(volume).toMatchObject({countries:3, submissions:'1,000–2,499', countryOnly:false, hubs:all})
+        const gb = mapScope(edition, catalog, all, 'GB', 'pay')
+        expect(gb).toMatchObject({countries:1, submissions:'100–249', countryOnly:true, currency:'GBP'})
+        expect(gb.hubs.map(h => h.p50)).toEqual([84000])
+        const eur = mapScope({...edition, submission_band:null}, catalog, all, 'BE', 'pay')
+        expect(eur).toMatchObject({countries:2, currency:'EUR', submissions:null, hubs})
+        expect(maximum(eur.hubs,'pay')).toBe(65000)
+    })
+
+    it('keeps the Europe band only when all published markets are included', () => {
+        const edition = {countries:{BE:sample, NL:sample}, map_submission_band:'1,000–2,499', submission_band:null}
+        expect(mapScope(edition, catalog, hubs, 'GB', 'pay')).toMatchObject({countries:0, hubs:[], submissions:null})
+        expect(mapScope(edition, catalog, hubs, 'GB', 'volume')).toMatchObject({countries:2, hubs})
+        expect(mapScope(edition, catalog, hubs, 'NL', 'pay')).toMatchObject({countries:2, submissions:'1,000–2,499', countryOnly:false})
+    })
+
+    it('brings distant places into view without marking the Benelux preset as active', () => {
+        expect(detailArea('BE')).toBe('benelux')
+        expect(detailArea('LU')).toBe('benelux')
+        expect(detailArea('GB')).toBeNull()
+        expect(overviewView(undefined, size)).toBe(EUROPE)
+        expect(overviewView(hubs[0], size)).toBe(EUROPE)
+        const athens = {...hubs[0], country:'GR', coords:[37.98, 23.73] as const}
+        for (const viewport of [size, {width:320,height:350}]) {
+            for (const view of [overviewView(athens, viewport), hubView(athens, BENELUX.zoom)]) {
+                const [mark] = visibleMarks([athens], view, viewport, {[athens.id]:1})
+                expect(mark.top).toBeGreaterThan(0)
+                expect(mark.y).toBeLessThan(viewport.height)
+            }
+        }
     })
 
     it('decodes local geometry and budgets both initial and interactive maps', () => {

@@ -31,6 +31,12 @@ const { t, catalog, money, currency } = useUI({
     more: ['Show all benefits', 'Alle voordelen', 'Tous les avantages', 'Alle Leistungen anzeigen'],
     none: ['No matching benefits', 'Geen passende voordelen', 'Aucun avantage trouvé', 'Keine Treffer'],
     complete: ['I’ve listed every extra in my package, including any annual payments.', 'Ik heb alle extra’s in mijn pakket ingevuld, ook jaarlijkse uitkeringen.', 'J’ai indiqué tous les compléments, y compris les versements annuels.', 'Ich habe alle Extras einschließlich der jährlichen Zahlungen aufgeführt.'],
+    completeStock: [
+        'I’ve listed all extras, including annual payments. I’ve counted each stock award and employer match only once.',
+        'Ik heb alle extra’s ingevuld, ook jaarlijkse uitkeringen. Ik heb elke aandelentoekenning en werkgeversbijdrage maar één keer geteld.',
+        'J’ai indiqué tous les compléments, y compris les versements annuels. J’ai compté chaque attribution d’actions et chaque abondement une seule fois.',
+        'Ich habe alle Extras einschließlich der jährlichen Zahlungen erfasst. Jede Aktienzuteilung und jeder Arbeitgeberzuschuss zählt nur einmal.',
+    ],
     confirm: ['My salary is my entire package. I receive no extras.', 'Mijn loon is mijn volledige pakket. Ik ontvang geen extra’s.', 'Mon salaire constitue toute ma rémunération, sans complément.', 'Mein Gehalt ist mein ganzes Paket. Ich erhalte keine Extras.'],
     safe: ['Only confirm if you know. Unpriced benefits can still be shared, but we’ll leave the total open.', 'Bevestig alleen als je zeker bent. Je kunt voordelen zonder bedrag delen. Dan blijft het totaal open.', 'Confirmez si vous en êtes sûr. Un avantage sans montant reste partageable, mais le total sera incomplet.', 'Nur bestätigen, wenn du sicher bist. Leistungen ohne Betrag bleiben möglich. Die Summe bleibt dann offen.'],
     help: ['Leave any amount you don’t know blank. A zero means you know it was zero.', 'Laat onbekende bedragen leeg. Nul betekent dat je zeker bent.', 'Laissez vide tout montant inconnu. Zéro signifie que le montant est bien nul.', 'Unbekannte Beträge leer lassen. Null bedeutet, dass es wirklich null war.'],
@@ -43,7 +49,9 @@ const { t, catalog, money, currency } = useUI({
 const query = ref('')
 const expanded = ref(false)
 const shares = ref(false)
-const stock = ['equity','share_purchase','stock_options','future_equity']
+const deliveredStock = ['equity','share_purchase','stock_options']
+const stock = [...deliveredStock,'future_equity']
+const awardFields = [...deliveredStock,'savings_plan','bonus','performance_share','profit_share']
 const active = ref<string | null>(null)
 const pack = computed(() => catalog.value.packs[data.value.country])
 const list = computed(() => Object.entries(pack.value.benefits).filter(([, b]) => b.tracks.includes(data.value.track)))
@@ -54,6 +62,10 @@ const visible = computed(() => list.value.filter(([code,b],i) =>
         expanded.value || i < 5 || code === 'expenses' || code in data.value.benefits))
 const hasExtras = computed(() => Object.values(data.value.benefits).some(v => v.present))
 function line(code: string): BenefitAnswer | undefined { return data.value.benefits[code] }
+// A savings match can fund a share purchase. Equal amounts can also be
+// unrelated awards, so ask the contributor to confirm the distinction.
+const checkAwards = computed(() => deliveredStock.some(code => line(code)?.present)
+    && awardFields.filter(code => line(code)?.present).length > 1)
 function answer(code: string, value: 'yes' | 'no' | 'unknown') {
     if (value === 'unknown') delete data.value.benefits[code]
     else if (value === 'no') data.value.benefits[code] = { present:false }
@@ -78,6 +90,7 @@ function deposited(code: string) {
 }
 function keyFor(code:string, name:string) { return 'benefits.'+code+'.'+name }
 function set(code: string, name: string, v: string | number | boolean | undefined) {
+    if (name === 'annual_amount' && checkAwards.value && awardFields.includes(code)) data.value.package_complete = false
     if (v === '' || v === undefined) delete data.value.benefits[code][name]
     else data.value.benefits[code][name] = v
 }
@@ -149,7 +162,7 @@ watch(() => p.errors, (issues) => {
         <div class="confirm-extra">
             <label class="tick">
                 <input v-model="data.package_complete" type="checkbox" />
-                <b>{{ hasExtras ? t.complete : t.confirm }}</b>
+                <b aria-live="polite">{{ checkAwards ? t.completeStock : hasExtras ? t.complete : t.confirm }}</b>
             </label>
             <p class="sub mt-2 ml-7">{{ t.safe }}</p>
         </div>

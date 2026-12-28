@@ -15,8 +15,14 @@ import YearsField from './YearsField.vue'
 defineProps<{ errors: Labels }>()
 const pending = defineModel<boolean>('pending', { default: false })
 const data = defineModel<Input>({ required: true })
-const { t, catalog, locale } = useUI({
+const { t, catalog, locale, month } = useUI({
     ...filterLabels,
+    adjusted: [
+        'The currency changed. Your pay date is now the first available month. Check it on the next step.',
+        'De munt is gewijzigd. Je loondatum staat nu op de eerste beschikbare maand. Controleer die bij de volgende stap.',
+        'La devise a changé. La date de paie passe au premier mois disponible. Vérifiez-la à l’étape suivante.',
+        'Die Währung hat sich geändert. Der erste verfügbare Monat ist jetzt vorausgewählt. Prüfe ihn im nächsten Schritt.',
+    ],
     choose: ['Choose', 'Kies', 'Choisir', 'Wählen'],
     search: ['Find your job title', 'Zoek je functie', 'Recherchez votre métier', 'Beruf suchen'],
     rawTitle: ['Your job title', 'Je functietitel', 'Intitulé de votre poste', 'Deine Berufsbezeichnung'],
@@ -69,6 +75,7 @@ const area = ref(!!data.value.city || !!data.value.province)
 const retry = ref('')
 const loading = ref('')
 const requested = ref('')
+const adjusted = ref('')
 const trackRequest = ref('')
 watch([loading, requested, trackRequest], ([iso, country, track]) => {
     pending.value = !!(iso || country || track)
@@ -97,9 +104,16 @@ async function selectCountry(iso: string, confirm = false) {
     requested.value = retry.value = ''
     loading.value = iso
     try {
-        await loadDirectory(locale.value,iso)
+        const language = locale.value
+        await loadDirectory(language,iso)
         if (seq !== revision || iso === data.value.country) return
-        data.value = changeMarket(data.value,iso,data.value.track,catalog.value.packs[iso].period)
+        if (language !== locale.value) await loadDirectory(locale.value,iso)
+        if (seq !== revision || !catalog.value.packs[iso]) return
+        const { period, from } = catalog.value.packs[iso]
+        const changed = changeMarket(data.value,iso,data.value.track,period)
+        adjusted.value = changed.effective_month < from ? from : ''
+        if (adjusted.value) changed.effective_month = from
+        data.value = changed
         area.value = false
         const options = Object.keys(catalog.value.countries[iso].regions).filter(k => k !== 'country_only')
         if (options.length === 1) data.value.region = options[0]
@@ -162,6 +176,7 @@ onMounted(() => {
                     @update:model-value="selectTrack"><BriefcaseBusiness :size="17" /></SelectBox>
             </div>
         </div>
+        <p v-if="adjusted" class="info-note" role="status">{{ t.adjusted }} <b>{{ month(adjusted) }}</b></p>
         <div v-if="requested" class="info-note" role="status">
             <p>{{ t.reset }}</p>
             <div class="row mt-2"><button type="button" class="text-action" @click="selectCountry(requested,true)">{{ t.confirm }}</button>

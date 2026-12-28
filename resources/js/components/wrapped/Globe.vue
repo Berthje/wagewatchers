@@ -6,11 +6,12 @@ import {
     Laptop, LocateFixed, MapPin, Minus, MousePointer2, Pause, Plus, Rotate3D, Search, Table2,
 } from '@lucide/vue'
 import FindOption from '@/components/FindOption.vue'
+import HelpTip from '@/components/HelpTip.vue'
 import { wrapped } from '@/copy/wrapped'
 import { unit } from '@/lib/filters'
 import type { Track } from '@/lib/types'
 import { useUI } from '@/lib/ui'
-import { formatBand, localHubs, type Edition, type Mode } from '@/lib/wrapped/data'
+import { formatBand, localHubs, mapScope, type Edition, type Mode } from '@/lib/wrapped/data'
 import { MAX_ZOOM, MIN_ZOOM, globeBox } from '@/lib/wrapped/projection'
 import { useGlobe } from '@/lib/wrapped/useGlobe'
 
@@ -20,9 +21,8 @@ const { t, catalog, money, locale } = useUI(wrapped)
 const mode = ref<Mode>('volume')
 const country = computed(() => p.report.filters.country)
 const allHubs = computed(() => localHubs(p.report.locations, catalog.value))
-const local = computed(() => catalog.value.countries[country.value].currency)
-const hubs = computed(() => mode.value === 'volume' ? allHubs.value :
-    allHubs.value.filter(h => catalog.value.countries[h.country].currency === local.value))
+const scope = computed(() => mapScope(p.report, catalog.value, allHubs.value, country.value, mode.value))
+const hubs = computed(() => scope.value.hubs)
 const {
     stage, canvas, flatCanvas, size, measured, view, frame, overlay, domain, active, selected, hover, area,
     immersive, flat, ready, blocked, failed, loading, reduced, grabbed, canDrag, rotating, touch,
@@ -46,13 +46,11 @@ const options = computed(() => Object.fromEntries(all.value.map(h => [h.id, h.na
 const aliases = computed(() => Object.fromEntries(hubs.value.map(h => [h.id, {aliases: [...h.aliases, h.countryName]}])))
 const cityCount = computed(() => hubs.value.filter(h => h.kind === 'city').length)
 const regionCount = computed(() => hubs.value.length - cityCount.value)
-const countries = computed(() => Object.keys(p.report.countries).length)
-const submissions = computed(() => p.report.map_submission_band || p.report.submission_band)
 const cost = (amount: number, iso = country.value) => money(amount, unit(filter.value.metric) === 'hour' ? 2 : 0,catalog.value.countries[iso].currency)
 const basis = computed(() => ({
     gross_year: t.value.annualGross, net_year: t.value.annualNet, day_rate: t.value.daily, hour_rate: t.value.hourly,
 } as Record<string, string>)[filter.value.metric] || t.value.median + ' · ' + catalog.value.metrics[filter.value.metric])
-const label = computed(() => mode.value === 'volume' ? t.value.volumeLegend : basis.value + ' · ' + local.value + ' · ' + t.value.linear)
+const label = computed(() => mode.value === 'volume' ? t.value.volumeLegend : basis.value + ' · ' + scope.value.currency + ' · ' + t.value.linear)
 const ticks = computed(() => [0, domain.value / (mode.value === 'pay' ? 2 : 4), domain.value]
     .map(n => mode.value === 'pay' ? cost(n) : n.toLocaleString(locale.value)))
 const at = (box: {top: number, left: number, width: number}) =>
@@ -138,7 +136,10 @@ const focusHub = (id: string, scroll = false) => {
                     :style="at(item)" :aria-pressed="selected === item.mark.id" @click="focusHub(item.mark.id)">
                     {{ item.mark.name }}
                 </button>
-                <div v-if="!hubs.length" class="notice"><MapPin :size="19" />{{ t.mapEmpty }}</div>
+                <div v-if="!hubs.length" class="notice" role="status">
+                    <MapPin :size="19" />
+                    {{ mode === 'pay' && allHubs.length ? t.noCurrencyPlaces.replace('{currency}', scope.currency) : t.mapEmpty }}
+                </div>
                 <button v-if="ready" class="interact" :aria-pressed="touch" @click="touch = !touch">
                     <component :is="touch ? Check : Hand" :size="16" />{{ touch ? t.done : t.interact }}
                 </button>
@@ -178,10 +179,10 @@ const focusHub = (id: string, scroll = false) => {
             </div>
         </div>
 
-        <dl v-if="submissions || countries || hubs.length" class="numbers num wrap">
-            <div v-if="submissions">
-                <dt>{{ t.submissions }}<span v-if="!report.map_submission_band"> · {{ country }}</span></dt>
-                <dd>{{ formatBand(submissions, locale) }}</dd>
+        <dl v-if="scope.submissions || scope.countries || hubs.length" class="numbers num wrap">
+            <div v-if="scope.submissions">
+                <dt>{{ t.submissions }}<span v-if="scope.countryOnly"> · {{ country }}</span></dt>
+                <dd>{{ formatBand(scope.submissions, locale) }}</dd>
             </div>
             <div v-if="hubs.length">
                 <dt>{{ cityCount ? t.cities : t.regions }}
@@ -189,9 +190,9 @@ const focusHub = (id: string, scroll = false) => {
                 </dt>
                 <dd>{{ cityCount || regionCount }}</dd>
             </div>
-            <div v-if="countries">
-                <dt>{{ t.countries }}</dt>
-                <dd>{{ countries }}</dd>
+            <div v-if="scope.countries">
+                <dt>{{ scope.countries === 1 ? t.country : t.countries }}</dt>
+                <dd>{{ scope.countries }}</dd>
             </div>
         </dl>
 
@@ -200,7 +201,9 @@ const focusHub = (id: string, scroll = false) => {
                 <span class="ticks" aria-hidden="true">
                     <span v-for="(tick, i) in ticks" :key="i">{{ tick }}</span>
                 </span>
-                <span>{{ label }}<span class="sr-only"> · {{ ticks.join(' · ') }}</span></span>
+                <span>{{ label }}<span class="sr-only"> · {{ ticks.join(' · ') }}</span>
+                    <HelpTip v-if="mode === 'pay'" :label="t.pay" :text="t.currencyHint" />
+                </span>
             </div>
             <details>
                 <summary><Table2 :size="16" />{{ t.places }} ({{ all.length }})<ChevronDown :size="16" /></summary>

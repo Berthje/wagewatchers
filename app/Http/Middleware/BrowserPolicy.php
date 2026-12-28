@@ -13,7 +13,9 @@ final class BrowserPolicy
 {
     public function handle(Request $request, Closure $next): Response
     {
-        if (config('app.preview') && $request->is('api/*') && ! $request->is('api/session', 'api/preview', 'api/preferences', 'api/peers')) {
+        $directory = $request->isMethod('GET') && $request->is('api/vocabulary/*');
+        if (config('app.preview') && $request->is('api/*') && ! $directory
+            && ! $request->is('api/session', 'api/preview', 'api/preferences', 'api/peers')) {
             return self::protect($request, response()->json(['code' => 'read_only_preview'], 403));
         }
 

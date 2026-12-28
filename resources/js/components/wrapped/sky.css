@@ -56,7 +56,8 @@
 .readout .basis { font-weight: 650; color: #3f4366; }
 .readout .sample { color: #5d617e; font-size: 11.5px; margin-top: 6px; text-wrap: balance; }
 .notice { position: absolute; gap: 10px; left: 50%; top: 46%; transform: translate(-50%, -50%); width: max-content; max-width: calc(100% - 40px); background: white; border-radius: 18px; padding: 17px 20px; box-shadow: var(--depth); font-size: 14px; font-weight: 660; }
-.notice svg { color: #5d47e5; }
+.notice { max-width: min(460px, calc(100% - 40px)); text-wrap: pretty; }
+.notice svg { color: #5d47e5; flex-shrink: 0; }
 .hud { position: absolute; bottom: 18px; inset-inline: max(var(--gutter), calc((100% - 1150px) / 2)); justify-content: space-between; gap: 14px; pointer-events: none; }
 .find-place, .buttons { pointer-events: auto; }
 .find-place { width: 213px; min-width: 0; }

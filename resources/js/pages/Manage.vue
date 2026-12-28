@@ -342,7 +342,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-    <PrismShell active="manage" :prepare-locale :title="t.title">
+    <PrismShell active="manage" :locale-pending="busy" :prepare-locale :title="t.title">
         <div class="manage-head" :class="{ 'has-history': group }">
             <div class="wrap manage-width">
                 <div class="manage-lead">

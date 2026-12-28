@@ -3,7 +3,7 @@ import { computed, nextTick, ref, useId, watch } from 'vue'
 import { Check, ChevronDown, Plus, Search } from '@lucide/vue'
 import { PopoverRoot, PopoverTrigger, PopoverPortal, PopoverContent } from 'reka-ui'
 import { normalize, useUI } from '@/lib/ui'
-import { loadDirectory, ready, termsFor } from '@/lib/directory'
+import { loadDirectory, termsFor } from '@/lib/directory'
 import type { Labels } from '@/lib/types'
 defineOptions({ inheritAttrs: false })
 const p = defineProps<{
@@ -28,7 +28,8 @@ const limit = ref(65)
 const retry = ref(false)
 let searchReady: Promise<void> | null = null
 let gesture = 0
-const waiting = computed(() => p.jobs && !ready(locale.value,'jobs') && !retry.value)
+const waiting = ref(false)
+let requestId = 0
 const caption = computed(() => p.caption || p.options[value.value || ''] || p.placeholder)
 const index = computed(() => {
     const collator = new Intl.Collator(locale.value,{sensitivity:'base',numeric:true})
@@ -68,10 +69,14 @@ const options = computed(() => {
     return result
 })
 async function titles() {
+    const id = ++requestId
     retry.value = false
-    const terms = p.jobs ? loadDirectory(locale.value,'terms-' + p.jobs).catch(() => undefined) : undefined
-    try { await loadDirectory(locale.value,'jobs') } catch { retry.value = true }
-    await terms
+    waiting.value = true
+    const terms = p.jobs ? loadDirectory(locale.value,'terms-' + p.jobs) : Promise.resolve()
+    const result = await Promise.allSettled([loadDirectory(locale.value,'jobs'),terms])
+    if (requestId !== id) return
+    retry.value = result.some(r => r.status === 'rejected')
+    waiting.value = false
 }
 function requestTitles() {
     searchReady = titles()
@@ -89,6 +94,10 @@ async function enter(event: KeyboardEvent) {
     choose(position.value)
 }
 watch(term, () => { gesture++; limit.value = 65; position.value = 0; void nextTick(reveal) })
+watch([locale, () => p.jobs], () => {
+    gesture++
+    if (open.value && p.jobs) requestTitles()
+})
 watch(open, (show) => {
     gesture++
     if (show) {

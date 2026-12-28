@@ -4,7 +4,7 @@ import { Link, router } from '@inertiajs/vue3'
 import { ArrowDown, ArrowRight, ArrowUpRight, BriefcaseBusiness, CalendarDays, ChevronDown, Clock3, Factory, Info, ListFilter, Plus, SlidersHorizontal, UsersRound, X } from '@lucide/vue'
 import { explore } from '@/copy/explore'
 import { useUI, asQuery } from '@/lib/ui'
-import { choices, facets, unit, updateFilters } from '@/lib/filters'
+import { choices, facets, facetText, unit, updateFilters } from '@/lib/filters'
 import type { Facet, Filters, Groups, Report, Summary, Track } from '@/lib/types'
 import { profile, percentiles } from '@/lib/distribution'
 import { currencyContext, nativeDisplay, rateLabel, type Fixing } from '@/lib/displayCurrency'
@@ -54,13 +54,14 @@ const heading = computed(() => {
     if (metric.startsWith('tc_')) return t.value.labelTC
     return metric.startsWith('net') ? t.value.labelNet : t.value.labelGross
 })
-const facetLabel = (k: Facet, filters: Filters) => choices(catalog.value,filters,k)[filters[k] || '']
+const facetLabel = (k: Facet, filters: Filters) => facetText(catalog.value,filters,k,t.value)
 const alternatives = computed(() => p.report.alternatives.map(filters => ({
     filters, label: [catalog.value.countries[filters.country].label, ...facets.filter(k => filters[k]).map(k => facetLabel(k,filters))].join(' · ')
 })))
 function inspectExperience(key: string, value: Summary) {
     if (loading.value) return
-    detail.value = { ...value, filters: { ...f.value, experience: key }, title: catalog.value.experience[key] }
+    const filters = f.value.experience_years ? f.value : { ...f.value, experience: key }
+    detail.value = { ...value, filters, title: facetLabel(filters.experience_years ? 'experience_years' : 'experience', filters) }
 }
 
 let request = 0
@@ -90,7 +91,7 @@ watch(() => p.report, () => { detail.value = null; how.value = false })
 </script>
 
 <template>
-    <PrismShell active="explore" :title="t.title">
+    <PrismShell active="explore" :market="selected" :locale-pending="loading" :title="t.title">
         <div class="explore-hero" :class="{ converted: display.code !== native }">
             <div class="wrap">
                 <div class="hero-heading">
@@ -98,7 +99,7 @@ watch(() => p.report, () => { detail.value = null; how.value = false })
                         <FindOption :jobs="selected.country" :model-value="selected.role" :options="titleChoices" :placeholder="selected.family ? title : t.everyone"
                             :label="t.role" :aliases="catalog.roles" allow-empty title @update:model-value="chooseRole" />
                         <span class="location-phrase"><span class="anchor-word">{{ t.in }}</span>
-                        <FindOption :model-value="selected.region" :aliases="regionNames" :options="choices(catalog,selected,'region')" :placeholder="country.label"
+                        <FindOption :disabled="loading" :model-value="selected.region" :aliases="regionNames" :options="choices(catalog,selected,'region')" :placeholder="country.label"
                             :label="t.region" allow-empty title @update:model-value="region => update({region})" /></span>
                     </h1>
                     <div class="country-range">
@@ -106,7 +107,8 @@ watch(() => p.report, () => { detail.value = null; how.value = false })
                             :options="Object.fromEntries(Object.entries(catalog.countries).map(([k,v]) => [k,v.label]))"
                             @update:model-value="value => update({ country: value })" />
                         <i></i><span><CalendarDays :size="16" />{{ t.last }}</span>
-                        <i></i><SelectBox v-if="Object.keys(currencies).length > 1" v-model="currency" plain :label="t.currency" :options="currencies" />
+                        <i></i><span v-if="pending && pending.country !== f.country">{{ country.currency }}</span>
+                        <SelectBox v-else-if="Object.keys(currencies).length > 1" v-model="currency" plain :label="t.currency" :options="currencies" />
                         <span v-else>{{ native }}</span>
                     </div>
                 </div>
@@ -117,11 +119,11 @@ watch(() => p.report, () => { detail.value = null; how.value = false })
                         :empty="t.allHours" @update:model-value="hours_band => update({hours_band})"><Clock3 /></SelectBox>
                     <SelectBox compact :model-value="selected.sector" :label="t.sector" :options="catalog.sector" :empty="t.sectors"
                         @update:model-value="sector => update({sector})"><Factory /></SelectBox>
-                    <button class="select-box select-compact open-filter" type="button" aria-haspopup="dialog" @click="filterSheet = true">
+                    <button class="select-box select-compact open-filter" type="button" :disabled="loading" aria-haspopup="dialog" @click="filterSheet = true">
                         <SlidersHorizontal />{{ t.filters }}<span v-if="extras.length">{{ extras.length }}</span>
                     </button>
                     <button v-for="key in extras" :key type="button" class="selected-chip" @click="update({ [key]:undefined })">
-                        <template v-if="key === 'age_years' || key === 'experience_years'">{{ key === 'age_years' ? t.age : t.experience }} · </template>{{ facetLabel(key, selected) }} <X :size="14" />
+                        {{ facetLabel(key, selected) }} <X :size="14" />
                     </button>
                     <button v-if="selected.include_outliers" type="button" class="selected-chip" @click="update({ include_outliers:false })">
                         {{ t.inclusive }} <X :size="14" />
@@ -129,7 +131,8 @@ watch(() => p.report, () => { detail.value = null; how.value = false })
                     <a class="jump-list" href="#packages"><ListFilter :size="16" />{{ t.jump }}<ArrowDown :size="14" /></a>
                 </div>
                 <div aria-live="polite" class="sr-only">{{ loading ? t.updating : heading + ' ' + (report.available ? money(report.p50,digits) : t.protected) }}</div>
-                <div class="pay-hero" :class="{waiting: !report.available}" :aria-busy="loading">
+                <div class="pay-hero" :class="{waiting: !report.available}" :aria-busy="loading" :inert="loading">
+                    <div v-if="loading" class="amount-loading" aria-hidden="true"><i></i>{{ t.updating }}</div>
                     <section class="earning">
                         <button class="measure-label" type="button" :aria-label="heading + ' · ' + t.numbers" aria-haspopup="dialog" @click="how = true">
                             {{ heading }}<Info :size="16" />
@@ -176,8 +179,10 @@ watch(() => p.report, () => { detail.value = null; how.value = false })
                 </div>
             </div>
         </div>
-        <PayRanges v-if="report.available" :report :digits @inspect="inspectExperience" />
-        <PayList :report :rows :digits :axes :by :loading @inspect="row => { if (!loading) detail = row }" @axis="key => visit(f, key)" @filters="filterSheet = true" @reset="reset" />
+        <div class="result-sections" :inert="loading" :aria-busy="loading">
+            <PayRanges v-if="report.available" :report :digits @inspect="inspectExperience" />
+            <PayList :report :rows :digits :axes :by :loading @inspect="row => { if (!loading) detail = row }" @axis="key => visit(f, key)" @filters="filterSheet = true" @reset="reset" />
+        </div>
         <FilterSheet v-model:open="filterSheet" :filters="selected" @apply="next => visit(next)" />
         <PackageDetail v-model:detail="detail" :digits @explore="filters => visit(filters, undefined, true)" />
         <Sheet v-model:open="how" :title="t.numbers" :description="catalog.metrics[f.metric]">

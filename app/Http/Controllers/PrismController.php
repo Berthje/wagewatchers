@@ -40,7 +40,7 @@ final class PrismController
     {
         return $this->page('Share', [
             'compare' => $request->is('*/compare'),
-            'targeted' => $request->is('*/compare') && $request->query() !== [],
+            'targeted' => $request->is('*/compare') && array_diff_key($request->query(), ['country' => true, 'track' => true]) !== [],
             'filters' => Comparison::filters($request->query()),
         ]);
     }

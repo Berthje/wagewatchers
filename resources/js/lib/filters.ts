@@ -25,6 +25,13 @@ export function choices(catalog: Catalog, f: Filters, key: Facet): Labels {
     }
 }
 
+export function facetText(catalog: Catalog, filters: Filters, key: Facet, t: {age: string, experience: string}) {
+    const value = choices(catalog,filters,key)[filters[key] ?? '']
+    if (key === 'age_years') return t.age + ' · ' + value
+    if (key === 'experience_years') return t.experience + ' · ' + value
+    return value
+}
+
 export function without<T extends object>(labels: T, key: string) {
     return Object.fromEntries(Object.entries(labels).filter(([k]) => k !== key))
 }

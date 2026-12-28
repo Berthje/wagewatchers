@@ -3,13 +3,13 @@ import { Head, Link, router } from '@inertiajs/vue3'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { PopoverRoot, PopoverTrigger, PopoverPortal, PopoverContent } from 'reka-ui'
 import { Check, ChevronDown, Globe2, KeyRound, Menu, Monitor, Moon, Plus, Sparkles, Sun } from '@lucide/vue'
-import { useUI } from '@/lib/ui'
+import { asQuery, useUI } from '@/lib/ui'
 import { api } from '@/lib/api'
-import { languages, type Locale } from '@/lib/types'
+import { languages, type Filters, type Locale } from '@/lib/types'
 import { visibleEdition, watchExpiry } from '@/lib/wrapped/season'
 import Sheet from './Sheet.vue'
 
-const shell = defineProps<{ active?: 'explore' | 'compare' | 'wrapped' | 'share' | 'manage', title: string, description?: string, prepareLocale?: (code: Locale) => Promise<unknown> }>()
+const shell = defineProps<{ active?: 'explore' | 'compare' | 'wrapped' | 'share' | 'manage', title: string, description?: string, prepareLocale?: (code: Locale) => Promise<unknown>, market?: Pick<Filters, 'country' | 'track'>, localePending?: boolean }>()
 const { props, locale, path, action, page, t } = useUI({
     explore: ['Explore', 'Verkennen', 'Explorer', 'Erkunden'],
     compare: ['Compare', 'Vergelijken', 'Comparer', 'Vergleichen'],
@@ -46,10 +46,16 @@ const modes = { light: Sun, dark: Moon, auto: Monitor }
 const theme = ref<keyof typeof modes>('auto')
 const edition = ref(props.value.edition)
 const stale = computed(() => shell.active === 'wrapped' && !edition.value)
+// Carry only public market choices. Keep profile filters, private fields and ownership out of navigation.
+const marketQuery = computed(() => {
+    const market = shell.market
+    if (!market || (market.country === 'BE' && market.track === 'employee')) return ''
+    return asQuery({country:market.country,track:market.track})
+})
 const sections = computed(() => [
-    ['explore', t.value.explore, path('explore')],
-    ['compare', t.value.compare, path('compare')],
-    ...(edition.value ? [['wrapped', 'Wrapped', path('wrapped/' + edition.value)]] : []),
+    ['explore', t.value.explore, path('explore') + marketQuery.value],
+    ['compare', t.value.compare, path('compare') + marketQuery.value],
+    ...(edition.value ? [['wrapped', 'Wrapped', path('wrapped/' + edition.value) + marketQuery.value]] : []),
 ])
 const resource = computed(() => page.url.split(/[?#]/)[0].replace(/^\/(en|nl|fr|de)\//, '/'))
 const canonical = computed(() => props.value.site + '/' + locale.value + resource.value)
@@ -62,7 +68,7 @@ function changeTheme(mode: keyof typeof modes) {
     } catch { /* Apply the choice for this page only. */ }
 }
 async function setLocale(code: Locale | null) {
-    if (changing.value) return
+    if (changing.value || shell.localePending) return
     changing.value = true
     languageError.value = false
     const origin = page.url
@@ -77,9 +83,11 @@ async function setLocale(code: Locale | null) {
         if (!mounted || page.url !== origin || (shell.active === 'wrapped' && !visibleEdition(props.value))) return
         settings.value = mobile.value = false
         const url = '/' + code + resource.value + location.search
-        router.visit(url, {
-            preserveState: true, preserveScroll: true, onSuccess() { document.documentElement.lang = code },
-        })
+        await new Promise<void>(resolve => router.visit(url, {
+            preserveState: true, preserveScroll: true,
+            onSuccess() { document.documentElement.lang = code },
+            onFinish() { resolve() },
+        }))
     } catch {
         languageError.value = true
     } finally { changing.value = false }
@@ -123,7 +131,7 @@ onMounted(() => {
     <div v-if="!stale" class="app-shell">
         <header class="topbar">
             <div class="wrap bar">
-                <Link class="brand" :href="path('explore')" aria-label="WageWatchers"><img alt="" src="/prism.webp" width="49" height="36" /><span>WageWatchers</span></Link>
+                <Link class="brand" :href="path('explore') + marketQuery" aria-label="WageWatchers"><img alt="" src="/prism.webp" width="49" height="36" /><span>WageWatchers</span></Link>
                 <nav class="tabs" :aria-label="t.menu">
                     <Link v-for="[key, text, url] in sections" :key :href="url" :aria-current="active === key ? 'page' : undefined">
                         {{ text }} <Sparkles v-if="key === 'wrapped'" :size="16" />
@@ -131,7 +139,7 @@ onMounted(() => {
                 </nav>
                 <div class="nav-actions">
                     <PopoverRoot v-model:open="settings">
-                        <PopoverTrigger class="language" :aria-label="locale.toUpperCase() + ' · ' + t.settings">
+                        <PopoverTrigger class="language" :disabled="localePending || changing" :aria-label="locale.toUpperCase() + ' · ' + t.settings">
                             <Globe2 :size="18" /><span>{{ locale.toUpperCase() }}</span><ChevronDown :size="14" />
                         </PopoverTrigger>
                         <PopoverPortal>
@@ -149,7 +157,7 @@ onMounted(() => {
                         </PopoverPortal>
                     </PopoverRoot>
                     <a class="owner" :aria-label="t.manage" :href="action('manage')"><KeyRound :size="17" /><span>{{ t.manage }}</span></a>
-                    <a class="btn primary" :href="action('share')"><Plus :size="18" /><span class="long-share">{{ t.share }}</span><span class="short-share">{{ t.short }}</span></a>
+                    <a class="btn primary" :href="action('share') + marketQuery"><Plus :size="18" /><span class="long-share">{{ t.share }}</span><span class="short-share">{{ t.short }}</span></a>
                     <button type="button" class="mobile-menu" :aria-label="t.menu" aria-haspopup="dialog" @click="mobile = true"><Menu :size="23" /></button>
                 </div>
             </div>
@@ -158,13 +166,13 @@ onMounted(() => {
             <div class="wrap">
                 <strong>{{ t.demo }}</strong>
                 <span>{{ t.notice }}</span>
-                <a :href="action('explore')">{{ t.local }} ↗</a>
+                <a :href="action('explore') + marketQuery">{{ t.local }} ↗</a>
             </div>
         </div>
-        <main id="content" tabindex="-1"><slot /></main>
+        <main id="content" tabindex="-1" :inert="changing && !!prepareLocale" :aria-busy="changing || undefined"><slot /></main>
         <footer class="footer">
             <div class="wrap">
-                <Link :href="path('explore')" class="footword"><img src="/prism.webp" width="32" height="24" alt="" />WageWatchers</Link>
+                <Link :href="path('explore') + marketQuery" class="footword"><img src="/prism.webp" width="32" height="24" alt="" />WageWatchers</Link>
                 <nav :aria-label="t.footer">
                     <Link :href="path('method')">{{ t.method }}</Link>
                     <a :href="action('manage')">{{ t.manage }}</a>
@@ -178,7 +186,7 @@ onMounted(() => {
         <nav class="mobile-nav">
             <a v-for="[key,text,url] in sections" :key :href="url">{{ text }}</a>
             <a :href="action('manage')">{{ t.manage }}</a>
-            <a :href="action('share')">{{ t.share }}</a>
+            <a :href="action('share') + marketQuery">{{ t.share }}</a>
             <a :href="path('method')">{{ t.method }}</a>
             <a :href="path('donate')">{{ t.donate }}</a>
             <a :href="action('feedback')">{{ t.feedback }}</a>

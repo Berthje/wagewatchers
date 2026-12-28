@@ -1,6 +1,6 @@
 import type { Catalog, Filters, Report, Summary, Track } from '../types'
 import { centres } from './centres'
-import { camera, clamp, globeBox, project, sphere, type Size, type View } from './projection'
+import { camera, clamp, EUROPE, globeBox, project, sphere, type Size, type View } from './projection'
 
 export type Place = {
     country: string, kind: 'region' | 'city', code: string, sample: string, p50: number,
@@ -37,7 +37,39 @@ export function localHubs(rows: Place[], catalog: Catalog): Hub[] {
 }
 export function defaultHub(hubs: Hub[], iso: string): Hub | undefined {
     const capital = iso === 'BE' ? 'brussels' : iso === 'NL' ? 'amsterdam' : ''
-    return hubs.find(h => h.country === iso && h.code === capital) || hubs.find(h => h.country === iso) || hubs[0]
+    return hubs.find(h => h.country === iso && h.code === capital) || hubs.find(h => h.country === iso)
+}
+
+export function detailArea(country?: string) {
+    return country === 'BE' || country === 'NL' || country === 'LU' ? 'benelux' : null
+}
+
+export function hubView(hub: Hub, zoom: number): View {
+    return {lat: hub.coords[0] - 5.7 / zoom, lon: hub.coords[1] + 1.9 / zoom, zoom}
+}
+
+export function overviewView(hub: Hub | undefined, size: Size): View {
+    if (!hub) return EUROPE
+    // Keep the overview when possible. The default horizon clips southern
+    // and eastern markets, especially when the viewport is narrow.
+    const [mark] = visibleMarks([hub], EUROPE, size, {[hub.id]: 1})
+    if (mark && mark.top >= 12 && mark.y < size.height - 65 && mark.x >= 16 && mark.x < size.width - 16) return EUROPE
+    return hubView(hub, EUROPE.zoom)
+}
+
+export function mapScope(report: Pick<Edition, 'countries' | 'map_submission_band' | 'submission_band'>,
+    catalog: Catalog, hubs: Hub[], country: string, mode: Mode) {
+    const currency = catalog.countries[country].currency
+    const included = (iso: string) => mode === 'volume' || catalog.countries[iso]?.currency === currency
+    const markets = Object.keys(report.countries)
+    const countries = markets.filter(included).length
+    // A Europe-wide band cannot be split by currency or reconstructed from country bands.
+    const countryOnly = countries !== markets.length || !report.map_submission_band
+    return {
+        currency, countries, countryOnly,
+        hubs: mode === 'volume' ? hubs : hubs.filter(h => included(h.country)),
+        submissions: countryOnly ? (report.countries[country] ? report.submission_band : null) : report.map_submission_band,
+    }
 }
 
 export function maximum(rows: Hub[], mode: Mode) {

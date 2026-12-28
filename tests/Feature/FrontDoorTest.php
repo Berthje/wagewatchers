@@ -34,6 +34,9 @@ it('does not expose feedback or cache private errors', function () {
 
 it('prevents owner operations on the synthetic preview host', function () {
     config(['app.preview' => true]);
+    $this->getJson('/api/vocabulary/en/GB')->assertOk()->assertJsonPath('packs.GB.currency', 'GBP');
+    $this->getJson('/api/vocabulary/nl/jobs')->assertOk()->assertJsonPath('roles.dentist.label', 'Tandarts');
+    $this->getJson('/api/vocabulary/fr/terms-BE')->assertOk()->assertJsonStructure(['terms']);
     $this->getJson('/api/entries')->assertForbidden()->assertJsonPath('code', 'read_only_preview');
     $this->postJson('/api/feedback', [])->assertForbidden();
 });

@@ -1,5 +1,5 @@
 import { computed, onMounted, onBeforeUnmount, ref, shallowRef, watch, type ComputedRef, type Ref } from 'vue'
-import { annotations, defaultHub, featuredMarks, markHeight, maximum, nearest, visibleMarks, type Frame, type Hub, type Mode } from './data'
+import { annotations, defaultHub, detailArea, featuredMarks, hubView, markHeight, maximum, nearest, overviewView, visibleMarks, type Frame, type Hub, type Mode } from './data'
 import { between, clamp, EUROPE, BENELUX, longitude, MAX_ZOOM, MIN_ZOOM, pan, pinch, type Point, type View } from './projection'
 import { canvasLand, fetchLand, type LandCloud, type Renderer } from './renderer'
 
@@ -7,7 +7,7 @@ export function useGlobe(hubs: ComputedRef<Hub[]>, country: ComputedRef<string>,
     const stage = ref<HTMLElement>(), canvas = ref<HTMLCanvasElement>(), flatCanvas = ref<HTMLCanvasElement>()
     const size = shallowRef({width: 1200, height: 456}), measured = ref(false)
     const view = shallowRef<View>(EUROPE)
-    const area = ref<'europe' | 'benelux'>('europe')
+    const area = ref<'europe' | 'benelux' | null>('europe')
     const flat = ref(false), immersive = ref(false), loading = ref(false), failed = ref(false), blocked = ref(false)
     const visible = ref(false), reduced = ref(false), rotating = ref(false), touch = ref(false), grabbed = ref(false)
     const selected = ref(defaultHub(hubs.value, country.value)?.id || '')
@@ -244,18 +244,21 @@ export function useGlobe(hubs: ComputedRef<Hub[]>, country: ComputedRef<string>,
     }
     function region(preset: 'europe' | 'benelux') {
         area.value = preset
+        if (preset === 'benelux' && !detailArea(hubs.value.find(h => h.id === selected.value)?.country)) selected.value = ''
         fly(preset === 'benelux' ? BENELUX : EUROPE)
     }
     function reset() {
-        selected.value = defaultHub(hubs.value, country.value)?.id || ''
-        region('europe')
+        const hub = defaultHub(hubs.value, country.value)
+        selected.value = hub?.id || ''
+        area.value = 'europe'
+        fly(overviewView(hub, size.value))
     }
     function rotate() {
         if (reduced.value) return
         flight = undefined
         hover.value = ''
         rotating.value = !rotating.value
-        if (rotating.value) play()
+        if (rotating.value) { area.value = null; play() }
     }
     function zoom(factor: number) {
         const base = flight?.to || view.value
@@ -264,11 +267,11 @@ export function useGlobe(hubs: ComputedRef<Hub[]>, country: ComputedRef<string>,
         // Keep a visible selection in view when the user asks for more detail.
         // Preserve the camera when they have dragged to another part of the map.
         if (target && frame.value.marks.some(m => m.id === target.id) && zoom > base.zoom && zoom >= 1.5) {
-            area.value = 'benelux'
-            fly({lat: target.coords[0] - 5.7 / zoom, lon: target.coords[1] + 1.9 / zoom, zoom})
-        } else if (zoom < base.zoom && zoom <= 1.65 && area.value === 'benelux') {
+            area.value = detailArea(target.country)
+            fly(hubView(target, zoom))
+        } else if (zoom < base.zoom && zoom <= 1.65 && area.value !== 'europe') {
             area.value = 'europe'
-            fly({...EUROPE,zoom})
+            fly({...overviewView(target, size.value), zoom})
         } else fly({...base,zoom})
     }
     function pick(id?: string, locate = false) {
@@ -278,8 +281,8 @@ export function useGlobe(hubs: ComputedRef<Hub[]>, country: ComputedRef<string>,
         selected.value = hub.id
         if (locate && ready.value) {
             const z = Math.max(BENELUX.zoom, view.value.zoom)
-            area.value = 'benelux'
-            fly({lat: hub.coords[0] - 5.7 / z, lon: hub.coords[1] + 1.9 / z, zoom: z})
+            area.value = detailArea(hub.country)
+            fly(hubView(hub, z))
         }
     }
     function key(event: KeyboardEvent) {
@@ -293,6 +296,7 @@ export function useGlobe(hubs: ComputedRef<Hub[]>, country: ComputedRef<string>,
         }
         if (map[event.key] && !event.ctrlKey && !event.metaKey && !event.altKey) {
             event.preventDefault()
+            if (event.key.startsWith('Arrow')) area.value = null
             map[event.key]()
         }
     }
@@ -342,12 +346,12 @@ export function useGlobe(hubs: ComputedRef<Hub[]>, country: ComputedRef<string>,
             }
             if (target) selected.value = target
             view.value = pinch(gesture.view, size.value, anchor, next, distance / gesture.distance)
-            const {lat, lon, zoom} = view.value
-            area.value = zoom >= 1.65 && Math.abs(lat - BENELUX.lat) < 9 && Math.abs(lon - BENELUX.lon) < 12 ? 'benelux' : 'europe'
+            area.value = view.value.zoom < 1.65 ? 'europe' : detailArea(hubs.value.find(h => h.id === target)?.country)
         } else {
             const dx = p.x - prior.x, dy = p.y - prior.y
             if (!moved && Math.abs(dx) + Math.abs(dy) < 3) return
             moved = true
+            area.value = null
             view.value = pan(view.value, dx, dy, size.value)
             pointers.set(event.pointerId, p)
         }
@@ -370,16 +374,19 @@ export function useGlobe(hubs: ComputedRef<Hub[]>, country: ComputedRef<string>,
         grabbed.value = false
     })
     watch(frame, schedule, {flush: 'post'})
-    watch(mode, () => {
-        if (reduced.value || !visible.value || !ready.value) { levels.value = heights(); return }
-        growing = {from: levels.value, to: heights(), start: performance.now()}
-        play()
+    watch(ready, on => {
+        if (on && view.value === EUROPE) view.value = overviewView(active.value, size.value)
     })
-    watch([hubs, country], () => {
-        growing = undefined
-        levels.value = heights()
-        if (!hubs.value.some(h => h.id === selected.value)) selected.value = defaultHub(hubs.value, country.value)?.id || ''
+    watch([hubs, country, mode], (_, [, previousCountry, previousMode]) => {
         hover.value = ''
+        if (country.value !== previousCountry || !hubs.value.some(h => h.id === selected.value)) reset()
+        if (mode.value !== previousMode && !reduced.value && visible.value && ready.value) {
+            growing = {from: levels.value, to: heights(), start: performance.now()}
+            play()
+        } else {
+            growing = undefined
+            levels.value = heights()
+        }
     })
 
     return {

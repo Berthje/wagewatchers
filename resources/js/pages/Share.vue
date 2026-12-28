@@ -63,7 +63,7 @@ const summary = computed(() => {
 })
 </script>
 <template>
-    <PrismShell :title :prepare-locale :active="compare ? 'compare' : 'share'">
+    <PrismShell :title :market="filters" :locale-pending="marketPending || busy" :prepare-locale :active="compare ? 'compare' : 'share'">
         <div class="contribution">
             <div v-if="stopped" class="wrap stopped">
                 <h1>{{ t.stopped }}</h1>

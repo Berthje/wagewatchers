@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { test, expect, go, demo, noOverflow } from './setup'
+import { test, expect, go, demo, noOverflow, select } from './setup'
 
 async function edition(page: Page) {
     await go(page, '/en/explore', true)
@@ -67,6 +67,31 @@ test('the edition still works when interactive geography is unavailable', async 
     await page.locator('.notes tbody button').filter({hasText:'Leuven'}).click()
     await expect(page.locator('.readout .city')).toHaveText('Leuven')
     await expect(page.locator('.readout .basis')).toContainText('Median annual gross')
+})
+
+test('changing country replaces the active place and clears the pay map for an unpublished currency', async ({page}) => {
+    await page.emulateMedia({reducedMotion:'reduce'})
+    await edition(page)
+    await expect(page.locator('.readout .city')).toHaveText('Brussels')
+    await select(page,'Country','Netherlands')
+    await expect(page.locator('.readout .city')).toHaveText('Amsterdam')
+    await page.getByRole('button',{name:'Median pay',exact:true}).click()
+    await expect(page.locator('.legend')).toContainText('EUR')
+    await select(page,'Country','United Kingdom')
+    await expect(page).toHaveURL(/country=GB/)
+    await expect(page.locator('.masthead .intro')).toContainText('Europe')
+    await expect(page.locator('.stage .notice')).toContainText('GBP')
+    await expect(page.locator('.readout, .atlas .numbers, .atlas .notes')).toHaveCount(0)
+    await expect(page.locator('nav.tabs a[href*="/compare"]')).toHaveAttribute('href',/country=GB/)
+    await page.getByRole('button',{name:'Volume',exact:true}).click()
+    await expect(page.locator('.atlas .numbers')).toBeVisible()
+    await expect(page.locator('.readout')).toHaveCount(0)
+    await expect(page.locator('.stage .hub[aria-pressed=true]')).toHaveCount(0)
+    await page.reload()
+    await expect(page.locator('.stories .empty')).toContainText('United Kingdom')
+    await expect(page.locator('.stage .hub')).toHaveCount(2)
+    await expect(page.locator('.readout')).toHaveCount(0)
+    await noOverflow(page)
 })
 
 test.describe('touch exploration', () => {

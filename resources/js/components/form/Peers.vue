@@ -4,7 +4,7 @@ import { ArrowDownRight, ArrowUpRight, ChevronDown, RefreshCw, ShieldCheck } fro
 import { api, describe } from '@/lib/api'
 import { useUI } from '@/lib/ui'
 import { comparisonFor, position } from '@/lib/entry'
-import { choices, facets, unit } from '@/lib/filters'
+import { facets, facetText, unit } from '@/lib/filters'
 import type { Filters, Preview, Report } from '@/lib/types'
 import { explore } from '@/copy/explore'
 import SelectBox from '../SelectBox.vue'
@@ -52,7 +52,7 @@ const interval = computed(() => {
 const digits = computed(() => unit(scope.value.metric) === 'hour' ? 2 : 0)
 const hasFacets = computed(() => facets.some(k => scope.value[k]))
 const label = (f: Filters) => [catalog.value.countries[f.country].label,catalog.value.tracks[f.track],
-    ...facets.filter(k => f[k]).map(k => choices(catalog.value,f,k)[f[k]!])].join(' · ')
+    ...facets.filter(k => f[k]).map(k => facetText(catalog.value,f,k,t.value))].join(' · ')
 const error = ref('')
 const loading = ref(false)
 const custom = ref(false)

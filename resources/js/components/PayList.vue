@@ -2,7 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import { ArrowDown, ArrowUp, ArrowUpDown, ChevronRight, Search, SlidersHorizontal, X } from '@lucide/vue'
 import { asQuery, normalize, shortBenefit, useUI } from '@/lib/ui'
-import { choices, facets } from '@/lib/filters'
+import { choices, facets, facetText } from '@/lib/filters'
 import type { Facet, Filters, Groups, Report, Summary } from '@/lib/types'
 import { explore } from '@/copy/explore'
 import SelectBox from './SelectBox.vue'
@@ -48,7 +48,7 @@ const text = computed(() => p.by ? choices(catalog.value, f.value, p.by) : {sele
     catalog.value.roles[f.value.role || '']?.label || catalog.value.families[f.value.family || ''] || t.value.everyone})
 const descriptor = computed(() => [
     catalog.value.countries[f.value.country].label,
-    ...facets.filter(facet => f.value[facet]).map(facet => choices(catalog.value,f.value,facet)[f.value[facet]!]),
+    ...facets.filter(facet => f.value[facet]).map(facet => facetText(catalog.value,f.value,facet,t.value)),
     catalog.value.metrics[f.value.metric],
 ].join(' · '))
 const groups = computed(() => Object.entries(p.rows).map(([key,row]) => {
