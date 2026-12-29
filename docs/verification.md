@@ -35,17 +35,17 @@ foreach ($engine in 'chromium','firefox','webkit') {
 Remove-Item Env:WW_BROWSER
 ```
 
-## Results for the European release
+## European release checks on 29 December 2026
 
 | Check | Result and scope |
 | --- | --- |
-| Pest | 470 tests and 7,773 assertions passed. Covers decimal input, country and track isolation, benefits, ownership, access control, migration rehearsal, disclosure and invalidation. |
-| Vitest | 65 tests passed across seven suites. |
-| Chrome | 65 browser scenarios passed, including a two-touch zoom anchored near Brussels. |
-| Firefox and WebKit | 64 passed in each. The two-touch scenario uses the Chromium DevTools protocol and is skipped in these engines. A WebKit timeout opening the freelance selector did not recur in seven isolated reruns or the full repeat. |
+| Pest | 558 tests and 13,980 assertions passed. Covers decimal input, country and track isolation, benefits, ownership, access control, migration rehearsal, disclosure and invalidation. |
+| Vitest | 86 tests passed across nine suites. |
+| Chrome | 80 browser scenarios passed, including consent preview, publication and withdrawal of fictional posts, group profiles and two-touch zoom near Brussels. |
+| Firefox and WebKit | 79 passed in each. The two-touch scenario uses the Chromium DevTools protocol and is skipped in these engines. |
 | Static and dependency checks | TypeScript, Pint and Composer validation passed. npm and Composer audits reported no advisories at test time. |
 | Presentation | The browser suites check representative widths from 320 to 1,440 CSS pixels, keyboard focus, touch, reduced motion, fallback rendering and both color schemes. Axe checks selected states against WCAG A and AA rules through 2.2. |
-| Runtime | The isolated production build served all eight routes in each of four languages with SSR, canonical URLs, language alternates and matching assets. A separate HTTPS drill checked the two-browser lifecycle, an unavailable session store and an unavailable renderer. |
+| Runtime | The live HTTPS check covered nine main routes in all four languages with SSR, canonical URLs, language alternates and matching assets. Individual posts were tested in the isolated local sandbox. A separate HTTPS drill checked the two-browser lifecycle, an unavailable session store and an unavailable renderer. |
 | Recovery | The drills covered logical restoration with withdrawal reconciliation, a repeated import with zero new origins, migration rollback, encrypted WAL replay to a named point and a timestamp, and rejection of damaged recovery inputs. |
 
 These results are a dated baseline. Browser engines on a workstation cannot demonstrate physical-device performance. Automated accessibility checks cover only some requirements. Repeat manual checks with a real phone, screen reader, keyboard, 200% zoom and enlarged text when changing a view.
@@ -56,13 +56,15 @@ These results are a dated baseline. Browser engines on a workstation cannot demo
 
 | Route | Initial JavaScript | Initial CSS |
 | --- | ---: | ---: |
-| Explore | 142.3 | 14.9 |
-| Share and compare | 177.1 | 15.4 |
-| My entries | 159.1 | 13.3 |
-| Feedback | 136.4 | 10.9 |
-| Method | 106.8 | 9.8 |
-| Donate | 97.7 | 10.1 |
-| Wrapped | 152.9 | 16.1 |
+| Explore | 153.8 | 16.6 |
+| Share and compare | 172.0 | 14.5 |
+| My entries | 166.3 | 13.8 |
+| Public post list | 132.4 | 11.3 |
+| Individual post | 105.5 | 10.7 |
+| Feedback | 139.5 | 11.1 |
+| Method | 109.1 | 9.8 |
+| Donate | 98.3 | 10.1 |
+| Wrapped | 158.6 | 16.6 |
 | Per-route ceiling | 180 | 24 |
 
 The optional WebGL bundle measured 130.6 KiB against 230 KiB. Globe geometry and the SVG fallback together measured 45.4 KiB against 90 KiB.
@@ -73,9 +75,9 @@ Run this additional test separately. It requires the local `ww_stats` test datab
 docker compose exec -T -e DB_DATABASE=ww_stats php php -d memory_limit=192M vendor/bin/pest tests/Feature/Publications/ScaleBenchmark.php --compact
 ```
 
-The local run passed eight assertions. It wrote 3,072 synthetic employee series across two years, eight occupations and two countries. A single publication took 10.36 seconds and 100.85 MiB of additional peak PHP memory. It produced 43,008 internal scores and 339 public pages. The largest stored page measured 620,040 bytes.
+The local run passed eight assertions. It wrote 3,072 synthetic employee series across two years, eight occupations and two countries. A single publication took 13.76 seconds and 120.85 MiB of additional peak PHP memory. It produced 43,008 internal scores and 451 public pages. The largest stored page measured 917,042 bytes.
 
-A single cold explorer read took 15.22 ms. Across 40 warm calls per operation, service-level p95 was 5.96 ms for exploration, 5.36 ms for browsing and 4.73 ms for Wrapped. These measurements use the in-process array cache. They exclude Redis, TLS, SSR, browser rendering and concurrent users. Measure end-to-end production behavior separately.
+A single cold explorer read took 20.37 ms. Across 40 warm calls per operation, service-level p95 was 10.59 ms for exploration, 7.28 ms for browsing and 11.59 ms for Wrapped. These measurements use the in-process array cache. They exclude Redis, TLS, SSR, browser rendering and concurrent users. Measure end-to-end production behavior separately.
 
 ## Release smoke test
 
