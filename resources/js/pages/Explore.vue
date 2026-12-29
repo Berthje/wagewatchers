@@ -31,7 +31,7 @@ const display = computed(() => nativeDisplay(p.fx, native.value, currency.value)
 watch(native, code => { currency.value = code })
 watch(display, active => { if (currency.value !== active.code) currency.value = active.code })
 provide(currencyContext, display)
-const { t, path, action, catalog, props, money, month, locale } = useUI(explore, display)
+const { t, path, action, catalog, props, money, month, locale, sampleText } = useUI(explore, display)
 const currencies = computed(() => Object.fromEntries([native.value,...(p.fx.date && p.fx.rates[native.value] ? Object.keys(p.fx.rates) : [])].map(code => [code,code])))
 const fixingDate = computed(() => p.fx.date ? new Intl.DateTimeFormat(locale.value, {
     day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC',
@@ -193,7 +193,7 @@ watch(() => p.report, () => { detail.value = null; how.value = false })
                         </div>
                         <div v-if="report.available" class="evidence">
                             <UsersRound :size="18" />
-                            <span>{{ report.sample }} {{ employee ? t.sample : t.packages }}</span>
+                            <span>{{ sampleText(report.sample) }} {{ employee ? t.sample : t.packages }}</span>
                         </div>
                         <div v-else class="first-group">
                             <h2>{{ t.protected }}</h2>

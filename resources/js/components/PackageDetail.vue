@@ -16,8 +16,14 @@ import Sheet from './Sheet.vue'
 const p = defineProps<{ digits: number, current: Filters, period: {from:string,to:string} | null }>()
 const detail = defineModel<(Summary & { title: string, filters: Filters }) | null>('detail', { required: true })
 const emit = defineEmits<{ explore: [value: Filters] }>()
-const { t, path, catalog, money, month, props } = useUI({
+const { t, path, catalog, money, month, props, sampleText } = useUI({
     ...explore,
+    protectedBenefits: [
+        'This group has no published benefit rates yet. We show them when enough people answer and the results pass our privacy checks.',
+        'Voor deze groep zijn nog geen percentages beschikbaar. We tonen ze zodra er genoeg antwoorden zijn en de privacycontroles slagen.',
+        'Les taux de cette catégorie seront publiés lorsque les réponses seront assez nombreuses et les critères de confidentialité remplis.',
+        'Für diese Gruppe liegen noch keine veröffentlichten Anteile vor. Wir zeigen sie, sobald genügend Antworten die Datenschutzprüfung bestehen.',
+    ],
     optIn: [
         'See pay and benefits together for people who chose to post. Only filters shown on public posts carry over.',
         'Bekijk loon en voordelen samen voor wie zelf een bericht deelde. Alleen filters die op openbare berichten staan, gaan mee.',
@@ -70,7 +76,7 @@ const typical = computed(() => {
                 <p>{{ detail.median_band ? t.medianRange : t.median }}</p>
                 <strong class="num" :class="{ wide: (value?.length || 0) > 10 }">{{ value }}</strong>
                 <div class="summary-evidence">
-                    <span><UsersRound :size="15" />{{ detail.sample }} {{ t.packages }}</span>
+                    <span><UsersRound :size="15" />{{ sampleText(detail.sample) }} {{ t.packages }}</span>
                     <span v-if="period">{{ month(period.from) }} – {{ month(period.to) }}</span>
                 </div>
             </section>
@@ -108,6 +114,10 @@ const typical = computed(() => {
                         </div>
                     </template>
                 </dl>
+            </section>
+            <section v-if="!hasBenefits && filters.track === 'employee'">
+                <h3>{{ t.common }}</h3>
+                <p class="sub mt-2">{{ t.protectedBenefits }}</p>
             </section>
             <div class="individual">
                 <a class="text-action" :href="path('posts') + postsForGroup(filters, props.post_benefits)">{{ t.posts }} <ArrowRight :size="17" /></a>

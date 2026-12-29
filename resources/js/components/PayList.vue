@@ -17,7 +17,7 @@ const emit = defineEmits<{
     axis: [key?: Facet], filters: [], reset: [],
     inspect: [row: Summary & { filters: Filters, title: string }]
 }>()
-const { catalog, path, money, locale, t, props } = useUI({
+const { catalog, path, money, locale, t, props, sampleText } = useUI({
     ...explore,
     heading: ['Salary list', 'Loonlijst', 'Liste des salaires', 'Gehaltsliste'],
     group: ['Group by', 'Groeperen op', 'Grouper par', 'Gruppieren nach'],
@@ -68,7 +68,9 @@ const groups = computed(() => Object.entries(p.rows).map(([key,row]) => {
     const top = benefit ? shortBenefit(catalog.value.packs[row.filters.country].benefits[benefit.key].label) + ' · ' + benefit.rate : null
     return { ...row, key, title: text.value[key] || '', top }
 }))
-const hasTop = computed(() => groups.value.some(group => group.top))
+// Keep a dedicated column only when most groups have publishable benefits.
+// A sparse benefit stays with its own row, including on narrow screens.
+const hasTop = computed(() => groups.value.filter(group => group.top).length > groups.value.length / 2)
 const hasBands = computed(() => groups.value.some(group => group.median_band))
 const hasMiddle = computed(() => groups.value.some(group => group.p25 !== null && group.p75 !== null))
 const canCompare = computed(() => groups.value.length > 1)
@@ -155,7 +157,10 @@ watch(() => [p.report.release, p.by, JSON.stringify(f.value)], () => {
                     </td>
                     <th scope="row">
                         <a :href="path('explore') + asQuery(row.filters)" aria-haspopup="dialog" @click.exact.prevent="emit('inspect', row)">
-                            {{ row.title }}<small>{{ row.sample }} {{ t.count.toLowerCase() }}</small>
+                            {{ row.title }}<small>{{ sampleText(row.sample) }} {{ t.count.toLowerCase() }}</small>
+                            <small v-if="row.top" class="row-perk" :class="{ 'has-column': hasTop }">
+                                <span class="sr-only">{{ t.perk }} · </span>{{ row.top }}
+                            </small>
                         </a>
                     </th>
                     <td class="col-p50 num" :class="{ 'median-interval': row.median_band }">
@@ -167,8 +172,11 @@ watch(() => [p.report.release, p.by, JSON.stringify(f.value)], () => {
                         <template v-if="row.p25 !== null && row.p75 !== null">{{ money(row.p25, digits) }} – {{ money(row.p75, digits) }}</template>
                         <template v-else><span aria-hidden="true" class="muted">—</span><span class="sr-only">{{ t.missing }}</span></template>
                     </td>
-                    <td class="col-sample num">{{ row.sample }}</td>
-                    <td v-if="hasTop" class="col-top">{{ row.top || '—' }}</td>
+                    <td class="col-sample num">{{ sampleText(row.sample) }}</td>
+                    <td v-if="hasTop" class="col-top">
+                        <template v-if="row.top">{{ row.top }}</template>
+                        <template v-else><span aria-hidden="true">—</span><span class="sr-only">{{ t.missing }}</span></template>
+                    </td>
                     <td class="tail"><ChevronRight :size="17" /></td>
                 </tr>
             </tbody>
@@ -189,7 +197,7 @@ watch(() => [p.report.release, p.by, JSON.stringify(f.value)], () => {
                 <h3>{{ g.title }}</h3>
                 <div class="between stat-line mt-4 flex-wrap"><span>{{ g.median_band ? t.medianRange : t.median }}</span><b class="num">{{ medianText(g,money,digits) }}</b></div>
                 <div v-if="g.p25 !== null && g.p75 !== null" class="between stat-line flex-wrap"><span>{{ t.middle }}</span><b class="num">{{ money(g.p25, digits) }} – {{ money(g.p75, digits) }}</b></div>
-                <div class="between stat-line"><span>{{ t.count }}</span><b class="num">{{ g.sample }}</b></div>
+                <div class="between stat-line"><span>{{ t.count }}</span><b class="num">{{ sampleText(g.sample) }}</b></div>
             </section>
             <div v-if="delta !== null" class="between stat-line flex-wrap"><span>{{ t.difference }}</span><b>{{ money(delta,digits) }}</b></div>
             <template v-else>
@@ -246,6 +254,8 @@ small { display: none; color: var(--muted); font-size: 12px; font-weight: 535; m
 .method a:hover { text-decoration-thickness: 2px; }
 .empty { padding: 23px 18px; border-radius: 16px; background: var(--wash); color: var(--muted); font-size: 14px; display: grid; justify-items: start; gap: 8px; }
 .comparison-line { margin-bottom: 16px; }
+.row-perk { display: block; color: var(--violet); font-size: 13px; font-weight: 580; overflow-wrap: anywhere; }
+@media (min-width: 1031px) { .row-perk.has-column { display: none; } }
 @media (max-width: 1030px) { .col-top { display: none; } }
 @media (max-width: 790px) {
     .list-title { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 10px; }
@@ -272,6 +282,7 @@ small { display: none; color: var(--muted); font-size: 12px; font-weight: 535; m
     .list-wrap > p { font-size: 14px; }
     tbody a { padding-block: 15px; overflow-wrap: anywhere; }
     td,th { padding-inline: 4px; }
+    .row-perk { font-size: 12px; text-wrap: balance; }
     .col-p50 small { font-size: 11px; max-width: 46vw; margin-left: auto; white-space: normal; text-wrap: balance; }
     .col-p50 b { font-size: clamp(12px, 3.6vw, 14px); }
     .col-p50.median-interval b { max-width: 44vw; margin-left: auto; }

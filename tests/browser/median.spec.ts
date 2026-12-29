@@ -80,3 +80,39 @@ test('private review inside a protected median range has neither a rank nor a di
     await expect(peers).not.toContainText('€4,200')
     await noOverflow(page)
 })
+
+test('localises contribution bands and keeps a sparse benefit with its row at every width', async ({page}) => {
+    await page.setViewportSize({width:1366,height:880})
+    await go(page,'/nl/explore?country=BE',true)
+    await page.route('**/nl/explore?country=BE*',async route => {
+        const response = await route.fetch()
+        const payload = await response.json()
+        const props = payload.props
+        props.report.sample = '1,000–2,499'
+        props.by = 'experience'
+        props.axes = ['experience']
+        const group = {...ordinaryGroup,sample:'1,000–2,499'}
+        props.rows = {
+            '0_2':{...group,filters:{...props.report.filters,experience:'0_2'}},
+            '3_5':{...group,filters:{...props.report.filters,experience:'3_5'}},
+            '6_10':{...protectedGroup,filters:{...props.report.filters,experience:'6_10'}},
+        }
+        await route.fulfill({response,json:payload})
+    })
+    await select(page,'Sector','IT en technologie')
+    await expect(page.locator('.evidence')).toContainText('1.000–2.499')
+    const list = page.locator('#packages')
+    await expect(list.locator('thead .col-top')).toHaveCount(0)
+    const note = list.locator('tbody .row-perk')
+    await expect(note).toBeVisible()
+    await expect(note).toContainText('Maaltijdcheques')
+    await expect(note).toContainText('75–100%')
+    await list.locator('tbody tr').first().getByRole('link').click()
+    const detail = page.getByRole('dialog')
+    await expect(detail).toContainText('1.000–2.499')
+    await expect(detail).toContainText('nog geen percentages')
+    await page.keyboard.press('Escape')
+    await page.setViewportSize({width:320,height:820})
+    await expect(note).toBeVisible()
+    await noOverflow(page)
+})

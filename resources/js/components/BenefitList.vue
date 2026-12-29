@@ -6,7 +6,7 @@ import type { Summary } from '@/lib/types'
 import { benefitRates } from '@/lib/groupBenefits'
 import { explore } from '@/copy/explore'
 const p = defineProps<{ data: Summary, country: string, limit?: number, wide?: boolean }>()
-const { t, catalog } = useUI(explore)
+const { t, catalog, sampleText } = useUI(explore)
 const icons: Record<string, typeof Award> = { meal_vouchers: Utensils, eco_vouchers: Leaf, company_car: CarFront, pension: ShieldCheck, insurance: BriefcaseMedical, holiday_pay: Ticket, ikb: Gift, year_end: Award, employer_bike: Bike, commute: TrainFront, home_office: House }
 const benefits = computed(() => benefitRates(p.data).slice(0, p.limit)
     .map(row => ({ ...row, name: catalog.value.packs[p.country].benefits[row.key].label })))
@@ -19,7 +19,7 @@ const ranges = computed(() => benefits.value.some(row => row.protected))
         <li v-for="({key:k,name,rate,protected:band},i) in benefits" :key="k">
             <span class="benefit-icon" :class="k === 'meal_vouchers' ? 'v0' : k === 'eco_vouchers' ? 'v2' : 'v' + (i % 3)"><component :is="icons[k] || Coins" :size="20" /></span>
             <span class="benefit-name">{{ limit ? shortBenefit(name) : name }}
-                <small v-if="!limit">{{ band ? "50+" : data.benefit_samples[k] }} {{ t.responses }}</small>
+                <small v-if="!limit">{{ band ? "50+" : sampleText(data.benefit_samples[k]) }} {{ t.responses }}</small>
             </span>
             <b class="num">{{ rate }}</b>
         </li>

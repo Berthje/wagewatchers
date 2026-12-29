@@ -213,6 +213,10 @@ describe('public encodings', () => {
         expect(maximum([], 'volume')).toBe(0)
         expect(markHeight(h,'volume',0)).toBe(0)
         expect(formatBand('1,000–2,499', 'de')).toBe('1.000–2.499')
+        expect(formatBand('1,000–2,499', 'nl')).toBe('1.000–2.499')
+        expect(formatBand('1,000–2,499', 'fr')).toBe('1\u202f000–2\u202f499')
+        expect(formatBand('5,000+', 'en')).toBe('5,000+')
+        expect(formatBand('50+', 'fr')).toBe('50+')
         expect(formatBand(null, 'en')).toBe('—')
     })
 

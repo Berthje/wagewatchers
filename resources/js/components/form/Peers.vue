@@ -11,7 +11,7 @@ import { explore } from '@/copy/explore'
 import SelectBox from '../SelectBox.vue'
 
 const p = defineProps<{ preview: Preview, base: Filters | null }>()
-const { t, money, locale, catalog } = useUI({
+const { t, money, locale, catalog, sampleText } = useUI({
     ...explore,
     vs: ['Your comparison', 'Jouw vergelijking', 'Votre comparaison', 'Dein Vergleich'],
     yours: ['Your pay', 'Jouw bedrag', 'Votre montant', 'Dein Betrag'],
@@ -119,7 +119,7 @@ onBeforeUnmount(() => ctrl?.abort())
                 <div v-else class="between"><span>{{ t.range }}</span><b class="num">{{ position(mine,report) }}</b></div>
                 <div v-if="report.p25 !== null && report.p75 !== null" class="between"><span><i v-if="interval" class="middle" aria-hidden="true"></i>{{ t.middle }}</span><b class="num">{{ money(report.p25,digits) }} – {{ money(report.p75,digits) }}</b></div>
                 <details class="evidence-copy">
-                    <summary><span>{{ report.sample }} {{ t.packages }}<template v-if="scope.include_outliers"> · {{ t.inclusive }}</template></span><ChevronDown :size="15" /></summary>
+                    <summary><span>{{ sampleText(report.sample) }} {{ t.packages }}<template v-if="scope.include_outliers"> · {{ t.inclusive }}</template></span><ChevronDown :size="15" /></summary>
                     <p><template v-if="!scope.include_outliers">{{ t.normal }} · </template>{{ report.median_band ? t.medianRangeMeaning : t.approx }}</p>
                 </details>
             </template>

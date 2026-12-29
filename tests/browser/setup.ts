@@ -33,6 +33,9 @@ export async function role(page: Page, title: string) {
     await page.locator('button[aria-label^="Role · "]').first().click()
     await page.locator('.find-input input').fill(title)
     await page.keyboard.press('Enter')
+    // Enter can wait for the extended catalogue. Moving focus to the region
+    // before selection completes dismisses the popover and cancels that choice.
+    await expect(page.locator('.find-input input')).toBeHidden()
 }
 export async function job(page: Page, track?: string, country = 'Belgium', title = 'Process operator') {
     if(country !== 'Belgium') await select(page,'Country of work',country)

@@ -1,4 +1,5 @@
 import { computed, inject, type ComputedRef } from 'vue'
+import { formatBand } from './sample'
 import { expanded } from './directory'
 import { usePage } from '@inertiajs/vue3'
 import { languages, type Filters, type Locale, type PageData } from './types'
@@ -45,9 +46,10 @@ export function useUI<T extends Phrases>(copy: T, display = inject<ComputedRef<D
     const month = (value: string) => new Intl.DateTimeFormat(locales[locale.value], {
         month: 'short', year: 'numeric', timeZone: 'UTC',
     }).format(new Date(value + '-01T00:00:00Z'))
+    const sampleText = (band: string | null | undefined) => formatBand(band, locale.value)
     const currency = computed(() => display?.value.code || 'EUR')
     const converted = computed(() => !!display?.value.divisor)
-    return { page, props, catalog, t, locale, path, action, money, month, currency, converted }
+    return { page, props, catalog, t, locale, path, action, money, month, currency, converted, sampleText }
 }
 
 export function shortBenefit(label: string) {

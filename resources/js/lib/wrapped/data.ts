@@ -214,11 +214,7 @@ export function cleanScope(filters: Filters): Filters {
     return {country, metric, track, include_outliers}
 }
 
-export function formatBand(band: string | null, locale: string) {
-    if (!band) return '—'
-    const format = new Intl.NumberFormat(locale, {useGrouping: true})
-    return band.replace(/[0-9,]+/g, n => format.format(Number(n.replaceAll(',', ''))))
-}
+export { formatBand } from '../sample'
 
 /** A common scale requires published medians in the selected country's own
  * currency. Keep that country first and never substitute a different market. */
