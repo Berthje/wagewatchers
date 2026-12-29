@@ -87,6 +87,7 @@ export const filterLabels = {
 } satisfies Phrases
 
 export const explore = {
+    posts: ['Individual salary posts', 'Individuele loonberichten', 'Salaires individuels', 'Einzelne Gehaltsbeiträge'],
     currency: ['Display currency', 'Weergavevaluta', 'Devise d’affichage', 'Anzeigewährung'],
     conversion: ['Only the displayed figures are converted. Entries and comparisons keep their local currency.', 'Alleen de weergave is omgerekend. Bijdragen en vergelijkingen blijven in de lokale munt.', 'Seul l’affichage est converti. Les saisies et comparaisons restent en devise locale.', 'Nur die Anzeige wird umgerechnet. Angaben und Vergleiche bleiben in Landeswährung.'],
     approx: ['Approximate', 'Bij benadering', 'Estimation', 'Näherungswert'],

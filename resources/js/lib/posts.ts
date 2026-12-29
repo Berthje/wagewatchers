@@ -1,4 +1,4 @@
-import type { Catalog, Entry, Track } from './types'
+import type { Catalog, Entry, Filters, Track } from './types'
 
 // Only this deliberately small public projection can reach a post card.
 export type SalaryPost = {
@@ -27,6 +27,17 @@ export function postQuery(filters: PostFilters = {}, cursor?: string | null) {
     // Match the canonical order used for Inertia URLs and return links.
     query.sort()
     return query.size ? '?' + query.toString() : ''
+}
+
+// The table and an open row share this handoff. Only the broad fields shown
+// on an opt-in post are eligible, including benefits for the active market.
+export function postsForGroup(filters: Filters, benefits: readonly string[] = []) {
+    const {country,track,family,role,experience,hours_band,sector,benefit} = filters
+    return postQuery({country,track,family,experience,sector,
+        role:role && !role.startsWith('esco_') ? role : undefined,
+        hours_band:track === 'employee' ? hours_band : undefined,
+        benefit:benefit && benefits.includes(benefit) ? benefit : undefined,
+    })
 }
 
 export function matchesEntry(status: PostStatus, entry: Pick<Entry,'observation_id' | 'revision'>) {

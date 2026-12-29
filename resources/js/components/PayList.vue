@@ -3,7 +3,7 @@ import { computed, ref, watch } from 'vue'
 import { ArrowDown, ArrowUp, ArrowUpDown, ChevronRight, PanelsTopLeft, Search, SlidersHorizontal, X } from '@lucide/vue'
 import { asQuery, normalize, shortBenefit, useUI } from '@/lib/ui'
 import { benefitRates } from '@/lib/groupBenefits'
-import { postQuery } from '@/lib/posts'
+import { postsForGroup } from '@/lib/posts'
 import { choices, facets, facetText } from '@/lib/filters'
 import { comparePay, medianDifference, medianText } from '@/lib/median'
 import type { Facet, Filters, Groups, Report, Summary } from '@/lib/types'
@@ -20,7 +20,6 @@ const emit = defineEmits<{
 const { catalog, path, money, locale, t, props } = useUI({
     ...explore,
     heading: ['Salary list', 'Loonlijst', 'Liste des salaires', 'Gehaltsliste'],
-    posts: ['Individual salary posts', 'Individuele loonberichten', 'Salaires individuels', 'Einzelne Gehaltsbeiträge'],
     group: ['Group by', 'Groeperen op', 'Grouper par', 'Gruppieren nach'],
     count: ['Submissions', 'Bijdragen', 'Contributions', 'Einträge'],
     perk: ['Reported benefit', 'Gemeld voordeel', 'Avantage déclaré', 'Genannte Leistung'],
@@ -53,15 +52,7 @@ const descending = ref(false)
 const selected = ref<string[]>([])
 const pair = ref(false)
 const f = computed(() => p.report.filters)
-const postList = computed(() => {
-    const {country,track,family,role,experience,hours_band,sector,benefit} = f.value
-    const allowed = (props.value as typeof props.value & {post_benefits?:string[]}).post_benefits
-    return path('posts') + postQuery({country,track,family,experience,sector,
-        role:role && !role.startsWith('esco_') ? role : undefined,
-        hours_band:track === 'employee' ? hours_band : undefined,
-        benefit:benefit && allowed?.includes(benefit) ? benefit : undefined,
-    })
-})
+const postList = computed(() => path('posts') + postsForGroup(f.value, props.value.post_benefits))
 const options = computed(() => Object.fromEntries(p.axes.map(key => [key, t.value[key]])))
 const canRegroup = computed(() => !!p.by && p.axes.length > 1 && p.axes.includes(p.by))
 const text = computed(() => p.by ? choices(catalog.value, f.value, p.by) : {selection:

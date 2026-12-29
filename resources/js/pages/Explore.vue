@@ -97,7 +97,7 @@ function visit(next: Filters, by?: Facet, resetScroll = false, notice: MarketNot
     loading.value = true
     router.get(path('explore') + asQuery({ ...next, by }), {}, {
         preserveScroll: !resetScroll, preserveState: true,
-        only: ['report', 'by', 'rows', 'axes', 'fx', 'catalog'],
+        only: ['report', 'by', 'rows', 'axes', 'fx', 'catalog', 'post_benefits'],
         onFinish() { if (id === request) { loading.value = false; pending.value = null } },
     })
 }

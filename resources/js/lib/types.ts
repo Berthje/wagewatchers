@@ -38,6 +38,7 @@ export type Report = Summary & {
 export type Groups = Record<string, Summary & { filters: Filters }>
 export type PageData = {
     locale: Locale, catalog: Catalog, preview: boolean, site: string, primary: string, currentMonth: string,
+    post_benefits?: string[],
     edition: number | null, editionEndsAt: number | null, trackMetrics: Record<Track, string[]>,
 }
 export type Value = string | number | boolean

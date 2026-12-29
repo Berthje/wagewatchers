@@ -7,6 +7,7 @@ import { explore } from '@/copy/explore'
 import { percentiles } from '@/lib/distribution'
 import { medianText } from '@/lib/median'
 import { benefitRates } from '@/lib/groupBenefits'
+import { postsForGroup } from '@/lib/posts'
 import { choices, facets } from '@/lib/filters'
 import type { Filters, Summary } from '@/lib/types'
 import BenefitList from './BenefitList.vue'
@@ -15,8 +16,14 @@ import Sheet from './Sheet.vue'
 const p = defineProps<{ digits: number, current: Filters, period: {from:string,to:string} | null }>()
 const detail = defineModel<(Summary & { title: string, filters: Filters }) | null>('detail', { required: true })
 const emit = defineEmits<{ explore: [value: Filters] }>()
-const { t, path, catalog, money, month } = useUI({
+const { t, path, catalog, money, month, props } = useUI({
     ...explore,
+    optIn: [
+        'See pay and benefits together for people who chose to post. Only filters shown on public posts carry over.',
+        'Bekijk loon en voordelen samen voor wie zelf een bericht deelde. Alleen filters die op openbare berichten staan, gaan mee.',
+        'Consultez la rémunération et les avantages des personnes qui ont choisi de les publier. Seuls les filtres visibles sur les publications sont conservés.',
+        'Sieh dir Gehalt und Leistungen von Personen an, die ihr Paket selbst veröffentlicht haben. Nur in Beiträgen sichtbare Filter werden übernommen.',
+    ],
     focus: ['Explore group', 'Groep bekijken', 'Explorer le groupe', 'Gruppe ansehen'],
     package: ['Group profile', 'Groepsprofiel', 'Profil du groupe', 'Gruppenprofil'],
     typical: ['Typical working profile', 'Typisch werkprofiel', 'Profil professionnel type', 'Typisches Arbeitsprofil'],
@@ -102,6 +109,10 @@ const typical = computed(() => {
                     </template>
                 </dl>
             </section>
+            <div class="individual">
+                <a class="text-action" :href="path('posts') + postsForGroup(filters, props.post_benefits)">{{ t.posts }} <ArrowRight :size="17" /></a>
+                <p class="sub mt-2">{{ t.optIn }}</p>
+            </div>
         </div>
         <template #footer>
             <template v-if="filters">
@@ -113,6 +124,9 @@ const typical = computed(() => {
 </template>
 <style scoped>
 .profile-body { display:grid; gap:26px; }
+.individual { border-top:1px solid var(--edge); padding-top:18px; }
+.individual a { text-align:left; white-space:normal; }
+.individual a svg { flex:none; }
 .summary { position:relative; isolation:isolate; overflow:hidden; background:var(--air); border:1px solid var(--edge); border-radius:21px; padding:21px 23px; }
 .summary::after { content:''; width:180px; height:180px; border-radius:50%; position:absolute; z-index:-1; right:-74px; top:-104px; background:linear-gradient(125deg,#77deff4f,#8c73ff99 40%,#ffc3f655); box-shadow:0 10px 44px #9381ff4f; }
 .summary .overline, .summary-evidence, .summary-evidence span, .typical dt { display:flex; align-items:center; gap:7px; }

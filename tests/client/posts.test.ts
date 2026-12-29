@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { benefitRange, canReview, matchesEntry, postQuery, publicSlug, returnQuery, type SalaryPost } from '../../resources/js/lib/posts'
+import { benefitRange, canReview, matchesEntry, postsForGroup, postQuery, publicSlug, returnQuery, type SalaryPost } from '../../resources/js/lib/posts'
 import type { Catalog } from '../../resources/js/lib/types'
 import { postOwnerCopy, postsCopy } from '../../resources/js/copy/posts'
 
@@ -24,6 +24,14 @@ describe('public salary posts', () => {
         expect(postQuery({country:'GB'},'private')).toBe('?country=GB')
         expect(publicSlug(cursor)).toBe(true)
         for (const value of [null, 'private', cursor + '/admin', 'ab'.repeat(32)]) expect(publicSlug(value)).toBe(false)
+    })
+    it('carries only shared group dimensions and current market benefits to individual posts', () => {
+        const f = {country:'BE',track:'employee',metric:'gross_month',include_outliers:false,sector:'technology',
+            role:'software_engineer',age_years:'y35',province:'brussels',experience_years:'y14',benefit:'eco_vouchers'} as const
+        const base = '?country=BE&role=software_engineer&sector=technology&track=employee'
+        expect(postsForGroup(f,['pension'])).toBe(base)
+        expect(postsForGroup(f,['eco_vouchers'])).toBe('?benefit=eco_vouchers&' + base.slice(1))
+        expect(postsForGroup({...f,role:'esco_specialist',experience:'3_5'})).toBe('?country=BE&experience=3_5&sector=technology&track=employee')
     })
     it('requires an exact owner period and revision before preview', () => {
         const state = {eligible:true,observation_id:'current',revision:4,slug:null}
